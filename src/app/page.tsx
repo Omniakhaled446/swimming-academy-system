@@ -1,11 +1,8 @@
-import DataTable, { type Column } from "@/components/shared/DataTable";
+import DashboardLayout from "@/components/layout/DashboardLayout";
+import DataTable, { Column } from "@/components/shared/DataTable";
 import PageHeader from "@/components/shared/pageHeader";
-import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Cars";
-import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
 import StatusBadge from "@/components/ui/statusBadge";
-import Textarea from "@/components/ui/Textarea";
 
 
 type Swimmer = {
@@ -15,8 +12,18 @@ type Swimmer = {
   status: "active" | "expired" | "pending";
 };
 
-export default function Home() {
-  const swimmers: Swimmer[] = [
+const adminMenu = [
+  { label: "Dashboard", href: "/", icon: "🏠" },
+  { label: "Swimmers", href: "/swimmers", icon: "🏊" },
+  { label: "Coaches", href: "/coaches", icon: "👨‍🏫" },
+  { label: "Subscriptions", href: "/subscriptions", icon: "📋" },
+  { label: "Training Schedule", href: "/schedule", icon: "📅" },
+  { label: "Complaints", href: "/complaints", icon: "💬" },
+  { label: "Payments", href: "/payments", icon: "💳" },
+  { label: "Settings", href: "/settings", icon: "⚙️" },
+];
+
+const swimmers: Swimmer[] = [
   {
     id: 1,
     name: "Ahmed Mohamed",
@@ -49,122 +56,63 @@ const columns: Column<Swimmer>[] = [
     ),
   },
 ];
+
+export default function Home() {
   return (
-    <main className="min-h-screen bg-background p-8">
-      <h1 className="mb-8 text-2xl font-bold text-primary">
-        Shared Components Test
-      </h1>
+    <DashboardLayout
+      userName="Admin User"
+      role="Administrator"
+      menuItems={adminMenu}
+    >
+      <div className="space-y-8">
+        <PageHeader
+          title="Dashboard Overview"
+          description="Welcome back! Here's what's happening in your academy."
+        />
 
-      <div className="flex flex-wrap gap-4">
-        <Button>Primary Button</Button>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          <Card title="Total Swimmers">
+            <p className="text-3xl font-bold text-primary">120</p>
+            <p className="mt-2 text-sm text-green-600">
+              Registered swimmers
+            </p>
+          </Card>
 
-        <Button variant="secondary">
-          Secondary Button
-        </Button>
+          <Card title="Total Coaches">
+            <p className="text-3xl font-bold text-primary">8</p>
+            <p className="mt-2 text-sm text-gray-500">
+              Active coaches
+            </p>
+          </Card>
 
-        <Button variant="outline">
-          Outline Button
-        </Button>
+          <Card title="Active Subscriptions">
+            <p className="text-3xl font-bold text-primary">95</p>
+            <p className="mt-2 text-sm text-green-600">
+              Currently active
+            </p>
+          </Card>
 
-        <Button variant="danger">
-          Delete
-        </Button>
+          <Card title="Expired Subscriptions">
+            <p className="text-3xl font-bold text-primary">25</p>
+            <p className="mt-2 text-sm text-red-500">
+              Need attention
+            </p>
+          </Card>
+        </div>
 
-        <Button size="lg">
-          Large Button
-        </Button>
+        <section>
+          <PageHeader
+            title="Recent Swimmers"
+            description="Overview of recently registered swimmers."
+          />
 
-        <Button loading>
-          Save
-        </Button>
+          <DataTable
+            columns={columns}
+            data={swimmers}
+            emptyMessage="No swimmers found"
+          />
+        </section>
       </div>
-      <div className="mt-8 max-w-md space-y-5">
-  <Input
-    label="اسم السباح"
-    placeholder="أدخل اسم السباح"
-  />
-
-  <Input
-    label="رقم الموبايل"
-    type="tel"
-    placeholder="01xxxxxxxxx"
-    helperText="أدخل رقم موبايل صحيح"
-  />
-
-  <Input
-    label="البريد الإلكتروني"
-    type="email"
-    placeholder="example@email.com"
-    error="البريد الإلكتروني غير صحيح"
-  />
-</div>
-<div className="mt-8 flex flex-wrap gap-3">
-  <StatusBadge status="active" />
-  <StatusBadge status="expired" />
-  <StatusBadge status="pending" />
-  <StatusBadge status="completed" />
-  <StatusBadge status="cancelled" />
-</div>
-<div className="mt-6 max-w-md">
-  <Select
-    label="Swimming Level"
-    name="level"
-    options={[
-      { label: "Beginner", value: "beginner" },
-      { label: "Intermediate", value: "intermediate" },
-      { label: "Advanced", value: "advanced" },
-    ]}
-    helperText="Choose the swimmer's level"
-  />
-</div>
-<div className="mt-6 max-w-md">
-  <Textarea
-    label="Complaint Details"
-    name="complaint"
-    placeholder="Write your complaint here..."
-    rows={4}
-    helperText="Please describe your issue clearly."
-  />
-</div>
-<div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-  <Card
-    title="Total Swimmers"
-    description="All registered swimmers"
-  >
-    <p className="text-3xl font-bold text-primary">120</p>
-    <p className="mt-2 text-sm text-green-600">
-      +12 this month
-    </p>
-  </Card>
-
-  <Card
-    title="Active Subscriptions"
-    description="Currently active subscriptions"
-  >
-    <p className="text-3xl font-bold text-primary">95</p>
-    <p className="mt-2 text-sm text-gray-500">
-      Updated today
-    </p>
-  </Card>
-</div>
-<div className="mt-8">
-  <PageHeader
-    title="Swimmers Management"
-    description="Manage all registered swimmers in your academy."
-    action={
-      <Button variant="primary">
-        + Add Swimmer
-      </Button>
-    }
-  />
-</div>
-<div className="mt-8">
-  <DataTable
-    columns={columns}
-    data={swimmers}
-    emptyMessage="No swimmers found"
-  />
-</div>
-    </main>
+    </DashboardLayout>
   );
 }
