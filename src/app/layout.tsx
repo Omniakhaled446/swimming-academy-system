@@ -15,7 +15,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Swimming Academy",
+  title: "Swimmattix",
   description: "Swimming Academy Management System",
 };
 
@@ -25,7 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ar" dir="rtl">
+    <html lang="en" dir="ltr">
       <body className={`${cairo.variable} ${inter.variable}`}>
         {children}
       </body>
