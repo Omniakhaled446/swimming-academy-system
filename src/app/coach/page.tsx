@@ -2,36 +2,30 @@
 "use client";
 
 import { useMemo } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { mockSessions, mockAttendance } from "@/lib/coach/mockData";
+import { mockAttendance } from "@/lib/coach/mockData";
 import SessionCard from "@/components/coach/SessionCard";
-
-const days = [
-  "Saturday",
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-] as const;
+import { useCurrentCoach } from "@/lib/coach/session";
+import { useCoachSessions, weekDays } from "@/lib/coach/schedule";
 
 export default function CoachDashboardPage() {
   const router = useRouter();
+  const coach = useCurrentCoach();
+  const sessions = useCoachSessions(coach?.key);
+  const today = new Date().toLocaleDateString("en-US", { weekday: "long" });
 
   const totalSwimmers = useMemo(
     () =>
       new Set(
-        mockSessions.flatMap((session) =>
+        sessions.flatMap((session) =>
           session.swimmers.map((swimmer) => swimmer.id)
         )
       ).size,
-    []
+    [sessions]
   );
 
-  const todaySessions = mockSessions.filter(
-    (session) => session.day === "Friday"
-  );
+  const todaySessions = sessions.filter((session) => session.day === today);
 
   const totalAttendance = mockAttendance.filter(
     (record) => record.status === "Present"
@@ -45,12 +39,21 @@ export default function CoachDashboardPage() {
     <div className="space-y-8">
       <section>
         <h1 className="text-2xl font-bold text-primary">
-          Welcome back, Coach Ahmed!
+          Welcome back, Coach {coach?.fullName}!
         </h1>
         <p className="mt-2 text-sm text-gray-500">
           Your weekly activity at a glance.
         </p>
       </section>
+
+      {coach && !coach.completed && (
+        <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800">
+          Please complete your information in English.{" "}
+          <Link href="/coach/profile" className="font-semibold underline">
+            Go to My Profile
+          </Link>
+        </div>
+      )}
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
@@ -141,31 +144,33 @@ export default function CoachDashboardPage() {
             </button>
           </div>
 
-          <div className="grid grid-cols-7 gap-2">
-            {days.map((day) => {
-              const count = mockSessions.filter(
-                (session) => session.day === day
-              ).length;
-
-              return (
-                <div
-                  key={day}
-                  className="rounded-xl bg-gray-50 p-2 text-center"
-                >
-                  <p className="text-xs font-semibold text-gray-500">
-                    {day.slice(0, 3)}
-                  </p>
-                  <p className="mt-2 text-lg font-bold text-primary">
-                    {count}
-                  </p>
+          <div className="space-y-3">
+            {weekDays
+              .filter((day) => sessions.some((s) => s.day === day))
+              .map((day) => (
+                <div key={day} className="rounded-xl bg-gray-50 p-3">
+                  <p className="text-sm font-semibold text-primary">{day}</p>
+                  {sessions
+                    .filter((s) => s.day === day)
+                    .map((s) => (
+                      <div
+                        key={s.id}
+                        className="mt-2 flex flex-wrap justify-between gap-2 text-sm text-gray-500"
+                      >
+                        <span>{s.title}</span>
+                        <span>
+                          {s.startTime} - {s.endTime}
+                        </span>
+                        <span>{s.swimmers.length} swimmers</span>
+                      </div>
+                    ))}
                 </div>
-              );
-            })}
-          </div>
+              ))}
 
-          <p className="mt-5 text-xs text-gray-400">
-            Numbers represent scheduled sessions.
-          </p>
+            {sessions.length === 0 && (
+              <p className="text-sm text-gray-400">No sessions scheduled.</p>
+            )}
+          </div>
         </div>
       </section>
     </div>

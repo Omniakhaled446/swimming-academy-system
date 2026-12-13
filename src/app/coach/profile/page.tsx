@@ -1,57 +1,140 @@
+"use client";
 
-import { mockCoach } from "@/lib/coach/mockData";
-
-const profileFields = [
-  { label: "Full Name", value: mockCoach.name },
-  { label: "Email", value: mockCoach.email },
-  { label: "Phone", value: "Not provided" },
-  { label: "Birthday", value: "Not provided" },
-];
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Input from "@/components/ui/Input";
+import Button from "@/components/ui/Button";
+import {
+  saveProfile,
+  useCurrentCoach,
+  StoredCoach,
+} from "@/lib/coach/session";
 
 export default function CoachProfilePage() {
+  const coach = useCurrentCoach();
+
+  if (!coach) return null;
+
+  return <ProfileForm key={coach.key} coach={coach} />;
+}
+
+function ProfileForm({ coach }: { coach: StoredCoach }) {
+  const router = useRouter();
+  const [form, setForm] = useState({
+    fullName: coach.fullName,
+    email: coach.email,
+    phone: coach.phone,
+    birthday: coach.birthday,
+  });
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  function update(field: keyof typeof form, value: string) {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    setSaved(false);
+  }
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const profile = {
+      fullName: form.fullName.trim().replace(/\s+/g, " "),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      birthday: form.birthday,
+    };
+
+    if (!/^[A-Za-z]+( [A-Za-z]+)+$/.test(profile.fullName)) {
+      setError("Please enter your full name in English.");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    if (!/^\+?[0-9]{8,15}$/.test(profile.phone)) {
+      setError("Please enter a valid phone number (digits only).");
+      return;
+    }
+
+    if (!profile.birthday) {
+      setError("Please enter your birthday.");
+      return;
+    }
+
+    const firstTime = !coach.completed;
+
+    setError("");
+    saveProfile(coach.key, profile);
+
+    if (firstTime) {
+      router.push("/coach");
+    } else {
+      setSaved(true);
+    }
+  }
+
   return (
-    <div className="space-y-6">
+    <div dir="ltr" className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-primary">My Profile</h1>
-        <p className="mt-2 text-sm text-gray-500">
-          Coach account information.
-        </p>
+        <p className="mt-2 text-sm text-gray-500">Coach account information.</p>
       </div>
 
-      <div className="rounded-2xl bg-white p-6 shadow-sm">
-        <div className="flex flex-col items-center gap-4 border-b border-gray-100 pb-7 sm:flex-row">
-          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-cyan-50 text-3xl">
-            🏊
-          </div>
+      {!coach.completed && (
+        <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800">
+          Please complete your information in English.
+        </div>
+      )}
 
-          <div>
-            <h2 className="text-xl font-bold text-gray-800">
-              {mockCoach.name}
-            </h2>
-            <p className="mt-1 text-sm text-gray-500">Swimming Coach</p>
-            <span className="mt-2 inline-block rounded-full bg-cyan-50 px-3 py-1 text-xs font-semibold text-cyan-700">
-              Coach Account
-            </span>
-          </div>
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="space-y-5 rounded-2xl bg-white p-6 shadow-sm"
+      >
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Input
+            label="Full Name"
+            name="fullName"
+            value={form.fullName}
+            onChange={(e) => update("fullName", e.target.value)}
+          />
+          <Input
+            label="Email"
+            name="email"
+            type="email"
+            placeholder="coach@example.com"
+            value={form.email}
+            onChange={(e) => update("email", e.target.value)}
+          />
+          <Input
+            label="Phone"
+            name="phone"
+            type="tel"
+            placeholder="01000000000"
+            value={form.phone}
+            onChange={(e) => update("phone", e.target.value)}
+          />
+          <Input
+            label="Birthday"
+            name="birthday"
+            type="date"
+            value={form.birthday}
+            onChange={(e) => update("birthday", e.target.value)}
+          />
         </div>
 
-        <div className="grid gap-6 pt-7 sm:grid-cols-2">
-          {profileFields.map((field) => (
-            <div key={field.label}>
-              <p className="mb-2 text-sm font-semibold text-gray-500">
-                {field.label}
-              </p>
-              <div className="rounded-xl border border-gray-100 bg-gray-50 p-4 text-sm font-medium text-gray-800">
-                {field.value}
-              </div>
-            </div>
-          ))}
-        </div>
+        {error && <p className="text-sm text-danger">{error}</p>}
+        {saved && (
+          <p className="rounded-xl bg-green-50 p-4 text-sm text-green-700">
+            Your information has been saved.
+          </p>
+        )}
 
-        <p className="mt-7 text-xs text-gray-400">
-          Profile fields and edit permissions should follow the final Admin / database rules.
-        </p>
-      </div>
+        <Button type="submit">Save</Button>
+      </form>
     </div>
   );
 }

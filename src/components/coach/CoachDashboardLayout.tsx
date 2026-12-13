@@ -1,10 +1,10 @@
-
 "use client";
 
-import { ReactNode, useEffect, useState } from "react";
+import { Fragment, ReactNode, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import CoachSidebar from "./CoachSidebar";
 import CoachNavbar from "./CoachNavbar";
+import { useCurrentCoach } from "@/lib/coach/session";
 
 export default function CoachDashboardLayout({
   children,
@@ -13,42 +13,37 @@ export default function CoachDashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [checked, setChecked] = useState(false);
+  const coach = useCurrentCoach();
 
   const isLoginPage = pathname === "/coach/login";
 
+  let redirectTo: string | null = null;
+  if (!isLoginPage && coach === null) {
+    redirectTo = "/coach/login";
+  }
+
   useEffect(() => {
-    if (isLoginPage) {
-      setChecked(true);
-      return;
-    }
-
-    const loggedIn =
-      localStorage.getItem("coachLoggedIn") === "true";
-
-    if (!loggedIn) {
-      router.replace("/coach/login");
-      return;
-    }
-
-    setChecked(true);
-  }, [pathname, isLoginPage, router]);
+    if (redirectTo) router.replace(redirectTo);
+  }, [redirectTo, router]);
 
   if (isLoginPage) {
     return <>{children}</>;
   }
 
-  if (!checked) {
+  if (!coach || redirectTo) {
     return <div className="p-10">Loading...</div>;
   }
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div dir="ltr" className="flex min-h-screen bg-background">
       <CoachSidebar />
 
       <main className="min-w-0 flex-1">
         <CoachNavbar />
-        <div className="p-6">{children}</div>
+        {/* The key resets page state when another coach logs in */}
+        <div className="p-6">
+          <Fragment key={coach.key}>{children}</Fragment>
+        </div>
       </main>
     </div>
   );

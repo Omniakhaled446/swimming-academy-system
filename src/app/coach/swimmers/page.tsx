@@ -2,23 +2,23 @@
 "use client";
 
 import { useState } from "react";
-import {
-  mockSessions,
-  mockAttendance,
-} from "@/lib/coach/mockData";
+import { mockAttendance } from "@/lib/coach/mockData";
+import { useCurrentCoach } from "@/lib/coach/session";
+import { useCoachSessions } from "@/lib/coach/schedule";
 
 type AttendanceStatus = "Present" | "Absent" | "Not recorded";
 
 export default function CoachSwimmersPage() {
-  const [sessionId, setSessionId] = useState<number | null>(
-    mockSessions[0]?.id ?? null
-  );
+  const coach = useCurrentCoach();
+  const sessions = useCoachSessions(coach?.key);
+  const [selectedId, setSessionId] = useState<number | null>(null);
 
   const [attendance, setAttendance] = useState(mockAttendance);
   const [selectedSwimmer, setSelectedSwimmer] = useState<number | null>(null);
 
-  const sessions = mockSessions;
-  const currentSession = sessions.find((s) => s.id === sessionId);
+  const currentSession =
+    sessions.find((s) => s.id === selectedId) ?? sessions[0];
+  const sessionId = currentSession?.id ?? null;
 
   function updateAttendance(swimmerId: number, status: AttendanceStatus) {
   const date = "2026-12-12";

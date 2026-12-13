@@ -1,245 +1,171 @@
-
 "use client";
 
 import { useState } from "react";
-import { mockSessions } from "@/lib/coach/mockData";
-import { WeekDay } from "@/lib/coach/types";
-
-const days: WeekDay[] = [
-  "Saturday",
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-];
-
-type Session = {
-  id: number;
-  title: string;
-  startTime: string;
-  endTime: string;
-};
+import TimeInput from "@/components/coach/TimeInput";
+import Button from "@/components/ui/Button";
+import { useCurrentCoach } from "@/lib/coach/session";
+import {
+  saveSessions,
+  toMinutes,
+  useCoachSessions,
+  weekDays,
+} from "@/lib/coach/schedule";
+import { CoachSession, WeekDay } from "@/lib/coach/types";
 
 export default function CoachSchedulePage() {
-  const [schedule, setSchedule] = useState<Record<string, Session[]>>(() => {
-    const initial: Record<string, Session[]> = {};
+  const coach = useCurrentCoach();
+  const saved = useCoachSessions(coach?.key);
+  const [sessions, setSessions] = useState<CoachSession[]>(saved);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
 
-    days.forEach((day) => {
-      initial[day] = mockSessions
-        .filter((session) => session.day === day)
-        .map((session) => ({
-          id: session.id,
-          title: session.title,
-          startTime: convertTo24Hour(session.startTime),
-          endTime: convertTo24Hour(session.endTime),
-        }));
-    });
-
-    return initial;
-  });
-
-  const [message, setMessage] = useState("");
+  function change(next: CoachSession[]) {
+    setSessions(next);
+    setError("");
+    setSuccess(false);
+  }
 
   function addSession(day: WeekDay) {
-    setSchedule((prev) => ({
-      ...prev,
-      [day]: [
-        ...prev[day],
-        {
-          id: Date.now(),
-          title: `Session ${prev[day].length + 1}`,
-          startTime: "08:00",
-          endTime: "09:00",
-        },
-      ],
-    }));
-
-    setMessage("");
+    change([
+      ...sessions,
+      {
+        id: Date.now(),
+        title: "",
+        day,
+        startTime: "08:00 AM",
+        endTime: "09:00 AM",
+        swimmers: [],
+      },
+    ]);
   }
 
   function updateSession(
-    day: WeekDay,
     id: number,
     field: "startTime" | "endTime",
     value: string
   ) {
-    setSchedule((prev) => ({
-      ...prev,
-      [day]: prev[day].map((session) =>
-        session.id === id
-          ? { ...session, [field]: value }
-          : session
-      ),
-    }));
-
-    setMessage("");
-  }
-
-  function removeSession(day: WeekDay, id: number) {
-    setSchedule((prev) => ({
-      ...prev,
-      [day]: prev[day].filter((session) => session.id !== id),
-    }));
-
-    setMessage("");
-  }
-
-  function submitSchedule() {
-    setMessage(
-      "Your schedule has been submitted for Admin approval."
+    change(
+      sessions.map((s) => (s.id === id ? { ...s, [field]: value } : s))
     );
+  }
+
+  function handleSave() {
+    if (!coach) return;
+
+    const result: CoachSession[] = [];
+
+    for (const day of weekDays) {
+      const daySessions = sessions
+        .filter((s) => s.day === day)
+        .sort((a, b) => toMinutes(a.startTime) - toMinutes(b.startTime));
+
+      for (let i = 0; i < daySessions.length; i++) {
+        const current = daySessions[i];
+        const previous = daySessions[i - 1];
+
+        if (toMinutes(current.endTime) <= toMinutes(current.startTime)) {
+          setError(`${day}: end time must be after start time.`);
+          return;
+        }
+
+        if (previous && toMinutes(current.startTime) < toMinutes(previous.endTime)) {
+          setError(`${day}: two sessions overlap.`);
+          return;
+        }
+
+        result.push({ ...current, title: `Session ${i + 1}` });
+      }
+    }
+
+    saveSessions(coach.key, result);
+    setSessions(result);
+    setError("");
+    setSuccess(true);
   }
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-primary">
-          My Weekly Table
-        </h1>
-
+        <h1 className="text-2xl font-bold text-primary">My Weekly Table</h1>
         <p className="mt-2 text-sm text-gray-500">
-          Choose session times for each day. Add more than one session when needed.
+          Choose session times for each day. Add more than one session when
+          needed.
         </p>
-      </div>
-
-      <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800">
-        First schedule: submit for Admin approval before it becomes active.
       </div>
 
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {days.map((day) => (
-          <section
-            key={day}
-            className="rounded-2xl bg-white p-5 shadow-sm"
-          >
-            <h2 className="mb-4 font-bold text-primary">
-              {day}
-            </h2>
+        {weekDays.map((day) => {
+          const daySessions = sessions.filter((s) => s.day === day);
 
-            <div className="space-y-4">
-              {schedule[day].map((session) => (
-                <div
-                  key={session.id}
-                  className="rounded-xl bg-gray-50 p-3"
-                >
-                  <div className="mb-3 flex items-center justify-between">
-                    <span className="text-sm font-semibold text-gray-700">
-                      {session.title}
-                    </span>
+          return (
+            <section key={day} className="rounded-2xl bg-white p-5 shadow-sm">
+              <h2 className="mb-4 font-bold text-primary">{day}</h2>
 
-                    <button
-                      type="button"
-                      onClick={() => removeSession(day, session.id)}
-                      className="text-xs text-red-500 hover:underline"
-                    >
-                      Remove
-                    </button>
-                  </div>
+              <div className="space-y-4">
+                {daySessions.map((session, index) => (
+                  <div key={session.id} className="rounded-xl bg-gray-50 p-3">
+                    <div className="mb-3 flex items-center justify-between">
+                      <span className="text-sm font-semibold text-gray-700">
+                        Session {index + 1}
+                      </span>
 
-                  <div className="grid grid-cols-2 gap-2">
-                    <label className="text-xs text-gray-500">
-                      Start time
+                      <button
+                        type="button"
+                        onClick={() =>
+                          change(sessions.filter((s) => s.id !== session.id))
+                        }
+                        className="text-xs text-red-500 hover:underline"
+                      >
+                        Remove
+                      </button>
+                    </div>
 
-                      <input
-                        type="time"
+                    <div className="space-y-2">
+                      <TimeInput
+                        label="Start"
                         value={session.startTime}
-                        onChange={(e) =>
-                          updateSession(
-                            day,
-                            session.id,
-                            "startTime",
-                            e.target.value
-                          )
+                        onChange={(v) =>
+                          updateSession(session.id, "startTime", v)
                         }
-                        className="mt-1 w-full rounded-lg border border-gray-200 p-2 text-sm"
                       />
-                    </label>
-
-                    <label className="text-xs text-gray-500">
-                      End time
-
-                      <input
-                        type="time"
+                      <TimeInput
+                        label="End"
                         value={session.endTime}
-                        onChange={(e) =>
-                          updateSession(
-                            day,
-                            session.id,
-                            "endTime",
-                            e.target.value
-                          )
-                        }
-                        className="mt-1 w-full rounded-lg border border-gray-200 p-2 text-sm"
+                        onChange={(v) => updateSession(session.id, "endTime", v)}
                       />
-                    </label>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
 
-              {schedule[day].length === 0 && (
-                <p className="rounded-xl border border-dashed border-gray-200 p-4 text-center text-sm text-gray-400">
-                  No sessions scheduled.
-                </p>
-              )}
-            </div>
+                {daySessions.length === 0 && (
+                  <p className="rounded-xl border border-dashed border-gray-200 p-4 text-center text-sm text-gray-400">
+                    No sessions scheduled.
+                  </p>
+                )}
+              </div>
 
-            <button
-              type="button"
-              onClick={() => addSession(day)}
-              className="mt-4 w-full rounded-lg border border-dashed border-cyan-500 py-2 text-sm font-semibold text-cyan-700 hover:bg-cyan-50"
-            >
-              + Add session
-            </button>
-          </section>
-        ))}
+              <button
+                type="button"
+                onClick={() => addSession(day)}
+                className="mt-4 w-full rounded-lg border border-dashed border-cyan-500 py-2 text-sm font-semibold text-cyan-700 hover:bg-cyan-50"
+              >
+                + Add session
+              </button>
+            </section>
+          );
+        })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-5 shadow-sm">
-        <p className="text-sm text-gray-500">
-          Changes to an approved schedule are sent to Admin as a pending request.
-        </p>
-
-        <button
-          type="button"
-          onClick={submitSchedule}
-          className="rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white"
-        >
-          Submit Schedule
-        </button>
-      </div>
-
-      {message && (
+      {error && (
+        <p className="rounded-xl bg-red-50 p-4 text-sm text-danger">{error}</p>
+      )}
+      {success && (
         <p className="rounded-xl bg-green-50 p-4 text-sm text-green-700">
-          {message}
+          Your schedule has been saved.
         </p>
       )}
+
+      <Button onClick={handleSave}>Save Schedule</Button>
     </div>
   );
-}
-
-function convertTo24Hour(time: string): string {
-  if (!time.includes("AM") && !time.includes("PM")) {
-    return time;
-  }
-
-  const parts = time.split(" ");
-  const clock = parts[0];
-  const period = parts[1];
-
-  const timeParts = clock.split(":");
-
-  let hours = Number(timeParts[0]);
-  const minutes = Number(timeParts[1]);
-
-  if (period === "PM" && hours !== 12) {
-    hours += 12;
-  }
-
-  if (period === "AM" && hours === 12) {
-    hours = 0;
-  }
-
-  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 }

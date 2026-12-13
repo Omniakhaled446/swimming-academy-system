@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { logoutCoach } from "@/lib/coach/session";
 
 const coachLinks = [
   { label: "Dashboard", href: "/coach", icon: "🏠" },
@@ -20,7 +21,7 @@ export default function CoachSidebar() {
   const router = useRouter();
 
   function handleLogout() {
-    localStorage.removeItem("coachLoggedIn");
+    logoutCoach();
     router.replace("/coach/login");
   }
 
