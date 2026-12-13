@@ -1,39 +1,37 @@
-
 "use client";
 
-import { useMemo } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { mockAttendance } from "@/lib/coach/mockData";
-import SessionCard from "@/components/coach/SessionCard";
+import { startOfToday } from "@/components/swimmer/swimmerData";
+import { myGroups } from "@/lib/coach/admin";
+import { useAttendance } from "@/lib/coach/attendance";
 import { useCurrentCoach } from "@/lib/coach/session";
-import { useCoachSessions, weekDays } from "@/lib/coach/schedule";
+import { monthSessions, pay } from "@/lib/coach/sessions";
+import { useSwimmers } from "@/lib/coach/swimmers";
 
 export default function CoachDashboardPage() {
-  const router = useRouter();
   const coach = useCurrentCoach();
-  const sessions = useCoachSessions(coach?.key);
-  const today = new Date().toLocaleDateString("en-US", { weekday: "long" });
+  const swimmers = useSwimmers();
+  const answers = useAttendance(coach?.key);
+  const today = startOfToday();
 
-  const totalSwimmers = useMemo(
-    () =>
-      new Set(
-        sessions.flatMap((session) =>
-          session.swimmers.map((swimmer) => swimmer.id)
-        )
-      ).size,
-    [sessions]
+  const earned = monthSessions(today).filter(
+    (s) => answers[s.id] === "yes" && s.date <= today
   );
+  const count = (groupId: number) =>
+    swimmers.filter((s) => s.groupIds.includes(groupId)).length;
 
-  const todaySessions = sessions.filter((session) => session.day === today);
-
-  const totalAttendance = mockAttendance.filter(
-    (record) => record.status === "Present"
-  ).length;
-
-  const totalAbsent = mockAttendance.filter(
-    (record) => record.status === "Absent"
-  ).length;
+  const cards = [
+    {
+      title: "My swimmers",
+      value: swimmers.filter((s) => myGroups.some((g) => s.groupIds.includes(g.id)))
+        .length,
+    },
+    {
+      title: "Sessions today",
+      value: myGroups.filter((g) => g.weekday === today.getDay()).length,
+    },
+    { title: "Earned this month", value: `${pay(earned)} EGP` },
+  ];
 
   return (
     <div className="space-y-8">
@@ -55,122 +53,57 @@ export default function CoachDashboardPage() {
         </div>
       )}
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {[
-          {
-            title: "Total Swimmers",
-            value: totalSwimmers,
-            description: "Across your sessions",
-          },
-          {
-            title: "Sessions Today",
-            value: todaySessions.length,
-            description: "Scheduled sessions",
-          },
-          {
-            title: "Attendance Today",
-            value: totalAttendance,
-            description: "Recorded attendance",
-          },
-          {
-            title: "Absent Today",
-            value: totalAbsent,
-            description: "Recorded absences",
-          },
-        ].map((item) => (
-          <div
-            key={item.title}
-            className="rounded-2xl bg-white p-5 shadow-sm"
-          >
-            <p className="text-sm text-gray-400">{item.title}</p>
-            <p className="mt-3 text-3xl font-bold text-primary">
-              {item.value}
-            </p>
-            <p className="mt-2 text-xs text-gray-400">
-              {item.description}
-            </p>
+      <section className="grid gap-4 sm:grid-cols-3">
+        {cards.map((card) => (
+          <div key={card.title} className="rounded-2xl bg-white p-5 shadow-sm">
+            <p className="text-sm text-gray-400">{card.title}</p>
+            <p className="mt-3 text-3xl font-bold text-primary">{card.value}</p>
           </div>
         ))}
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-2">
-        <div className="rounded-2xl bg-white p-5 shadow-sm">
-          <div className="mb-5 flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-bold text-primary">
-                Todays Sessions
-              </h2>
-              <p className="mt-1 text-sm text-gray-400">
-                Your scheduled training sessions
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            {todaySessions.length > 0 ? (
-              todaySessions.map((session) => (
-                <SessionCard
-                  key={session.id}
-                  session={session}
-                  onViewSwimmers={() =>
-                    router.push("/coach/swimmers")
-                  }
-                />
-              ))
-            ) : (
-              <p className="rounded-xl bg-gray-50 p-5 text-sm text-gray-400">
-                No sessions scheduled today.
-              </p>
-            )}
-          </div>
+      <section className="rounded-2xl bg-white p-5 shadow-sm">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold text-primary">Weekly Schedule</h2>
+          <Link
+            href="/coach/schedule"
+            className="text-sm font-semibold text-primary hover:underline"
+          >
+            Confirm attendance
+          </Link>
         </div>
 
-        <div className="rounded-2xl bg-white p-5 shadow-sm">
-          <div className="mb-5 flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-bold text-primary">
-                Weekly Schedule
-              </h2>
-              <p className="mt-1 text-sm text-gray-400">
-                Your training sessions by day
-              </p>
-            </div>
-
-            <button
-              onClick={() => router.push("/coach/schedule")}
-              className="text-sm font-semibold text-primary hover:underline"
-            >
-              View full schedule
-            </button>
-          </div>
-
-          <div className="space-y-3">
-            {weekDays
-              .filter((day) => sessions.some((s) => s.day === day))
-              .map((day) => (
-                <div key={day} className="rounded-xl bg-gray-50 p-3">
-                  <p className="text-sm font-semibold text-primary">{day}</p>
-                  {sessions
-                    .filter((s) => s.day === day)
-                    .map((s) => (
-                      <div
-                        key={s.id}
-                        className="mt-2 flex flex-wrap justify-between gap-2 text-sm text-gray-500"
-                      >
-                        <span>{s.title}</span>
-                        <span>
-                          {s.startTime} - {s.endTime}
-                        </span>
-                        <span>{s.swimmers.length} swimmers</span>
-                      </div>
-                    ))}
-                </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-surface text-primary">
+              <tr>
+                {["Day", "Time", "Location", "Swimmers"].map((header) => (
+                  <th key={header} className="p-3 text-start">
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {myGroups.map((g) => (
+                <tr key={g.id}>
+                  <td className="p-3">{g.dayLabel}</td>
+                  <td className="whitespace-nowrap p-3">
+                    {g.start} - {g.end}
+                  </td>
+                  <td className="p-3">{g.location}</td>
+                  <td className="p-3">
+                    <Link
+                      href="/coach/swimmers"
+                      className="font-semibold text-primary underline"
+                    >
+                      {count(g.id)}
+                    </Link>
+                  </td>
+                </tr>
               ))}
-
-            {sessions.length === 0 && (
-              <p className="text-sm text-gray-400">No sessions scheduled.</p>
-            )}
-          </div>
+            </tbody>
+          </table>
         </div>
       </section>
     </div>

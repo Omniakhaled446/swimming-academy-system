@@ -6,8 +6,8 @@ import { useCurrentCoach } from "@/lib/coach/session";
 
 const titles: Record<string, string> = {
   "/coach": "Coach Dashboard",
-  "/coach/schedule": "My Table",
-  "/coach/swimmers": "Swimmers & Attendance",
+  "/coach/schedule": "My Sessions",
+  "/coach/swimmers": "Swimmers",
   "/coach/payments": "Payments",
   "/coach/complaints": "Complaints",
   "/coach/profile": "My Profile",
