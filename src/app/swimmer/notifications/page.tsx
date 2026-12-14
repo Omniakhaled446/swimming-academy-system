@@ -145,7 +145,7 @@ export default function NotificationsPage() {
               Unread{unreadCount > 0 ? ` (${unreadCount})` : ""}
             </button>
             {unreadCount > 0 && (
-              <button className={btnOutline} onClick={() => saveRead(Array.from(new Set([...readIds, ...items.filter((i) => !i.action || true).map((i) => i.id)])))}>
+              <button className={btnOutline} onClick={() => saveRead(Array.from(new Set([...readIds, ...items.map((i) => i.id)])))}>
                 Mark all as read
               </button>
             )}
@@ -154,18 +154,18 @@ export default function NotificationsPage() {
 
         <ul className="space-y-3">
           {shown.length === 0 && (
-            <li className="rounded-2xl bg-white p-6 text-center text-gray-500 ring-1 ring-[#d8e8f2]">
+            <li className="rounded-2xl bg-white p-6 text-center text-gray-500 ring-1 ring-sky-100">
               {filter === "unread" ? "You're all caught up." : "No notifications yet. They appear here when you subscribe, book sessions or your captain writes to you."}
             </li>
           )}
           {shown.map((n) => (
-            <li key={n.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 ring-1 ring-[#d8e8f2] ${n.unread ? "bg-[#e8f1f7]" : "bg-white"}`}>
-              <div className="flex min-w-[240px] flex-1 items-start gap-3 text-[#0a3d62]">
+            <li key={n.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 ring-1 ring-sky-100 ${n.unread ? "bg-surface" : "bg-white"}`}>
+              <div className="flex min-w-[240px] flex-1 items-start gap-3 text-primary">
                 <button
                   onClick={() => markRead(n.id)}
                   aria-label={n.unread ? "Mark as read" : "Read"}
                   title={n.unread ? "Mark as read" : "Read"}
-                  className={`mt-2 h-2.5 w-2.5 shrink-0 rounded-full ${n.unread ? "bg-[#0b5fa5]" : "bg-slate-300"}`}
+                  className={`mt-2 h-2.5 w-2.5 shrink-0 rounded-full ${n.unread ? "bg-secondary" : "bg-slate-300"}`}
                 />
                 <div>
                   <p className="font-bold">{n.title}</p>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import SwimmerLayout from "@/components/swimmer/SwimmerLayout";
 import { useSwimmerProfile } from "@/components/swimmer/SwimmerProfileContext";
 import { buildSessions, fmtDate, fmtShort, startOfToday, validUntil } from "@/components/swimmer/swimmerData";
-import { Badge, PageHeader, Panel, TableWrap, btnOutline, btnPrimary, td, th } from "@/components/swimmer/ui";
+import { Badge, PageHeader, Panel, StatCard, TableWrap, btnOutline, btnPrimary, td, th } from "@/components/swimmer/ui";
 
 export default function MySessionsPage() {
   const { ready, subscription, responses, attendance, respond, clearResponse } = useSwimmerProfile();
@@ -17,7 +17,7 @@ export default function MySessionsPage() {
         <div className="space-y-6">
           <PageHeader title="My Sessions" description="Your booked sessions will appear here" />
           <Panel>
-            <p className="text-[#0a3d62]">You have no sessions yet.</p>
+            <p className="text-primary">You have no sessions yet.</p>
             <Link href="/swimmer/subscription" className={`${btnPrimary} mt-4 inline-block`}>Choose a package</Link>
           </Panel>
         </div>
@@ -37,10 +37,16 @@ export default function MySessionsPage() {
       <div className="space-y-6">
         <PageHeader
           title="My Sessions"
-          description={`Package: ${subscription.packageSessions} sessions | ${left} left | valid until ${fmtShort(validUntil(subscription))}`}
+          description={`Valid until ${fmtShort(validUntil(subscription))}`}
         />
 
-        <h2 className="font-bold text-[#0a3d62]">Upcoming</h2>
+        <div className="grid grid-cols-3 gap-4">
+          <StatCard icon="card" label="Package" value={subscription.packageSessions} />
+          <StatCard icon="check" label="Attended" value={attended} />
+          <StatCard icon="clock" label="Left" value={left} />
+        </div>
+
+        <h2 className="font-bold text-primary">Upcoming</h2>
         <TableWrap>
           <thead><tr><th className={th}>Date</th><th className={th}>Time</th><th className={th}>Group</th><th className={th}>Status</th><th className={th} /></tr></thead>
           <tbody>
@@ -71,7 +77,7 @@ export default function MySessionsPage() {
           </tbody>
         </TableWrap>
 
-        <h2 className="font-bold text-[#0a3d62]">Past sessions</h2>
+        <h2 className="font-bold text-primary">Past sessions</h2>
         <TableWrap>
           <thead><tr><th className={th}>Date</th><th className={th}>Time</th><th className={th}>Group</th><th className={th}>Attendance</th></tr></thead>
           <tbody>

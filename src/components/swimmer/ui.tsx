@@ -1,17 +1,19 @@
 import { ReactNode } from "react";
+import { Icon, IconName } from "@/components/layout/Icons";
 
 export const btnPrimary =
-  "rounded-xl bg-[#0b5fa5] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#094d87] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b5fa5] disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-full bg-secondary px-5 py-2 text-center text-sm font-semibold text-white shadow-sm transition hover:bg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-not-allowed disabled:opacity-50";
 export const btnOutline =
-  "rounded-xl border border-[#0b5fa5] bg-white px-4 py-2 text-sm font-semibold text-[#0b5fa5] transition hover:bg-[#eef6fb] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b5fa5] disabled:cursor-not-allowed disabled:border-gray-200 disabled:text-gray-400 disabled:hover:bg-white";
+  "rounded-full border border-sky-200 bg-white px-5 py-2 text-center text-sm font-semibold text-secondary transition hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary disabled:cursor-not-allowed disabled:text-gray-400 disabled:hover:bg-white";
 export const inputCls =
-  "w-full rounded-xl border border-[#b9d3e3] bg-white px-3 py-2.5 text-sm text-[#0a3d62] outline-none focus:border-[#0b5fa5] focus:ring-2 focus:ring-[#0b5fa5]/20";
+  "w-full rounded-xl border border-sky-100 bg-sky-50/70 px-4 py-2.5 text-sm text-primary outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/20";
+const card = "rounded-2xl bg-white shadow-[0_6px_24px_-10px_rgba(19,124,156,0.25)] ring-1 ring-sky-100/80";
 
 export function PageHeader({ title, description }: { title: string; description?: string }) {
   return (
     <div>
-      <h1 className="text-3xl font-bold text-[#0a3d62]">{title}</h1>
-      {description && <p className="mt-1 text-gray-500">{description}</p>}
+      <h1 className="text-2xl font-bold text-primary">{title}</h1>
+      {description && <p className="mt-0.5 text-sm text-gray-500">{description}</p>}
     </div>
   );
 }
@@ -28,10 +30,10 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={`rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#d8e8f2] ${className}`}>
+    <section className={`${card} p-5 ${className}`}>
       {(title || right) && (
         <div className="mb-3 flex items-center justify-between gap-3">
-          {title && <h2 className="text-lg font-bold text-[#0a3d62]">{title}</h2>}
+          {title && <h2 className="text-base font-bold text-primary">{title}</h2>}
           {right}
         </div>
       )}
@@ -40,12 +42,25 @@ export function Panel({
   );
 }
 
+export function StatCard({ icon, label, value, hint }: { icon: IconName; label: string; value: string | number; hint?: string }) {
+  return (
+    <div className={`${card} p-4`}>
+      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-secondary">
+        <Icon name={icon} />
+      </span>
+      <p className="mt-3 text-2xl font-bold text-primary">{value}</p>
+      <p className="text-sm font-semibold text-primary/70">{label}</p>
+      {hint && <p className="mt-1 text-xs text-gray-400">{hint}</p>}
+    </div>
+  );
+}
+
 const tones = {
-  green: "bg-emerald-100 text-emerald-800",
-  amber: "bg-amber-100 text-amber-800",
-  red: "bg-red-100 text-red-700",
+  green: "bg-emerald-100 text-emerald-700",
+  amber: "bg-orange-100 text-orange-700",
+  red: "bg-red-100 text-red-600",
   gray: "bg-slate-100 text-slate-600",
-  blue: "bg-sky-100 text-sky-800",
+  blue: "bg-sky-100 text-sky-700",
 };
 export function Badge({ tone = "gray", children }: { tone?: keyof typeof tones; children: ReactNode }) {
   return (
@@ -57,10 +72,10 @@ export function Badge({ tone = "gray", children }: { tone?: keyof typeof tones; 
 
 export function TableWrap({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-2xl ring-1 ring-[#d8e8f2]">
-      <table className="w-full min-w-[640px] text-start text-sm text-[#0a3d62]">{children}</table>
+    <div className={`${card} overflow-x-auto px-2`}>
+      <table className="w-full min-w-[560px] text-start text-sm text-primary">{children}</table>
     </div>
   );
 }
-export const th = "bg-[#e8f1f7] px-4 py-3 text-start font-semibold";
-export const td = "border-t border-[#e3eef5] px-4 py-3";
+export const th = "px-4 py-3 text-start text-xs font-bold text-primary/70";
+export const td = "border-t border-sky-100 px-4 py-3";

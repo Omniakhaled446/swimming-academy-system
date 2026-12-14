@@ -65,16 +65,16 @@ export default function SubscriptionPage() {
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
           <div className="space-y-6">
             <div>
-              <h2 className="mb-2 font-bold text-[#0a3d62]">1. Choose your package</h2>
+              <h2 className="mb-2 font-bold text-primary">1. Choose your package</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 {PACKAGES.map((p) => (
                   <button
                     key={p}
                     onClick={() => choosePackage(p)}
                     aria-pressed={pkg === p}
-                    className={`rounded-2xl border p-4 text-start ${pkg === p ? "border-[#0b5fa5] bg-[#e8f1f7]" : "border-[#d8e8f2] bg-white"}`}
+                    className={`rounded-2xl border p-4 text-start ${pkg === p ? "border-secondary bg-surface" : "border-sky-100 bg-white"}`}
                   >
-                    <p className="text-lg font-bold text-[#0a3d62]">{p} sessions</p>
+                    <p className="text-lg font-bold text-primary">{p} sessions</p>
                     <p className="text-sm text-gray-500">
                       {daysPerWeek(p) === 2 ? "2 sessions a week" : "1 session a week"}{pkg === p && " | Selected"}
                     </p>
@@ -84,7 +84,7 @@ export default function SubscriptionPage() {
             </div>
 
             <div>
-              <h2 className="mb-1 font-bold text-[#0a3d62]">2. Choose your group and time</h2>
+              <h2 className="mb-1 font-bold text-primary">2. Choose your group and time</h2>
               <p className="mb-2 text-sm text-gray-500">
                 {need === 2 ? `Pick 2 groups (${groupIds.length} of 2 selected).` : "Pick 1 group."}
               </p>
@@ -117,7 +117,7 @@ export default function SubscriptionPage() {
           </div>
 
           <Panel title="3. First session and summary" className="h-fit">
-            <label className="text-sm font-semibold text-[#0a3d62]">
+            <label className="text-sm font-semibold text-primary">
               Start from
               <input
                 type="date"
@@ -127,7 +127,7 @@ export default function SubscriptionPage() {
                 onChange={(e) => setDate(e.target.value)}
               />
             </label>
-            <dl className="mt-4 divide-y divide-[#e3eef5] text-sm text-[#0a3d62]">
+            <dl className="mt-4 divide-y divide-sky-100 text-sm text-primary">
               <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500">Package</dt><dd className="font-bold">{pkg} sessions</dd></div>
               <div className="flex justify-between gap-3 py-2">
                 <dt className="text-gray-500">{need === 2 ? "Groups" : "Group"}</dt>
