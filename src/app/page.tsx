@@ -20,7 +20,6 @@ const adminMenu = [
   { label: "Coaches", href: "/coach", icon: "👨‍🏫" },
   { label: "Subscriptions", href: "/subscriptions", icon: "📋" },
   { label: "Training Schedule", href: "/schedule", icon: "📅" },
-  { label: "Complaints", href: "/complaints", icon: "💬" },
   { label: "Payments", href: "/payments", icon: "💳" },
   { label: "Settings", href: "/settings", icon: "⚙️" },
 ];

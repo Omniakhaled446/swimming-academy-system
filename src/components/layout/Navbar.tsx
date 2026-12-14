@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 interface NavbarProps {
@@ -57,6 +58,16 @@ export default function Navbar({
       </div>
 
       <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+        {/* Complaints: shown in the header of every page */}
+        <Link
+          href="/complaints"
+          aria-label="Complaints"
+          className="flex items-center gap-2 rounded-xl border border-gray-200 px-2 py-2 text-sm font-semibold text-primary hover:bg-surface sm:px-3"
+        >
+          <span>💬</span>
+          <span className="hidden md:inline">Complaints</span>
+        </Link>
+
         <button
           type="button"
           className="rounded-xl border border-gray-200 px-2 py-2 text-xs font-semibold text-primary hover:bg-surface sm:px-3 sm:text-sm"

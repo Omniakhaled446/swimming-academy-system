@@ -12,7 +12,6 @@ const coachLinks = [
   { label: "My Sessions", href: "/coach/schedule", icon: "📅" },
   { label: "Swimmers", href: "/coach/swimmers", icon: "🏊" },
   { label: "Payments", href: "/coach/payments", icon: "💳" },
-  { label: "Complaints", href: "/coach/complaints", icon: "💬" },
   { label: "My Profile", href: "/coach/profile", icon: "👤" },
 ];
 
