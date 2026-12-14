@@ -1,7 +1,7 @@
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import DataTable, { Column } from "@/components/shared/DataTable";
 import PageHeader from "@/components/shared/pageHeader";
-import Card from "@/components/ui/Cars";
+import Card from "@/components/ui/Card";
 import StatusBadge from "@/components/ui/statusBadge";
 
 
