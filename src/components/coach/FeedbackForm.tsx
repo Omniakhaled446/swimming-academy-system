@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Button from "@/components/ui/Button";
-import Textarea from "@/components/ui/Textarea";
+import { btnPrimary, inputCls } from "@/components/swimmer/ui";
 import {
   CaptainNote,
   getNotesFor,
@@ -12,8 +11,7 @@ import { toISO } from "@/components/swimmer/swimmerData";
 import { LEVELS, setSwimmerLevel, Swimmer } from "@/lib/coach/swimmers";
 
 const percents = Array.from({ length: 11 }, (_, i) => i * 10);
-const selectStyle =
-  "mt-1 block w-full rounded-lg border border-gray-200 bg-white p-2 text-sm";
+const selectStyle = `${inputCls} mt-1 block`;
 
 function Percent({
   label,
@@ -25,7 +23,7 @@ function Percent({
   onChange: (value: number) => void;
 }) {
   return (
-    <label className="text-sm text-gray-600">
+    <label className="text-sm font-semibold text-primary">
       {label}
       <select
         value={value}
@@ -86,9 +84,9 @@ export default function FeedbackForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-xl bg-white p-4">
+    <form onSubmit={handleSubmit} className="space-y-4 rounded-xl bg-sky-50/70 p-4">
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="text-sm text-gray-600">
+        <label className="text-sm font-semibold text-primary">
           Level
           <select
             value={level}
@@ -131,7 +129,7 @@ export default function FeedbackForm({
         />
       </div>
 
-      <label className="block text-sm text-gray-600">
+      <label className="block text-sm font-semibold text-primary">
         Overall
         <select
           value={progress}
@@ -145,15 +143,19 @@ export default function FeedbackForm({
         </select>
       </label>
 
-      <Textarea
-        label="Message to the swimmer"
-        name={`message-${swimmer.name}`}
-        value={text}
-        onChange={(e) => {
-          setText(e.target.value);
-          setStatus("");
-        }}
-      />
+      <label className="block text-sm font-semibold text-primary">
+        Message to the swimmer
+        <textarea
+          rows={4}
+          name={`message-${swimmer.name}`}
+          className={`${inputCls} mt-1 font-normal`}
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            setStatus("");
+          }}
+        />
+      </label>
 
       {status === "empty" && (
         <p className="text-sm text-danger">Please write a message.</p>
@@ -162,7 +164,7 @@ export default function FeedbackForm({
         <p className="text-sm text-success">Feedback sent.</p>
       )}
 
-      <Button type="submit">Send Feedback</Button>
+      <button type="submit" className={btnPrimary}>Send Feedback</button>
     </form>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { fmtDate, startOfToday } from "@/components/swimmer/swimmerData";
+import { Badge, PageHeader, StatCard, TableWrap, td, th } from "@/components/swimmer/ui";
 import { HOURLY_RATE } from "@/lib/coach/admin";
 import { useAttendance } from "@/lib/coach/attendance";
 import { useCurrentCoach } from "@/lib/coach/session";
@@ -15,58 +16,43 @@ export default function CoachPaymentsPage() {
   // today's and past sessions are earned, later ones are only expected
   const attended = confirmed.filter((s) => s.date <= today);
 
-  const cards = [
-    { title: "Hourly rate", value: `${HOURLY_RATE} EGP` },
-    { title: "Attended hours", value: totalHours(attended) },
-    { title: "Earned so far", value: `${pay(attended)} EGP` },
-    { title: "Expected this month", value: `${pay(confirmed)} EGP` },
-  ];
-
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-primary">My Payments</h1>
-        <p className="mt-2 text-sm text-gray-500">
-          Attended hours × hourly rate, for this month.
-        </p>
-      </div>
+      <PageHeader title="Payments" description="Attended hours × hourly rate, for this month." />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map((card) => (
-          <div key={card.title} className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm text-gray-400">{card.title}</p>
-            <p className="mt-3 text-2xl font-bold text-primary">
-              <bdi dir="ltr">{card.value}</bdi>
-            </p>
-          </div>
-        ))}
+        <StatCard icon="card" label="Earned so far" value={`${pay(attended)} EGP`} />
+        <StatCard icon="clock" label="Attended hours" value={totalHours(attended)} />
+        <StatCard icon="chart" label="Hourly rate" value={`${HOURLY_RATE} EGP`} />
+        <StatCard icon="calendar" label="Expected this month" value={`${pay(confirmed)} EGP`} />
       </div>
 
-      <section className="rounded-2xl bg-white p-5 shadow-sm">
-        <h2 className="mb-4 font-bold text-primary">Attended sessions</h2>
-
-        {attended.length === 0 ? (
-          <p className="text-sm text-gray-400">
-            Confirm your attendance in My Sessions.
-          </p>
-        ) : (
-          <ul className="divide-y divide-gray-100 text-sm">
-            {attended.map((s) => (
-              <li key={s.id} className="flex flex-wrap justify-between gap-2 py-3">
-                <span>{fmtDate(s.date)}</span>
-                <span className="text-gray-500">
-                  <bdi dir="ltr">
-                    {s.group.start} - {s.group.end} | {s.group.location}
-                  </bdi>
-                </span>
-                <bdi dir="ltr" className="font-semibold">
-                  {pay([s])} EGP
-                </bdi>
-              </li>
+      <h2 className="text-base font-bold text-primary">Payment history</h2>
+      <TableWrap>
+        <thead>
+          <tr>
+            {["Date", "Time", "Location", "Amount", "Status"].map((h) => (
+              <th key={h} className={th}>{h}</th>
             ))}
-          </ul>
-        )}
-      </section>
+          </tr>
+        </thead>
+        <tbody>
+          {attended.length === 0 && (
+            <tr>
+              <td className={td} colSpan={5}>Confirm your attendance in My Sessions.</td>
+            </tr>
+          )}
+          {attended.map((s) => (
+            <tr key={s.id}>
+              <td className={td}>{fmtDate(s.date)}</td>
+              <td className={td}><bdi dir="ltr">{s.group.start} - {s.group.end}</bdi></td>
+              <td className={td}>{s.group.location}</td>
+              <td className={`${td} font-bold`}>{pay([s])} EGP</td>
+              <td className={td}><Badge tone="green">Attended</Badge></td>
+            </tr>
+          ))}
+        </tbody>
+      </TableWrap>
     </div>
   );
 }

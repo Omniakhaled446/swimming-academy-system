@@ -8,9 +8,10 @@ interface NavbarProps {
   userName: string;
   role: string;
   onMenuClick: () => void;
+  complaintsHref?: string;
 }
 
-export default function Navbar({ userName, role, onMenuClick }: NavbarProps) {
+export default function Navbar({ userName, role, onMenuClick, complaintsHref = "/complaints" }: NavbarProps) {
   const pathname = usePathname();
 
   // swimmer pages show their own title, so only these pages get one here
@@ -44,13 +45,13 @@ export default function Navbar({ userName, role, onMenuClick }: NavbarProps) {
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         {/* Complaints: shown in the header of every page */}
         <Link
-          href="/complaints"
+          href={complaintsHref}
           className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-primary shadow-sm hover:bg-surface"
         >
           Complaints
         </Link>
 
-        <button type="button" className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-primary shadow-sm hover:bg-surface">
+        <button type="button" className="hidden rounded-full bg-white px-3 sm:block py-1.5 text-xs font-bold text-primary shadow-sm hover:bg-surface">
           AR / EN
         </button>
 

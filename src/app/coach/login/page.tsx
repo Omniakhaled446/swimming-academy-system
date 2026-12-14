@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Input from "@/components/ui/Input";
-import Button from "@/components/ui/Button";
+import { btnPrimary, inputCls } from "@/components/swimmer/ui";
+import { Logo, Waves } from "@/components/layout/Icons";
 import { loginCoach } from "@/lib/coach/session";
 
 export default function CoachLoginPage() {
@@ -37,47 +37,52 @@ export default function CoachLoginPage() {
   }
 
   return (
-    <main
-      className="flex min-h-screen items-center justify-center bg-background p-5"
-    >
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-sm">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-surface text-3xl">
-            🏊
-          </div>
+    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-white to-surface p-4 pb-24">
+      <div className="mb-5 flex flex-col items-center text-center">
+        <Logo className="h-10 w-16" />
+        <h1 className="mt-1 text-2xl font-bold leading-tight text-primary">Swimming<br />Academy</h1>
+        <p className="text-sm font-semibold text-secondary">Coach Portal</p>
+      </div>
 
-          <h1 className="text-2xl font-bold text-primary">Coach Login</h1>
-
-          <p className="mt-2 text-sm text-gray-400">
-            Sign in to manage your training sessions
-          </p>
+      <div className="relative z-10 w-full max-w-sm rounded-3xl bg-white p-6 shadow-xl ring-1 ring-sky-100">
+        <div className="mb-5 text-center">
+          <h2 className="text-xl font-bold text-primary">Welcome Back</h2>
+          <p className="text-sm text-gray-500">Sign in to your coach account</p>
         </div>
 
-        <form onSubmit={handleLogin} className="space-y-5" noValidate>
-          <Input
-            label="Coach Name"
-            name="coachName"
-            placeholder="Ahmed Mohamed"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
+        <form onSubmit={handleLogin} className="space-y-4" noValidate>
+          <label className="block text-sm font-semibold text-primary">
+            Coach name
+            <input
+              name="coachName"
+              autoComplete="username"
+              className={`${inputCls} mt-1 font-normal`}
+              placeholder="Ahmed Mohamed"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
 
-          <Input
-            label="Password"
-            name="password"
-            type="password"
-            placeholder="Password from administration"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+          <label className="block text-sm font-semibold text-primary">
+            Password
+            <input
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              className={`${inputCls} mt-1 font-normal`}
+              placeholder="Password from administration"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
 
-          {error && <p className="text-sm text-danger">{error}</p>}
+          {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
-          <Button type="submit" className="w-full">
-            Login
-          </Button>
+          <button type="submit" className={`${btnPrimary} w-full py-3`}>Sign In</button>
         </form>
       </div>
+
+      <Waves className="absolute inset-x-0 bottom-0 h-44" />
     </main>
   );
 }

@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Button from "@/components/ui/Button";
-import Textarea from "@/components/ui/Textarea";
+import { btnPrimary, inputCls } from "@/components/swimmer/ui";
 import { sendCaptainNote } from "@/components/swimmer/captainNotes";
 import { toISO } from "@/components/swimmer/swimmerData";
 import { Swimmer } from "@/lib/coach/swimmers";
@@ -46,22 +45,25 @@ export default function GroupMessageForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3 rounded-xl bg-surface p-4">
-      <Textarea
-        label="Message to the group"
-        name={`group-message-${groupId}`}
-        value={text}
-        onChange={(e) => {
-          setText(e.target.value);
-          setStatus("");
-          setError("");
-        }}
-        className="min-h-24"
-      />
+      <label className="block text-sm font-semibold text-primary">
+        Message to the group
+        <textarea
+          rows={3}
+          name={`group-message-${groupId}`}
+          className={`${inputCls} mt-1 bg-white font-normal`}
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            setStatus("");
+            setError("");
+          }}
+        />
+      </label>
       {error && <p className="text-sm text-danger">{error}</p>}
       {status && <p className="text-sm text-success">{status}</p>}
-      <Button type="submit" size="sm">
+      <button type="submit" className={btnPrimary}>
         Send to Group
-      </Button>
+      </button>
     </form>
   );
 }

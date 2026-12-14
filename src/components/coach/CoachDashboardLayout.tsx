@@ -1,10 +1,17 @@
 "use client";
 
-import { Fragment, ReactNode, Suspense, useEffect, useState } from "react";
+import { Fragment, ReactNode, Suspense, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import CoachSidebar from "./CoachSidebar";
-import CoachNavbar from "./CoachNavbar";
-import { useCurrentCoach } from "@/lib/coach/session";
+import DashboardLayout from "@/components/layout/DashboardLayout";
+import { logoutCoach, useCurrentCoach } from "@/lib/coach/session";
+
+const coachMenu = [
+  { label: "Dashboard", href: "/coach", icon: "🏠" },
+  { label: "My Sessions", href: "/coach/schedule", icon: "📅" },
+  { label: "Swimmers", href: "/coach/swimmers", icon: "🏊" },
+  { label: "Payments", href: "/coach/payments", icon: "💳" },
+  { label: "My Profile", href: "/coach/profile", icon: "👤" },
+];
 
 export default function CoachDashboardLayout({
   children,
@@ -14,7 +21,6 @@ export default function CoachDashboardLayout({
   const pathname = usePathname();
   const router = useRouter();
   const coach = useCurrentCoach();
-  const [menuOpen, setMenuOpen] = useState(false);
 
   const isLoginPage = pathname === "/coach/login";
   const mustLogin = !isLoginPage && coach === null;
@@ -28,25 +34,28 @@ export default function CoachDashboardLayout({
   }
 
   return (
-    <div className="flex min-h-screen bg-background">
-      <CoachSidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
+    <DashboardLayout
+      menuItems={coachMenu}
+      userName={coach?.fullName ?? "Coach"}
+      role="Coach"
+      complaintsHref="/coach/complaints"
+      onLogout={() => {
+        logoutCoach();
+        router.replace("/coach/login");
+      }}
+    >
+      <div className="mx-auto w-full max-w-6xl">
+        {!coach && <p className="text-gray-500">Loading...</p>}
 
-      <main className="min-w-0 flex-1">
-        <CoachNavbar onMenuClick={() => setMenuOpen(true)} />
-
-        <div className="mx-auto max-w-6xl p-4 sm:p-6">
-          {!coach && <p>Loading...</p>}
-
-          {/* The page is always rendered (Next.js needs it), but stays
-              hidden until we know which coach is logged in. */}
-          <div className={coach ? undefined : "hidden"}>
-            <Suspense fallback={<p>Loading...</p>}>
-              {/* The key resets page state when another coach logs in */}
-              <Fragment key={coach?.key ?? ""}>{children}</Fragment>
-            </Suspense>
-          </div>
+        {/* The page is always rendered (Next.js needs it), but stays
+            hidden until we know which coach is logged in. */}
+        <div className={coach ? undefined : "hidden"}>
+          <Suspense fallback={<p className="text-gray-500">Loading...</p>}>
+            {/* The key resets page state when another coach logs in */}
+            <Fragment key={coach?.key ?? ""}>{children}</Fragment>
+          </Suspense>
         </div>
-      </main>
-    </div>
+      </div>
+    </DashboardLayout>
   );
 }

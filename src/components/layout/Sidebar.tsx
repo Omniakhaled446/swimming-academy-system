@@ -17,6 +17,7 @@ interface SidebarProps {
   role: string;
   isOpen: boolean;
   onClose: () => void;
+  onLogout?: () => void;
 }
 
 // line icon for each menu label; other labels keep the icon sent with the item
@@ -28,6 +29,7 @@ const icons: Record<string, IconName> = {
   "My Progress": "chart",
   Notifications: "bell",
   Profile: "user",
+  "My Profile": "user",
   Swimmers: "user",
   Coaches: "user",
   Subscriptions: "card",
@@ -36,8 +38,14 @@ const icons: Record<string, IconName> = {
   Settings: "repeat",
 };
 
-export default function Sidebar({ items, userName, role, isOpen, onClose }: SidebarProps) {
+export default function Sidebar({ items, userName, role, isOpen, onClose, onLogout }: SidebarProps) {
   const pathname = usePathname();
+
+  // the most specific matching link is active (so "/coach" is not lit on "/coach/payments")
+  const activeHref = items
+    .map((item) => item.href)
+    .filter((href) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`)))
+    .sort((a, b) => b.length - a.length)[0];
 
   // Close the mobile menu when the route changes.
   useEffect(() => {
@@ -72,8 +80,7 @@ export default function Sidebar({ items, userName, role, isOpen, onClose }: Side
 
         <nav className="flex-1 space-y-1.5">
           {items.map((item) => {
-            const isActive =
-              pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`));
+            const isActive = item.href === activeHref;
             const icon = icons[item.label];
 
             return (
@@ -102,7 +109,7 @@ export default function Sidebar({ items, userName, role, isOpen, onClose }: Side
           </div>
         </div>
 
-        <button type="button" className="mt-3 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-secondary hover:bg-surface">
+        <button type="button" onClick={onLogout} className="mt-3 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-secondary hover:bg-surface">
           <Icon name="logout" />
           <span>Logout</span>
         </button>
