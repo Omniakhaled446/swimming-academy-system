@@ -32,7 +32,9 @@ export default function MakeupRequestPage() {
   const today = startOfToday();
   const sessions = buildSessions(subscription);
   const sessionDays = new Set(sessions.map((s) => toISO(s.date)));
-  const alreadyRequested = new Set(makeups.filter((m) => m.status !== "Rejected").map((m) => m.sessionId));
+  const activeMakeups = makeups.filter((m) => m.status !== "Rejected");
+  const alreadyRequested = new Set(activeMakeups.map((m) => m.sessionId));
+  const takenDays = new Set(activeMakeups.map((m) => m.date)); // days that already have a request
 
   // sessions she can still move: not attended and without an active request
   const options = sessions.filter((s) => attendance[s.id] !== "attended" && !alreadyRequested.has(s.id));
@@ -50,7 +52,8 @@ export default function MakeupRequestPage() {
     for (const g of GROUPS) {
       for (let day = 1; day <= lastDay; day++) {
         const d = new Date(y, m, day);
-        if (d.getDay() !== g.weekday || d < today || sessionDays.has(toISO(d))) continue;
+        const iso = toISO(d);
+        if (d.getDay() !== g.weekday || d < today || sessionDays.has(iso) || takenDays.has(iso)) continue;
         slots.push({ group: g, date: d });
       }
     }
@@ -82,7 +85,7 @@ export default function MakeupRequestPage() {
 
         {notice && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
 
-        <label className="block text-sm font-semibold text-[#0a3d62]">
+        <label className="block text-sm font-semibold text-primary">
           1. Session to make up
           <select
             className={`${inputCls} mt-1 font-normal`}
@@ -100,7 +103,7 @@ export default function MakeupRequestPage() {
         </label>
 
         <div>
-          <h2 className="mb-2 font-bold text-[#0a3d62]">2. Choose a new date and group</h2>
+          <h2 className="mb-2 font-bold text-primary">2. Choose a new date and group</h2>
           <TableWrap>
             <thead>
               <tr>
@@ -128,7 +131,7 @@ export default function MakeupRequestPage() {
         </div>
 
         <div>
-          <h2 className="mb-2 font-bold text-[#0a3d62]">My requests</h2>
+          <h2 className="mb-2 font-bold text-primary">My requests</h2>
           <TableWrap>
             <thead>
               <tr><th className={th}>Missed session</th><th className={th}>Makeup session</th><th className={th}>Sent on</th><th className={th}>Status</th></tr>

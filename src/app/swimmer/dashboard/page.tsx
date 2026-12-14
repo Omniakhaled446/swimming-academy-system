@@ -14,17 +14,7 @@ import {
   startOfToday,
   validUntil,
 } from "@/components/swimmer/swimmerData";
-import { Badge, PageHeader, Panel, btnOutline, btnPrimary } from "@/components/swimmer/ui";
-
-function Stat({ label, value, hint, hintClass = "text-gray-500" }: { label: string; value: string | number; hint: string; hintClass?: string }) {
-  return (
-    <Panel>
-      <p className="font-bold text-[#0a3d62]">{label}</p>
-      <p className="mt-3 text-3xl font-bold text-[#0a3d62]">{value}</p>
-      <p className={`mt-2 text-sm ${hintClass}`}>{hint}</p>
-    </Panel>
-  );
-}
+import { Badge, PageHeader, Panel, StatCard, btnOutline, btnPrimary } from "@/components/swimmer/ui";
 
 export default function SwimmerDashboardPage() {
   const { ready, profile, subscription, responses, attendance, respond, notes } = useSwimmerProfile();
@@ -39,7 +29,7 @@ export default function SwimmerDashboardPage() {
         <div className="space-y-6">
           <PageHeader title={`Welcome back, ${firstName}`} description="Choose a package to start your sessions" />
           <Panel>
-            <p className="text-[#0a3d62]">You don&apos;t have an active subscription yet.</p>
+            <p className="text-primary">You don&apos;t have an active subscription yet.</p>
             <Link href="/swimmer/subscription" className={`${btnPrimary} mt-4 inline-block`}>Choose a package</Link>
           </Panel>
         </div>
@@ -61,13 +51,13 @@ export default function SwimmerDashboardPage() {
   return (
     <SwimmerLayout>
       <div className="space-y-6">
-        <PageHeader title={`Welcome back, ${firstName}`} description="Your subscription and next session at a glance" />
+        <PageHeader title={`Welcome, ${firstName}! 👋`} description="Your subscription and next session at a glance" />
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          <Stat label="Package" value={subscription.packageSessions} hint="Sessions in your plan" />
-          <Stat label="Sessions Left" value={left} hint={`${attended} attended so far`} hintClass="text-emerald-600" />
-          <Stat label="Valid Until" value={fmtShort(until)} hint="From your first session" />
-          <Stat label="Level" value={profile.level} hint="Set by your captain" />
+        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+          <StatCard icon="card" label="Package" value={subscription.packageSessions} hint="Sessions in your plan" />
+          <StatCard icon="calendar" label="Sessions Left" value={left} hint={`${attended} attended so far`} />
+          <StatCard icon="clock" label="Valid Until" value={fmtShort(until)} hint="From your first session" />
+          <StatCard icon="chart" label="Level" value={profile.level} hint="Set by your captain" />
         </div>
 
         <div className="grid gap-5 lg:grid-cols-[2fr_3fr]">
@@ -75,7 +65,7 @@ export default function SwimmerDashboardPage() {
             {latestNote ? (
               <>
                 <p className="text-sm text-gray-500">{fmtDate(parseISO(latestNote.date))}</p>
-                <p className="mt-2 text-[#0a3d62]">{latestNote.text}</p>
+                <p className="mt-2 text-primary">{latestNote.text}</p>
                 <div className="mt-4">
                   <Badge tone={latestNote.progress === "On track" ? "green" : "amber"}>Progress: {latestNote.progress}</Badge>
                 </div>
@@ -96,10 +86,10 @@ export default function SwimmerDashboardPage() {
             }
           >
             {next ? (
-              <div className="text-[#0a3d62]">
+              <div className="text-primary">
                 <p className="text-2xl font-bold">{fmtLong(next.date)}</p>
                 <p className="mt-1">{next.group.start} - {next.group.end} | {next.group.location} | {next.group.level} group</p>
-                <p className="text-sm text-gray-500">Captain Nour</p>
+                <p className="text-sm text-gray-500">{latestNote?.captain ?? "Captain not assigned yet"}</p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   <button className={btnOutline} onClick={() => respond(next.id, "declined")}>I can&apos;t come</button>
                   <button className={btnPrimary} onClick={() => respond(next.id, "confirmed")}>I&apos;m coming</button>
@@ -115,10 +105,10 @@ export default function SwimmerDashboardPage() {
         </div>
 
         {needsRenew && (
-          <Panel className="bg-[#f1f8fb]">
+          <Panel className="bg-surface">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-bold text-[#0a3d62]">{next ? "Last session, please renew" : "Subscription ended, please renew"}</h2>
+                <h2 className="font-bold text-primary">{next ? "Last session, please renew" : "Subscription ended, please renew"}</h2>
                 <p className="text-sm text-gray-500">Renew to keep your place: {groups.map(groupLabel).join(" + ")}.</p>
               </div>
               <Link href="/swimmer/subscription" className={btnOutline}>Renew subscription</Link>

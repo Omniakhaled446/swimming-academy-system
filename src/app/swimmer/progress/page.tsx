@@ -36,7 +36,7 @@ export default function MyProgressPage() {
 
         <div className="grid gap-5 lg:grid-cols-2">
           <Panel title="Current level" right={<Badge tone="blue">{profile.level}</Badge>}>
-            <div className="grid grid-cols-3 text-sm text-[#0a3d62]">
+            <div className="grid grid-cols-3 text-sm text-primary">
               {LEVELS.map((l, i) => (
                 <div key={l}>
                   <p className="font-bold">{l}</p>
@@ -45,7 +45,7 @@ export default function MyProgressPage() {
               ))}
             </div>
             <div className="mt-3 h-2.5 rounded-full bg-slate-200" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
-              <div className="h-full rounded-full bg-[#0b5fa5]" style={{ width: `${percent}%` }} />
+              <div className="h-full rounded-full bg-secondary" style={{ width: `${percent}%` }} />
             </div>
             <p className="mt-2 text-sm text-gray-500">
               {nextLevel
@@ -59,9 +59,9 @@ export default function MyProgressPage() {
               {evaluation.map((e) => {
                 const b = badge(e.value);
                 return (
-                  <li key={e.skill} className="grid grid-cols-[90px_1fr_90px] items-center gap-3 text-sm text-[#0a3d62]">
+                  <li key={e.skill} className="grid grid-cols-[90px_1fr_90px] items-center gap-3 text-sm text-primary">
                     <span>{e.skill}</span>
-                    <div className="h-2.5 rounded-full bg-slate-200"><div className="h-full rounded-full bg-[#0b5fa5]" style={{ width: `${e.value}%` }} /></div>
+                    <div className="h-2.5 rounded-full bg-slate-200"><div className="h-full rounded-full bg-secondary" style={{ width: `${e.value}%` }} /></div>
                     <Badge tone={b.tone}>{b.text}</Badge>
                   </li>
                 );
@@ -72,11 +72,11 @@ export default function MyProgressPage() {
         </div>
 
         <div>
-          <h2 className="mb-2 font-bold text-[#0a3d62]">Notes from your captain</h2>
+          <h2 className="mb-2 font-bold text-primary">Notes from your captain</h2>
 
           {!subscription && (
             <Panel className="mb-3">
-              <p className="text-[#0a3d62]">Subscribe to start your sessions and get notes from your captain.</p>
+              <p className="text-primary">Subscribe to start your sessions and get notes from your captain.</p>
               <Link href="/swimmer/subscription" className={`${btnPrimary} mt-3 inline-block`}>Choose a package</Link>
             </Panel>
           )}
@@ -89,7 +89,7 @@ export default function MyProgressPage() {
             <div className="space-y-3">
               {notes.map((n) => (
                 <Panel key={n.id}>
-                  <div className="flex flex-wrap items-start justify-between gap-3 text-[#0a3d62]">
+                  <div className="flex flex-wrap items-start justify-between gap-3 text-primary">
                     <div>
                       <p className="font-bold">{fmtDate(parseISO(n.date))}</p>
                       <p className="text-sm text-gray-500">{n.captain}</p>
