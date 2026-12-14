@@ -34,7 +34,9 @@ export default function CoachSchedulePage() {
               <div>
                 <p className="font-semibold">{fmtDate(s.date)}</p>
                 <p className="text-sm text-gray-500">
-                  {s.group.start} - {s.group.end} | {s.group.location}
+                  <bdi dir="ltr">
+                    {s.group.start} - {s.group.end} | {s.group.location}
+                  </bdi>
                 </p>
               </div>
 

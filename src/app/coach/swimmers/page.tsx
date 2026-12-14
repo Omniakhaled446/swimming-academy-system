@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import FeedbackForm from "@/components/coach/FeedbackForm";
+import GroupMessageForm from "@/components/coach/GroupMessageForm";
 import Button from "@/components/ui/Button";
 import { myGroups } from "@/lib/coach/admin";
 import { useCurrentCoach } from "@/lib/coach/session";
@@ -11,6 +12,7 @@ export default function CoachSwimmersPage() {
   const coach = useCurrentCoach();
   const swimmers = useSwimmers();
   const [open, setOpen] = useState("");
+  const [openGroup, setOpenGroup] = useState(0);
 
   const groups = myGroups
     .map((group) => ({
@@ -35,11 +37,34 @@ export default function CoachSwimmersPage() {
       )}
 
       {groups.map(({ group, swimmers }) => (
-        <section key={group.id} className="rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="mb-4 font-bold text-primary">
-            {group.dayLabel} {group.start} - {group.end} | {group.location} (
-            {swimmers.length})
-          </h2>
+        <section key={group.id} className="rounded-2xl bg-white p-4 shadow-sm sm:p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-bold text-primary">
+              <bdi dir="ltr">
+                {group.dayLabel} {group.start} - {group.end} | {group.location}{" "}
+                ({swimmers.length})
+              </bdi>
+            </h2>
+
+            <Button
+              size="sm"
+              onClick={() =>
+                setOpenGroup(openGroup === group.id ? 0 : group.id)
+              }
+            >
+              {openGroup === group.id ? "Close" : "Message to Group"}
+            </Button>
+          </div>
+
+          {openGroup === group.id && coach && (
+            <div className="mb-4">
+              <GroupMessageForm
+                groupId={group.id}
+                swimmers={swimmers}
+                coachName={coach.fullName}
+              />
+            </div>
+          )}
 
           <div className="space-y-3">
             {swimmers.map((swimmer) => {
@@ -51,8 +76,10 @@ export default function CoachSwimmersPage() {
                     <div>
                       <p className="font-semibold">{swimmer.name}</p>
                       <p className="text-xs text-gray-500">
-                        {swimmer.age && `Age ${swimmer.age} | `}
-                        {swimmer.phone} | {swimmer.level}
+                        <bdi dir="ltr">
+                          {swimmer.age && `Age ${swimmer.age} | `}
+                          {swimmer.phone} | {swimmer.level}
+                        </bdi>
                       </p>
                     </div>
 

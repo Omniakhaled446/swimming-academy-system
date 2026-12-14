@@ -35,7 +35,9 @@ export default function CoachPaymentsPage() {
         {cards.map((card) => (
           <div key={card.title} className="rounded-2xl bg-white p-5 shadow-sm">
             <p className="text-sm text-gray-400">{card.title}</p>
-            <p className="mt-3 text-2xl font-bold text-primary">{card.value}</p>
+            <p className="mt-3 text-2xl font-bold text-primary">
+              <bdi dir="ltr">{card.value}</bdi>
+            </p>
           </div>
         ))}
       </div>
@@ -53,9 +55,13 @@ export default function CoachPaymentsPage() {
               <li key={s.id} className="flex flex-wrap justify-between gap-2 py-3">
                 <span>{fmtDate(s.date)}</span>
                 <span className="text-gray-500">
-                  {s.group.start} - {s.group.end} | {s.group.location}
+                  <bdi dir="ltr">
+                    {s.group.start} - {s.group.end} | {s.group.location}
+                  </bdi>
                 </span>
-                <span className="font-semibold">{pay([s])} EGP</span>
+                <bdi dir="ltr" className="font-semibold">
+                  {pay([s])} EGP
+                </bdi>
               </li>
             ))}
           </ul>

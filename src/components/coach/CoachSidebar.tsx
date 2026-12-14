@@ -16,7 +16,13 @@ const coachLinks = [
   { label: "My Profile", href: "/coach/profile", icon: "👤" },
 ];
 
-export default function CoachSidebar() {
+export default function CoachSidebar({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -26,12 +32,31 @@ export default function CoachSidebar() {
   }
 
   return (
-    <aside className="flex h-screen w-64 shrink-0 flex-col border-e border-gray-100 bg-white p-5">
+    <>
+      {open && (
+        <button
+          type="button"
+          aria-label="Close menu"
+          onClick={onClose}
+          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+        />
+      )}
+
+      {/* A drawer on small screens, always visible on large ones */}
+      <aside
+        className={clsx(
+          "fixed inset-y-0 start-0 z-40 flex h-dvh w-64 shrink-0 flex-col overflow-y-auto border-e border-gray-100 bg-white p-5",
+          "lg:visible lg:sticky lg:top-0 lg:ltr:translate-x-0 lg:rtl:translate-x-0",
+          open
+            ? "translate-x-0"
+            : "invisible ltr:-translate-x-full rtl:translate-x-full"
+        )}
+      >
       <div className="mb-10">
         <h2 className="text-xl font-bold text-primary">
           Swimming Academy
         </h2>
-        <p className="mt-1 text-xs text-gray-400">Coach Portal</p>
+        <p className="mt-1 text-xs text-gray-400">Management System</p>
       </div>
 
       <nav className="flex-1 space-y-2">
@@ -45,6 +70,7 @@ export default function CoachSidebar() {
             <Link
               key={link.href}
               href={link.href}
+              onClick={onClose}
               className={twMerge(
                 clsx(
                   "flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition-colors",
@@ -67,6 +93,7 @@ export default function CoachSidebar() {
       >
         Logout
       </button>
-    </aside>
+      </aside>
+    </>
   );
 }

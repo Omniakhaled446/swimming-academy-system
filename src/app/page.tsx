@@ -15,7 +15,9 @@ type Swimmer = {
 const adminMenu = [
   { label: "Dashboard", href: "/", icon: "🏠" },
   { label: "Swimmers", href: "/swimmers", icon: "🏊" },
-  { label: "Coaches", href: "/coaches", icon: "👨‍🏫" },
+  // Linked to the Coach Portal (src/app/coach). If the Admin later builds a
+  // coaches management page at "/coaches", move this link back to it.
+  { label: "Coaches", href: "/coach", icon: "👨‍🏫" },
   { label: "Subscriptions", href: "/subscriptions", icon: "📋" },
   { label: "Training Schedule", href: "/schedule", icon: "📅" },
   { label: "Complaints", href: "/complaints", icon: "💬" },

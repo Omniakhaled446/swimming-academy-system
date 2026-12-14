@@ -50,7 +50,9 @@ export default function FeedbackForm({
   coachName: string;
 }) {
   // start from the last evaluation sent to this swimmer
-  const [last] = useState(() => getNotesFor(swimmer.name)[0]);
+  const [last] = useState(() =>
+    getNotesFor(swimmer.name).find((note) => note.evaluation)
+  );
   const [level, setLevel] = useState(swimmer.level);
   const [levelProgress, setLevelProgress] = useState(last?.levelProgress ?? 0);
   const [evaluation, setEvaluation] = useState(

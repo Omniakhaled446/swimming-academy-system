@@ -57,7 +57,9 @@ export default function CoachDashboardPage() {
         {cards.map((card) => (
           <div key={card.title} className="rounded-2xl bg-white p-5 shadow-sm">
             <p className="text-sm text-gray-400">{card.title}</p>
-            <p className="mt-3 text-3xl font-bold text-primary">{card.value}</p>
+            <p className="mt-3 text-3xl font-bold text-primary">
+              <bdi dir="ltr">{card.value}</bdi>
+            </p>
           </div>
         ))}
       </section>
@@ -78,7 +80,12 @@ export default function CoachDashboardPage() {
             <thead className="bg-surface text-primary">
               <tr>
                 {["Day", "Time", "Location", "Swimmers"].map((header) => (
-                  <th key={header} className="p-3 text-start">
+                  <th
+                    key={header}
+                    className={`p-2 text-start sm:p-3 ${
+                      header === "Location" ? "hidden sm:table-cell" : ""
+                    }`}
+                  >
                     {header}
                   </th>
                 ))}
@@ -87,12 +94,17 @@ export default function CoachDashboardPage() {
             <tbody className="divide-y divide-gray-100">
               {myGroups.map((g) => (
                 <tr key={g.id}>
-                  <td className="p-3">{g.dayLabel}</td>
-                  <td className="whitespace-nowrap p-3">
-                    {g.start} - {g.end}
+                  <td className="p-2 sm:p-3">{g.dayLabel}</td>
+                  <td className="p-2 sm:p-3">
+                    <bdi dir="ltr">
+                      {g.start} - {g.end}
+                    </bdi>
+                    <span className="block text-xs text-gray-400 sm:hidden">
+                      {g.location}
+                    </span>
                   </td>
-                  <td className="p-3">{g.location}</td>
-                  <td className="p-3">
+                  <td className="hidden p-3 sm:table-cell">{g.location}</td>
+                  <td className="p-2 sm:p-3">
                     <Link
                       href="/coach/swimmers"
                       className="font-semibold text-primary underline"

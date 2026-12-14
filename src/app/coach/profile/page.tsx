@@ -77,7 +77,7 @@ function ProfileForm({ coach }: { coach: StoredCoach }) {
   }
 
   return (
-    <div dir="ltr" className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-primary">My Profile</h1>
         <p className="mt-2 text-sm text-gray-500">Coach account information.</p>

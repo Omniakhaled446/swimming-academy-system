@@ -38,7 +38,6 @@ export default function CoachLoginPage() {
 
   return (
     <main
-      dir="ltr"
       className="flex min-h-screen items-center justify-center bg-background p-5"
     >
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-sm">
