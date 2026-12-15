@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { clsx } from "clsx";
+import { useTranslation } from "@/lib/i18n";
 import { twMerge } from "tailwind-merge";
 
 export interface ModalProps {
@@ -9,7 +10,7 @@ export interface ModalProps {
   title: string;
   onClose: () => void;
   children: ReactNode;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   className?: string;
 }
 
@@ -30,12 +31,15 @@ export default function Modal({
   size = "md",
   className,
 }: ModalProps) {
+  const { t } = useTranslation();
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   const titleId = useId();
 
   // Keep the latest onClose callback without restarting the effect.
-  onCloseRef.current = onClose;
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -118,11 +122,12 @@ export default function Modal({
     sm: "max-w-md",
     md: "max-w-xl",
     lg: "max-w-3xl",
+    xl: "max-w-5xl",
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -137,7 +142,7 @@ export default function Modal({
         tabIndex={-1}
         className={twMerge(
           clsx(
-            "w-full max-h-[90vh] overflow-y-auto rounded-2xl",
+            "max-h-[90vh] w-full overflow-y-auto rounded-2xl",
             "border border-gray-100 bg-white p-6 shadow-xl",
             "outline-none",
             sizes[size],
@@ -155,7 +160,7 @@ export default function Modal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
+            aria-label={t("common.close")}
             className="rounded-lg px-2 py-1 text-lg font-semibold text-gray-400 transition-colors hover:bg-surface hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             ×

@@ -1,33 +1,38 @@
-import { ReactNode } from "react";
-import { clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import type { ReactNode } from "react";
 
 export interface Column<T> {
-  key: keyof T;
+  /** Property of the row, or any id for computed columns. */
+  key: keyof T | string;
   header: string;
-  render?: (value: T[keyof T], row: T) => ReactNode;
+  render?: (value: unknown, row: T) => ReactNode;
+  className?: string;
 }
 
 interface DataTableProps<T> {
   columns: Column<T>[];
   data: T[];
   emptyMessage?: string;
+  rowKey?: (row: T, index: number) => string | number;
+  minWidth?: number;
 }
 
 export default function DataTable<T>({
   columns,
   data,
-  emptyMessage = "No data available",
+  emptyMessage = "—",
+  rowKey,
+  minWidth = 640,
 }: DataTableProps<T>) {
   return (
     <div className="w-full overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm">
-      <table className="w-full text-left text-sm">
+      <table className="w-full text-start text-sm" style={{ minWidth }}>
         <thead className="bg-surface text-primary">
           <tr>
             {columns.map((column) => (
               <th
                 key={String(column.key)}
-                className="whitespace-nowrap px-5 py-4 font-bold"
+                scope="col"
+                className="whitespace-nowrap px-5 py-4 text-start font-bold"
               >
                 {column.header}
               </th>
@@ -39,19 +44,23 @@ export default function DataTable<T>({
           {data.length > 0 ? (
             data.map((row, rowIndex) => (
               <tr
-                key={rowIndex}
+                key={rowKey ? rowKey(row, rowIndex) : rowIndex}
                 className="transition-colors hover:bg-gray-50"
               >
-                {columns.map((column) => (
-                  <td
-                    key={String(column.key)}
-                    className="whitespace-nowrap px-5 py-4 text-gray-600"
-                  >
-                    {column.render
-                      ? column.render(row[column.key], row)
-                      : String(row[column.key] ?? "")}
-                  </td>
-                ))}
+                {columns.map((column) => {
+                  const value = (row as Record<string, unknown>)[String(column.key)];
+                  return (
+                    <td
+                      key={String(column.key)}
+                      className={
+                        column.className ??
+                        "whitespace-nowrap px-5 py-4 text-gray-600"
+                      }
+                    >
+                      {column.render ? column.render(value, row) : String(value ?? "")}
+                    </td>
+                  );
+                })}
               </tr>
             ))
           ) : (

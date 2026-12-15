@@ -1,0 +1,135 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useAcademy, useToday } from "@/features/academy/store";
+import { daysLeft, isExpiringSoon } from "@/features/academy/rules";
+import { useTranslation, type TranslationKey } from "@/lib/i18n";
+
+interface NotificationItem {
+  id: string;
+  href: string;
+  icon: string;
+  text: string;
+}
+
+export default function NotificationPanel() {
+  const { t } = useTranslation();
+  const data = useAcademy();
+  const today = useToday();
+  const [open, setOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  const items = useMemo<NotificationItem[]>(() => {
+    const list: NotificationItem[] = [];
+    const prefs = data.notificationSettings;
+
+    if (prefs.expiryReminders) {
+      for (const subscription of data.subscriptions) {
+        if (!isExpiringSoon(data, subscription, today, prefs.expiryReminderDays)) continue;
+        const swimmer = data.swimmers.find((item) => item.id === subscription.swimmerId);
+        list.push({
+          id: `exp-${subscription.id}`,
+          href: "/subscriptions",
+          icon: "⏰",
+          text: t("notif.expiring", {
+            name: swimmer?.fullName ?? "",
+            number: subscription.subscriptionNumber,
+            days: daysLeft(subscription, today),
+          }),
+        });
+      }
+    }
+
+    if (prefs.scheduleRequestsAlerts) {
+      const pending = data.scheduleRequests.filter((item) => item.status === "pending").length;
+      if (pending > 0) {
+        list.push({
+          id: "requests",
+          href: "/schedule",
+          icon: "📅",
+          text: t("notif.scheduleRequests", { count: pending }),
+        });
+      }
+    }
+
+    if (prefs.newComplaintsAlerts) {
+      const pending = data.complaints.filter((item) => item.status === "pending").length;
+      if (pending > 0) {
+        list.push({
+          id: "complaints",
+          href: "/complaints",
+          icon: "💬",
+          text: t("notif.complaints", { count: pending }),
+        });
+      }
+    }
+
+    return list;
+  }, [data, today, t]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!wrapperRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const label: TranslationKey = "notif.title";
+
+  return (
+    <div ref={wrapperRef} className="relative">
+      <button
+        type="button"
+        aria-label={t(label)}
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen((value) => !value)}
+        className="relative rounded-xl p-2 text-lg transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent sm:text-xl"
+      >
+        <span aria-hidden="true">🔔</span>
+        {items.length > 0 && (
+          <span className="absolute end-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold leading-none text-white">
+            {items.length}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <div className="absolute end-0 top-full z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-gray-100 bg-white p-2 shadow-xl">
+          <p className="px-3 py-2 text-sm font-bold text-primary">{t(label)}</p>
+
+          {items.length === 0 ? (
+            <p className="px-3 py-6 text-center text-sm text-gray-400">
+              {t("notif.empty")}
+            </p>
+          ) : (
+            <ul className="max-h-80 overflow-y-auto">
+              {items.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    className="flex items-start gap-3 rounded-xl px-3 py-3 text-sm text-gray-700 transition-colors hover:bg-surface"
+                  >
+                    <span aria-hidden="true">{item.icon}</span>
+                    <span>{item.text}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

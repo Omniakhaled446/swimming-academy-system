@@ -1,16 +1,18 @@
-import { InputHTMLAttributes, forwardRef } from "react";
+import { forwardRef, type InputHTMLAttributes } from "react";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
-interface InputProps
-  extends InputHTMLAttributes<HTMLInputElement> {
+interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
   helperText?: string;
 }
 
+/** Input types whose content is always left-to-right (even on Arabic pages). */
+const LTR_TYPES = new Set(["email", "tel", "number", "url", "password", "date", "time", "month"]);
+
 const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, helperText, className, id, ...props }, ref) => {
+  ({ label, error, helperText, className, id, type, dir, required, ...props }, ref) => {
     const inputId = id || props.name;
 
     return (
@@ -21,12 +23,20 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             className="block text-sm font-semibold text-primary"
           >
             {label}
+            {required && (
+              <span aria-hidden="true" className="ms-1 text-danger">
+                *
+              </span>
+            )}
           </label>
         )}
 
         <input
           ref={ref}
           id={inputId}
+          type={type}
+          required={required}
+          dir={dir ?? (type && LTR_TYPES.has(type) ? "ltr" : undefined)}
           className={twMerge(
             clsx(
               "w-full rounded-xl border bg-white px-4 py-3 text-sm outline-none transition-all",
@@ -35,6 +45,8 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
                 ? "border-danger focus:border-danger"
                 : "border-gray-200 focus:border-accent",
               "disabled:cursor-not-allowed disabled:bg-gray-100",
+              // Keep LTR-only fields aligned with the page direction.
+              type && LTR_TYPES.has(type) && "text-start",
               className
             )
           )}
@@ -46,7 +58,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         />
 
         {error && (
-          <p id={`${inputId}-error`} className="text-sm text-danger">
+          <p id={`${inputId}-error`} role="alert" className="text-sm text-danger">
             {error}
           </p>
         )}

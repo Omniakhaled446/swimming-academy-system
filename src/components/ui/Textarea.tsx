@@ -1,9 +1,8 @@
-import { TextareaHTMLAttributes } from "react";
+import type { TextareaHTMLAttributes } from "react";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
-interface TextareaProps
-  extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   error?: string;
   helperText?: string;
@@ -15,6 +14,7 @@ export default function Textarea({
   helperText,
   className,
   id,
+  required,
   ...props
 }: TextareaProps) {
   const textareaId = id || props.name;
@@ -27,14 +27,20 @@ export default function Textarea({
           className="block text-sm font-semibold text-primary"
         >
           {label}
+          {required && (
+            <span aria-hidden="true" className="ms-1 text-danger">
+              *
+            </span>
+          )}
         </label>
       )}
 
       <textarea
         id={textareaId}
+        required={required}
         className={twMerge(
           clsx(
-            "w-full min-h-32 rounded-xl border bg-white px-4 py-3 text-sm outline-none transition-all",
+            "min-h-28 w-full rounded-xl border bg-white px-4 py-3 text-sm outline-none transition-all",
             "placeholder:text-gray-400 focus:ring-2 focus:ring-accent/20",
             error
               ? "border-danger focus:border-danger"
@@ -48,7 +54,9 @@ export default function Textarea({
       />
 
       {error && (
-        <p className="text-sm text-danger">{error}</p>
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
       )}
 
       {!error && helperText && (

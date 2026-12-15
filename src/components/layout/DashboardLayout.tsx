@@ -1,54 +1,57 @@
 "use client";
 
 import { useCallback, useState, type ReactNode } from "react";
-import Sidebar from "./Sidebar";
+import { menuByRole } from "@/constants/admin-menu";
+import { useAcademy } from "@/features/academy/store";
+import RequireRole from "@/features/auth/RequireRole";
+import { useAuth } from "@/features/auth/session";
+import type { UserRole } from "@/types";
 import Navbar from "./Navbar";
+import Sidebar from "./Sidebar";
 
 interface DashboardLayoutProps {
   children: ReactNode;
-  menuItems: {
-    label: string;
-    href: string;
-    icon: string;
-  }[];
-  userName: string;
-  role: string;
+  /** Role allowed to see this layout. Anyone else is redirected. */
+  role?: UserRole;
 }
 
 export default function DashboardLayout({
   children,
-  menuItems,
-  userName,
-  role,
+  role = "admin",
 }: DashboardLayoutProps) {
+  return (
+    <RequireRole role={role}>
+      <Shell role={role}>{children}</Shell>
+    </RequireRole>
+  );
+}
+
+function Shell({ children, role }: { children: ReactNode; role: UserRole }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const auth = useAuth();
+  const { adminProfile } = useAcademy();
 
-  const closeSidebar = useCallback(() => {
-    setIsSidebarOpen(false);
-  }, []);
+  const closeSidebar = useCallback(() => setIsSidebarOpen(false), []);
+  const openSidebar = useCallback(() => setIsSidebarOpen(true), []);
 
-  const openSidebar = useCallback(() => {
-    setIsSidebarOpen(true);
-  }, []);
+  const session = auth.status === "authenticated" ? auth.session : null;
+  const userName =
+    role === "admin" ? adminProfile.fullName : (session?.name ?? "");
+  const email = role === "admin" ? adminProfile.email : session?.email;
 
   return (
     <div className="flex min-h-screen bg-background">
-      <Sidebar
-        items={menuItems}
-        isOpen={isSidebarOpen}
-        onClose={closeSidebar}
-      />
+      <Sidebar items={menuByRole[role]} isOpen={isSidebarOpen} onClose={closeSidebar} />
 
       <main className="min-w-0 flex-1">
         <Navbar
           userName={userName}
+          email={email}
           role={role}
           onMenuClick={openSidebar}
         />
 
-        <div className="p-4 sm:p-6">
-          {children}
-        </div>
+        <div className="p-4 sm:p-6">{children}</div>
       </main>
     </div>
   );

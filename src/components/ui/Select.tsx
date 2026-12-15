@@ -1,6 +1,9 @@
-import { SelectHTMLAttributes } from "react";
+"use client";
+
+import type { SelectHTMLAttributes } from "react";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { useTranslation } from "@/lib/i18n";
 
 interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
@@ -9,7 +12,10 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   options: {
     label: string;
     value: string;
+    disabled?: boolean;
   }[];
+  /** Text of the empty option. Pass `null` to remove the empty option. */
+  placeholder?: string | null;
 }
 
 export default function Select({
@@ -19,9 +25,13 @@ export default function Select({
   options,
   className,
   id,
+  placeholder,
+  required,
   ...props
 }: SelectProps) {
+  const { t } = useTranslation();
   const selectId = id || props.name;
+  const emptyLabel = placeholder === undefined ? t("common.selectOption") : placeholder;
 
   return (
     <div className="w-full space-y-2">
@@ -31,11 +41,17 @@ export default function Select({
           className="block text-sm font-semibold text-primary"
         >
           {label}
+          {required && (
+            <span aria-hidden="true" className="ms-1 text-danger">
+              *
+            </span>
+          )}
         </label>
       )}
 
       <select
         id={selectId}
+        required={required}
         className={twMerge(
           clsx(
             "w-full rounded-xl border bg-white px-4 py-3 text-sm outline-none transition-all",
@@ -50,17 +66,19 @@ export default function Select({
         aria-invalid={!!error}
         {...props}
       >
-        <option value="">Select an option</option>
+        {emptyLabel !== null && <option value="">{emptyLabel}</option>}
 
         {options.map((option) => (
-          <option key={option.value} value={option.value}>
+          <option key={option.value} value={option.value} disabled={option.disabled}>
             {option.label}
           </option>
         ))}
       </select>
 
       {error && (
-        <p className="text-sm text-danger">{error}</p>
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
       )}
 
       {!error && helperText && (
