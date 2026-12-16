@@ -88,7 +88,7 @@ export default function SwimmerDashboardPage() {
             {next ? (
               <div className="text-primary">
                 <p className="text-2xl font-bold">{fmtLong(next.date)}</p>
-                <p className="mt-1">{next.group.start} - {next.group.end} | {next.group.location} | {next.group.level} group</p>
+                <p className="mt-1">{next.group.start} - {next.group.end} | {next.group.location}</p>
                 <p className="text-sm text-gray-500">{latestNote?.captain ?? "Captain not assigned yet"}</p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   <button className={btnOutline} onClick={() => respond(next.id, "declined")}>I can&apos;t come</button>

@@ -57,7 +57,7 @@ export default function MySessionsPage() {
                 <tr key={s.id}>
                   <td className={td}>{fmtDate(s.date)}</td>
                   <td className={td}>{s.group.start} - {s.group.end}</td>
-                  <td className={td}>{s.group.location} | {s.group.level}</td>
+                  <td className={td}>{s.group.location}</td>
                   <td className={td}>
                     <Badge tone={r === "confirmed" ? "green" : r === "declined" ? "red" : "amber"}>
                       {r === "confirmed" ? "Confirmed" : r === "declined" ? "Can't come" : "Awaiting confirmation"}
@@ -88,7 +88,7 @@ export default function MySessionsPage() {
                 <tr key={s.id}>
                   <td className={td}>{fmtDate(s.date)}</td>
                   <td className={td}>{s.group.start} - {s.group.end}</td>
-                  <td className={td}>{s.group.location} | {s.group.level}</td>
+                  <td className={td}>{s.group.location}</td>
                   <td className={td}>
                     <Badge tone={a === "attended" ? "green" : a === "absent" ? "red" : "gray"}>
                       {a === "attended" ? "Attended" : a === "absent" ? "Absent" : "Not recorded"}

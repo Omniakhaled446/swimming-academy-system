@@ -1,13 +1,53 @@
 "use client";
 
 import Link from "next/link";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useMemo, useState, useSyncExternalStore } from "react";
 import SwimmerLayout from "@/components/swimmer/SwimmerLayout";
 import { useSwimmerProfile } from "@/components/swimmer/SwimmerProfileContext";
-import { GROUPS, addDays, buildSessions, fmtDate, parseISO, startOfToday, validUntil } from "@/components/swimmer/swimmerData";
+import { GROUPS, addDays, buildSessions, fmtDate, parseISO, startOfToday, toISO, validUntil } from "@/components/swimmer/swimmerData";
 import { Badge, PageHeader, btnOutline, btnPrimary } from "@/components/swimmer/ui";
 
 const READ_KEY = "swimmer-read-notifications-v1";
+
+// ---- saved "read" list ----
+
+const listeners = new Set<() => void>();
+// Used only when localStorage refuses a write (private mode, quota)
+let fallback: string | undefined;
+
+function subscribeRead(onChange: () => void) {
+  listeners.add(onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function readRaw(): string {
+  if (fallback !== undefined) return fallback;
+  try {
+    return localStorage.getItem(READ_KEY) || "[]";
+  } catch {
+    return "[]";
+  }
+}
+
+function saveRead(ids: string[]) {
+  const next = JSON.stringify(ids);
+  try {
+    localStorage.setItem(READ_KEY, next);
+    fallback = undefined;
+  } catch {
+    fallback = next;
+  }
+  listeners.forEach((notify) => notify());
+}
+
+// today's date is read in the browser, not while the page is prerendered
+const noSubscribe = () => () => {};
+const getToday = () => toISO(startOfToday());
+const getServerToday = () => "";
 
 type Item = {
   id: string;
@@ -20,28 +60,23 @@ type Item = {
 
 export default function NotificationsPage() {
   const { ready, subscription, responses, attendance, makeups, notes, respond } = useSwimmerProfile();
-  const [today, setToday] = useState<Date | null>(null);
-  const [readIds, setReadIds] = useState<string[]>([]);
+  const todayISO = useSyncExternalStore(noSubscribe, getToday, getServerToday);
+  const rawRead = useSyncExternalStore(subscribeRead, readRaw, () => "[]");
+  const readIds = useMemo<string[]>(() => {
+    try {
+      const saved = JSON.parse(rawRead);
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  }, [rawRead]);
   const [filter, setFilter] = useState<"all" | "unread">("all");
 
-  // today's date and the saved "read" list are read in the browser
-  useEffect(() => {
-    setToday(startOfToday());
-    try {
-      setReadIds(JSON.parse(localStorage.getItem(READ_KEY) || "[]"));
-    } catch {}
-  }, []);
-
-  const saveRead = (ids: string[]) => {
-    setReadIds(ids);
-    try {
-      localStorage.setItem(READ_KEY, JSON.stringify(ids));
-    } catch {}
-  };
   const markRead = (id: string) => !readIds.includes(id) && saveRead([...readIds, id]);
 
-  if (!ready || !today) return <SwimmerLayout><p className="text-gray-500">Loading...</p></SwimmerLayout>;
+  if (!ready || !todayISO) return <SwimmerLayout><p className="text-gray-500">Loading...</p></SwimmerLayout>;
 
+  const today = parseISO(todayISO);
   const isRead = (id: string) => readIds.includes(id);
   const items: Item[] = [];
 
