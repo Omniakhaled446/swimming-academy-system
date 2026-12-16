@@ -5,7 +5,8 @@ import type { Subscription } from "./swimmerData";
 import { CaptainNote, NOTES_EVENT, getNotesFor } from "./captainNotes";
 
 export type { CaptainNote };
-export type SwimmerProfile = { name: string; age: string; email: string; phone: string; level: string };
+// dateOfBirth is "YYYY-MM-DD" (Data-model.md: swimmers.date_of_birth). Age is calculated, never stored.
+export type SwimmerProfile = { name: string; dateOfBirth: string; email: string; phone: string; level: string };
 type Reply = "confirmed" | "declined";
 type Attendance = "attended" | "absent";
 
@@ -28,7 +29,7 @@ type State = {
 };
 
 const initial: State = {
-  profile: { name: "Swimmer", age: "", email: "", phone: "", level: "Beginner" },
+  profile: { name: "Swimmer", dateOfBirth: "", email: "", phone: "", level: "Beginner" },
   subscription: null,
   responses: {},
   attendance: {},
@@ -84,6 +85,8 @@ function parseState(raw: string | null | undefined): State {
       sub.groupIds = sub.groupId ? [sub.groupId] : [];
       delete sub.groupId;
     }
+    // migrate the old stored `age`: it can't be turned into a date of birth, so drop it
+    if (saved.profile && "age" in saved.profile) delete saved.profile.age;
     return {
       profile: { ...initial.profile, ...saved.profile },
       subscription: saved.subscription ?? null,

@@ -13,7 +13,7 @@ export const LEVELS = ["Beginner", "Intermediate", "Advanced"];
 
 export interface Swimmer {
   name: string;
-  age: string;
+  dateOfBirth: string; // YYYY-MM-DD; use calculateAge() from "@/lib/age" to show the age
   phone: string;
   level: string;
   groupIds: number[];
@@ -42,7 +42,7 @@ export function useSwimmers(): Swimmer[] {
     return [
       {
         name: store.profile.name,
-        age: store.profile.age,
+        dateOfBirth: store.profile.dateOfBirth ?? "",
         phone: store.profile.phone,
         level: store.profile.level || "Beginner",
         groupIds: store.subscription.groupIds,

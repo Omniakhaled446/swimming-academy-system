@@ -4,6 +4,7 @@ import { useState } from "react";
 import FeedbackForm from "@/components/coach/FeedbackForm";
 import GroupMessageForm from "@/components/coach/GroupMessageForm";
 import { Badge, PageHeader, Panel, StatCard, btnOutline, btnPrimary } from "@/components/swimmer/ui";
+import { calculateAge } from "@/lib/age";
 import { myGroups } from "@/lib/coach/admin";
 import { useCurrentCoach } from "@/lib/coach/session";
 import { useSwimmers } from "@/lib/coach/swimmers";
@@ -78,7 +79,7 @@ export default function CoachSwimmersPage() {
                       <p className="font-semibold text-primary">{swimmer.name}</p>
                       <p className="text-xs text-gray-500">
                         <bdi dir="ltr">
-                          {swimmer.age && `Age ${swimmer.age} | `}
+                          {calculateAge(swimmer.dateOfBirth) !== null && `Age ${calculateAge(swimmer.dateOfBirth)} | `}
                           {swimmer.phone}
                         </bdi>
                       </p>
