@@ -7,7 +7,8 @@ import { useSwimmerProfile } from "@/components/swimmer/SwimmerProfileContext";
 import { GROUPS, buildSessions, fmtDate, fmtShort, parseISO, startOfToday, toISO } from "@/components/swimmer/swimmerData";
 import { Badge, PageHeader, Panel, TableWrap, btnOutline, btnPrimary, inputCls, td, th } from "@/components/swimmer/ui";
 
-const tone = { Pending: "amber", Accepted: "green", Rejected: "red" } as const;
+const tone = { pending: "amber", approved: "green", rejected: "red", cancelled: "gray" } as const;
+const statusLabel = { pending: "Pending", approved: "Approved", rejected: "Rejected", cancelled: "Cancelled" } as const;
 
 export default function MakeupRequestPage() {
   const { ready, subscription, responses, attendance, makeups, addMakeup } = useSwimmerProfile();
@@ -32,7 +33,7 @@ export default function MakeupRequestPage() {
   const today = startOfToday();
   const sessions = buildSessions(subscription);
   const sessionDays = new Set(sessions.map((s) => toISO(s.date)));
-  const activeMakeups = makeups.filter((m) => m.status !== "Rejected");
+  const activeMakeups = makeups.filter((m) => m.status === "pending" || m.status === "approved");
   const alreadyRequested = new Set(activeMakeups.map((m) => m.sessionId));
   const takenDays = new Set(activeMakeups.map((m) => m.date)); // days that already have a request
 
@@ -69,7 +70,7 @@ export default function MakeupRequestPage() {
       groupId: slot.group.id,
       date: toISO(slot.date),
       sentOn: toISO(new Date()),
-      status: "Pending",
+      status: "pending",
     }); // TODO: POST to your API; Admin receives it as a notification
     setSelectedId("");
     setNotice(`Request sent for ${fmtDate(slot.date)}. Admin will accept or reject it.`);
@@ -148,7 +149,7 @@ export default function MakeupRequestPage() {
                       {g && <span className="block text-gray-500">{g.location} | {g.start} - {g.end}</span>}
                     </td>
                     <td className={td}>{fmtShort(parseISO(m.sentOn))}</td>
-                    <td className={td}><Badge tone={tone[m.status]}>{m.status}</Badge></td>
+                    <td className={td}><Badge tone={tone[m.status]}>{statusLabel[m.status]}</Badge></td>
                   </tr>
                 );
               })}

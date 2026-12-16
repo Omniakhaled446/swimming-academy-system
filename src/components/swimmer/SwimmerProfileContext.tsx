@@ -3,6 +3,7 @@
 import { createContext, useContext, useMemo, useSyncExternalStore, ReactNode } from "react";
 import type { Subscription } from "./swimmerData";
 import { CaptainNote, NOTES_EVENT, getNotesFor } from "./captainNotes";
+import type { MakeupRequestStatus } from "@/types";
 
 export type { CaptainNote };
 // dateOfBirth is "YYYY-MM-DD" (Data-model.md: swimmers.date_of_birth). Age is calculated, never stored.
@@ -17,7 +18,7 @@ export type MakeupRequest = {
   groupId: number;
   date: string;
   sentOn: string;
-  status: "Pending" | "Accepted" | "Rejected";
+  status: MakeupRequestStatus; // pending | approved | rejected | cancelled (Data-model.md)
 };
 
 type State = {
@@ -49,6 +50,7 @@ type Ctx = State & {
 
 const SwimmerCtx = createContext<Ctx | null>(null);
 const KEY = "swimmer-store-v1";
+const OLD_STATUS: Record<string, MakeupRequestStatus> = { Pending: "pending", Accepted: "approved", Rejected: "rejected" };
 
 // ---- localStorage store ----
 
@@ -92,7 +94,8 @@ function parseState(raw: string | null | undefined): State {
       subscription: saved.subscription ?? null,
       responses: saved.responses ?? {},
       attendance: saved.attendance ?? {},
-      makeups: saved.makeups ?? [],
+      // migrate the old capitalised statuses to the ones in the data model
+      makeups: (saved.makeups ?? []).map((m: MakeupRequest) => ({ ...m, status: OLD_STATUS[m.status as string] ?? m.status })),
     };
   } catch {
     return initial;

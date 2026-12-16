@@ -141,14 +141,14 @@ export default function NotificationsPage() {
     const id = `makeup-${m.id}-${m.status}`;
     const g = GROUPS.find((x) => x.id === m.groupId);
     const where = g ? `${fmtDate(parseISO(m.date))} | ${g.location} | ${g.start} - ${g.end}` : fmtDate(parseISO(m.date));
-    const tone = m.status === "Accepted" ? "green" : m.status === "Rejected" ? "red" : "amber";
+    const tone = m.status === "approved" ? "green" : m.status === "rejected" ? "red" : m.status === "cancelled" ? "gray" : "amber";
     items.push({
       id,
-      title: m.status === "Pending" ? "Makeup request sent" : "Makeup request answered",
-      body: m.status === "Pending" ? `Waiting for Admin: ${where}.` : `Your request for ${where} was reviewed by Admin.`,
-      unread: m.status !== "Pending" && !isRead(id),
+      title: m.status === "pending" ? "Makeup request sent" : "Makeup request answered",
+      body: m.status === "pending" ? `Waiting for Admin: ${where}.` : `Your request for ${where} was reviewed by Admin.`,
+      unread: m.status !== "pending" && !isRead(id),
       sortKey: 500 + parseISO(m.sentOn).getTime() / 1e11,
-      action: <Badge tone={tone}>{m.status}</Badge>,
+      action: <Badge tone={tone}>{m.status.charAt(0).toUpperCase() + m.status.slice(1)}</Badge>,
     });
   }
 
