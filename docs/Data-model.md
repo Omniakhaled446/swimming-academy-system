@@ -144,7 +144,7 @@ One swimmer can have multiple subscriptions over time.
 | `subscription_number` | `text` | Yes | Unique human-readable number |
 | `start_date` | `date` | Yes | First day of subscription |
 | `end_date` | `date` | Yes | 35-day validity window; confirm inclusive date convention |
-| `total_sessions` | `integer` | Yes | Defaults to 4 |
+| `total_sessions` | `integer` | Yes | Defaults to 8 |
 | `status` | `subscription_status` | Yes | Derived/maintained from dates and lifecycle |
 | `price` | `numeric(12,2)` | No | Subscription price |
 | `created_at` | `timestamptz` | Yes | Defaults to now |
@@ -266,7 +266,7 @@ Keep the hourly rate snapshot so historical payments do not change if the academ
 
 ### Subscription validity
 - A subscription lasts 5 weeks (35 days) from its start date.
-- It includes 4 session entitlements total for the entire subscription, not 4 per month.
+- It includes 8 session entitlements total for the entire subscription (about 2 a week), not 8 per calendar month.
 - Expiry and remaining session entitlements are separate concepts.
 - The exact end-date convention (whether the start date counts as day 1 and whether the end date is inclusive) must be agreed and implemented consistently.
 
@@ -301,12 +301,23 @@ Keep the hourly rate snapshot so historical payments do not change if the academ
 7. Are subscription payments tracked in the system, and do we need partial payments/refunds?
 8. Is WhatsApp sending manual (prepared message) or automated through an approved provider?
 
+### 6.1 Notes raised after reviewing the team UI mockups (Swimmattix-all-pages.pdf)
+
+These are observations to help close the questions above, not decisions.
+
+- **Makeup (Q4):** the mockups show makeup requests "reviewed by Admin" with an Accepted status, so a request needs its own status (pending / accepted / rejected) before an enrollment is booked. The mockup rule is "same month as the missed session"; section 5 says "while the subscription is still active". Pick one.
+- **Package size:** decided as 8 sessions per subscription. The Subscription mockup also shows a 4-session option (1 per week); confirm whether it stays available.
+- **Valid until (Q6):** Dashboard and My Sessions show the last session date (9 Jan 2027); the Subscription summary shows first session + 35 days (18 Jan 2027).
+- **Coach pay (Q5):** the mockups pay on attended hours; section 5 says eligible scheduled hours. Coaches also confirm their own attendance ("Attending / Not attending"), which has no table.
+- **UI features without tables:** coach feedback (breathing / kick / arm stroke ratings + note + progress), swimmer session confirmation ("I'm coming" / "I can't come"), notifications and group messages, level progress.
+- **Coach login:** the mockup uses coach name + password; Supabase Auth needs an email or phone.
+
 ---
 
 ## 7. Implementation notes
 
 - Add foreign keys, indexes, unique constraints, and check constraints in SQL migrations.
-- Validate `ends_at > starts_at`, `capacity > 0`, `total_sessions = 4` for the current business rule, and valid subscription date ranges.
+- Validate `ends_at > starts_at`, `capacity > 0`, `total_sessions = 8` for the current business rule, and valid subscription date ranges.
 - Use transactions/RPC or secure server-side operations for booking, makeup, and attendance updates where multiple records must change together.
 - Never trust a client-provided role or user ID for authorization.
 - Keep secrets and Supabase service-role keys on the server only.

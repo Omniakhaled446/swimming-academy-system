@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { logout } from "@/features/auth/session";
 import { useTranslation } from "@/lib/i18n";
 import type { UserRole } from "@/types";
+import { Icon } from "./Icons";
 
 interface AccountMenuProps {
   userName: string;
@@ -42,21 +43,17 @@ export default function AccountMenu({ userName, email, role }: AccountMenuProps)
   };
 
   return (
-    <div ref={wrapperRef} className="relative border-s border-gray-100 ps-2 sm:ps-4">
+    <div ref={wrapperRef} className="relative">
       <button
         type="button"
         aria-haspopup="true"
         aria-expanded={open}
         aria-label={t("nav.account")}
         onClick={() => setOpen((value) => !value)}
-        className="flex items-center gap-2 rounded-xl p-1 transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent sm:gap-3"
+        className="rounded-full transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface font-bold text-primary sm:h-10 sm:w-10">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary font-bold text-white shadow-md shadow-primary/10 sm:h-10 sm:w-10">
           {userName.charAt(0).toUpperCase()}
-        </span>
-        <span className="hidden text-start sm:block">
-          <span className="block text-sm font-bold text-primary">{userName}</span>
-          <span className="block text-xs text-gray-400">{t(`role.${role}`)}</span>
         </span>
       </button>
 
@@ -77,7 +74,7 @@ export default function AccountMenu({ userName, email, role }: AccountMenuProps)
               onClick={() => setOpen(false)}
               className="mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-gray-700 transition-colors hover:bg-surface"
             >
-              <span aria-hidden="true">👤</span>
+              <Icon name="swimmers" className="h-4 w-4" />
               {t("nav.profile")}
             </Link>
           )}
@@ -87,7 +84,7 @@ export default function AccountMenu({ userName, email, role }: AccountMenuProps)
             onClick={handleLogout}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-semibold text-danger transition-colors hover:bg-red-50"
           >
-            <span aria-hidden="true">🚪</span>
+            <Icon name="logout" className="h-4 w-4" />
             {t("nav.logout")}
           </button>
         </div>

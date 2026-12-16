@@ -1,10 +1,10 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { extraTitles, menuByRole } from "@/constants/admin-menu";
-import { useTranslation, type TranslationKey } from "@/lib/i18n";
+import Link from "next/link";
+import { useTranslation } from "@/lib/i18n";
 import type { UserRole } from "@/types";
 import AccountMenu from "./AccountMenu";
+import { Icon } from "./Icons";
 import LanguageToggle from "./LanguageToggle";
 import NotificationPanel from "./NotificationPanel";
 
@@ -15,52 +15,33 @@ interface NavbarProps {
   onMenuClick: () => void;
 }
 
+/** Page titles now live in each page's own header (PageShell / portals). */
 export default function Navbar({ userName, email, role, onMenuClick }: NavbarProps) {
-  const pathname = usePathname();
   const { t } = useTranslation();
 
-  const candidates: { href: string; labelKey: TranslationKey }[] = [
-    ...menuByRole[role],
-    ...extraTitles,
-  ];
-
-  // Longest matching path wins ("/" only matches exactly).
-  const match = candidates
-    .filter(
-      (item) =>
-        pathname === item.href ||
-        (item.href !== "/" && pathname.startsWith(`${item.href}/`))
-    )
-    .sort((a, b) => b.href.length - a.href.length)[0];
-
-  const pageTitle = match ? t(match.labelKey) : t("app.name");
-
   return (
-    <header className="flex min-h-20 items-center justify-between gap-3 border-b border-gray-100 bg-white px-4 sm:px-6">
-      <div className="flex min-w-0 items-center gap-3">
-        {/* Mobile menu button */}
-        <button
-          type="button"
-          onClick={onMenuClick}
-          aria-label={t("nav.openMenu")}
-          aria-controls="dashboard-sidebar"
-          className="rounded-xl p-2 text-xl text-primary transition-colors hover:bg-surface md:hidden"
-        >
-          <span aria-hidden="true">☰</span>
-        </button>
+    <header className="relative z-20 flex items-center justify-between gap-3 px-4 pt-4 sm:px-6 sm:pt-6">
+      {/* Mobile menu button */}
+      <button
+        type="button"
+        onClick={onMenuClick}
+        aria-label={t("nav.openMenu")}
+        aria-controls="dashboard-sidebar"
+        className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary shadow-md shadow-primary/10 md:hidden"
+      >
+        <Icon name="menu" />
+      </button>
 
-        <div className="min-w-0">
-          <p className="truncate text-lg font-bold text-primary sm:text-xl">
-            {pageTitle}
-          </p>
-          <p className="mt-1 hidden truncate text-xs text-gray-400 sm:block">
-            {t("nav.welcome", { name: userName })}
-          </p>
-        </div>
-      </div>
-
-      <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+      <div className="ms-auto flex shrink-0 items-center gap-2 sm:gap-3">
         <LanguageToggle />
+        {role === "admin" && (
+          <Link
+            href="/complaints"
+            className="hidden rounded-full bg-white px-4 py-2 text-xs font-bold text-primary shadow-md shadow-primary/10 transition-colors hover:bg-surface sm:inline-block"
+          >
+            {t("nav.complaints")}
+          </Link>
+        )}
         {role === "admin" && <NotificationPanel />}
         <AccountMenu userName={userName} email={email} role={role} />
       </div>

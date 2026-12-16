@@ -5,7 +5,9 @@ import { menuByRole } from "@/constants/admin-menu";
 import { useAcademy } from "@/features/academy/store";
 import RequireRole from "@/features/auth/RequireRole";
 import { useAuth } from "@/features/auth/session";
+import { useTranslation } from "@/lib/i18n";
 import type { UserRole } from "@/types";
+import { Waves } from "./Icons";
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
 
@@ -29,6 +31,7 @@ export default function DashboardLayout({
 function Shell({ children, role }: { children: ReactNode; role: UserRole }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const auth = useAuth();
+  const { t } = useTranslation();
   const { adminProfile } = useAcademy();
 
   const closeSidebar = useCallback(() => setIsSidebarOpen(false), []);
@@ -40,10 +43,19 @@ function Shell({ children, role }: { children: ReactNode; role: UserRole }) {
   const email = role === "admin" ? adminProfile.email : session?.email;
 
   return (
-    <div className="flex min-h-screen bg-background">
-      <Sidebar items={menuByRole[role]} isOpen={isSidebarOpen} onClose={closeSidebar} />
+    <div className="flex min-h-screen bg-gradient-to-b from-white to-background">
+      <Sidebar
+        items={menuByRole[role]}
+        isOpen={isSidebarOpen}
+        onClose={closeSidebar}
+        userName={userName}
+        roleLabel={t(`role.${role}`)}
+      />
 
-      <main className="min-w-0 flex-1">
+      <main className="relative min-w-0 flex-1">
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-0 md:ltr:left-64 md:rtl:right-64">
+          <Waves />
+        </div>
         <Navbar
           userName={userName}
           email={email}
@@ -51,7 +63,7 @@ function Shell({ children, role }: { children: ReactNode; role: UserRole }) {
           onMenuClick={openSidebar}
         />
 
-        <div className="p-4 sm:p-6">{children}</div>
+        <div className="relative z-10 p-4 sm:p-6">{children}</div>
       </main>
     </div>
   );

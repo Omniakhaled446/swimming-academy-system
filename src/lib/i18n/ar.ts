@@ -109,7 +109,7 @@ export const ar: Record<TranslationKey, string> = {
   "err.coachInactive": "هذا الكوتش معطّل.",
   "err.noActiveSubscription": "السباح ليس لديه اشتراك نشط.",
   "err.outsideSubscription": "تاريخ الحصة خارج مدة الاشتراك.",
-  "err.noSessionsLeft": "تم حجز الحصص الأربع كلها في هذا الاشتراك. استخدم التعويض للحصص الفائتة.",
+  "err.noSessionsLeft": "تم حجز كل حصص هذا الاشتراك. استخدم التعويض للحصص الفائتة.",
   "err.alreadyEnrolled": "السباح مسجّل بالفعل في هذه الحصة.",
   "err.sessionFull": "الحصة مكتملة العدد.",
   "err.sessionNotScheduled": "هذه الحصة غير متاحة (مكتملة أو ملغاة).",
@@ -231,7 +231,7 @@ export const ar: Record<TranslationKey, string> = {
 
   // subscriptions
   "subs.title": "الاشتراكات",
-  "subs.description": "أنشئ الاشتراكات وجدّدها وألغِها. مدة كل اشتراك 5 أسابيع ويشمل 4 حصص.",
+  "subs.description": "أنشئ الاشتراكات وجدّدها وألغِها. مدة كل اشتراك 5 أسابيع ويشمل 8 حصص.",
   "subs.totalSubs": "إجمالي الاشتراكات",
   "subs.activeSubs": "الاشتراكات النشطة",
   "subs.expiringSoon": "تنتهي قريبًا",

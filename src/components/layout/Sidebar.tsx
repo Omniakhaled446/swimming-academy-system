@@ -9,14 +9,17 @@ import type { MenuItem } from "@/constants/admin-menu";
 import { useAcademy } from "@/features/academy/store";
 import { logout } from "@/features/auth/session";
 import { useTranslation } from "@/lib/i18n";
+import { Icon, Logo } from "./Icons";
 
 interface SidebarProps {
   items: MenuItem[];
   isOpen: boolean;
   onClose: () => void;
+  userName: string;
+  roleLabel: string;
 }
 
-export default function Sidebar({ items, isOpen, onClose }: SidebarProps) {
+export default function Sidebar({ items, isOpen, onClose, userName, roleLabel }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { t } = useTranslation();
@@ -49,7 +52,7 @@ export default function Sidebar({ items, isOpen, onClose }: SidebarProps) {
         className={twMerge(
           clsx(
             "fixed inset-y-0 start-0 z-50 flex h-screen w-64",
-            "shrink-0 flex-col overflow-y-auto border-e border-gray-100 bg-white p-5",
+            "shrink-0 flex-col overflow-y-auto border-e border-sky-100 bg-white p-5",
             "transition-transform duration-300 ease-in-out",
             "md:sticky md:top-0 md:z-auto",
             "md:rtl:translate-x-0 md:ltr:translate-x-0",
@@ -57,22 +60,19 @@ export default function Sidebar({ items, isOpen, onClose }: SidebarProps) {
           )
         )}
       >
-        <div className="mb-10 flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <h2 className="truncate text-xl font-bold text-primary">
-              {settings.academyName}
-            </h2>
-            <p className="mt-1 text-xs text-gray-400">{t("app.subtitle")}</p>
-          </div>
-
+        <div className="relative mb-8 flex flex-col items-center text-center">
           <button
             type="button"
             onClick={onClose}
             aria-label={t("nav.closeMenu")}
-            className="rounded-lg px-2 py-1 text-xl text-gray-500 hover:bg-surface md:hidden"
+            className="absolute end-0 top-0 rounded-full p-2 text-gray-500 hover:bg-surface md:hidden"
           >
-            <span aria-hidden="true">×</span>
+            <Icon name="close" className="h-4 w-4" />
           </button>
+          <Logo className="h-9 w-14" />
+          <h2 className="mt-1 max-w-full truncate text-lg font-bold leading-tight text-primary">
+            {settings.academyName}
+          </h2>
         </div>
 
         <nav aria-label={t("nav.main")} className="flex-1 space-y-2">
@@ -88,28 +88,40 @@ export default function Sidebar({ items, isOpen, onClose }: SidebarProps) {
                 aria-current={isActive ? "page" : undefined}
                 className={twMerge(
                   clsx(
-                    "flex items-center gap-3 rounded-xl px-4 py-3",
+                    "flex items-center gap-3 rounded-2xl px-4 py-3",
                     "text-sm font-medium transition-colors",
                     isActive
-                      ? "bg-surface text-primary"
-                      : "text-gray-500 hover:bg-gray-50 hover:text-primary"
+                      ? "bg-secondary text-white shadow-lg shadow-secondary/30"
+                      : "text-gray-500 hover:bg-surface hover:text-primary"
                   )
                 )}
               >
-                <span aria-hidden="true">{item.icon}</span>
+                <Icon name={item.icon} />
                 <span>{t(item.labelKey)}</span>
               </Link>
             );
           })}
         </nav>
 
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="mt-6 rounded-xl px-4 py-3 text-start text-sm font-semibold text-danger transition-colors hover:bg-red-50"
-        >
-          {t("nav.logout")}
-        </button>
+        <div className="mt-6 space-y-2 border-t border-sky-100 pt-4">
+          <div className="flex items-center gap-3 px-2">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface font-bold text-primary">
+              {userName.charAt(0).toUpperCase()}
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-bold text-primary">{userName}</span>
+              <span className="block truncate text-xs text-gray-400">{roleLabel}</span>
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-start text-sm font-semibold text-secondary transition-colors hover:bg-surface"
+          >
+            <Icon name="logout" />
+            {t("nav.logout")}
+          </button>
+        </div>
       </aside>
     </>
   );

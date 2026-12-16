@@ -18,7 +18,7 @@ export default function Card({
     <div
       className={twMerge(
         clsx(
-          "rounded-2xl border border-gray-100 bg-white p-5 shadow-sm",
+          "rounded-3xl bg-white p-5 shadow-lg shadow-primary/5 ring-1 ring-primary/5",
           className
         )
       )}

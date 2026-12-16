@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useAcademy, useToday } from "@/features/academy/store";
 import { daysLeft, isExpiringSoon } from "@/features/academy/rules";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
+import { Icon } from "./Icons";
 
 interface NotificationItem {
   id: string;
@@ -94,11 +95,11 @@ export default function NotificationPanel() {
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((value) => !value)}
-        className="relative rounded-xl p-2 text-lg transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent sm:text-xl"
+        className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary shadow-md shadow-primary/10 transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent"
       >
-        <span aria-hidden="true">🔔</span>
+        <Icon name="bell" />
         {items.length > 0 && (
-          <span className="absolute end-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold leading-none text-white">
+          <span className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold leading-none text-white">
             {items.length}
           </span>
         )}

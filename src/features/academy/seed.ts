@@ -112,7 +112,7 @@ const subscription = (
   subscriptionNumber: `SUB-${String(n).padStart(3, "0")}`,
   startDate,
   endDate,
-  totalSessions: 4,
+  totalSessions: 8,
   status: "active",
   price: 600,
   createdAt: at(startDate),

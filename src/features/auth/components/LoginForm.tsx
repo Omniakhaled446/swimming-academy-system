@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Logo } from "@/components/layout/Icons";
 import LanguageToggle from "@/components/layout/LanguageToggle";
 import { useTranslation } from "@/lib/i18n";
 import { login, roleHome, setRoleCookie, useAuth } from "../session";
@@ -48,18 +49,16 @@ export default function LoginForm() {
   };
 
   const inputClass =
-    "w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-secondary focus:ring-2 focus:ring-secondary/10";
+    "w-full rounded-2xl border border-sky-100 bg-sky-50/60 px-4 py-3 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-secondary focus:ring-2 focus:ring-secondary/10";
 
   return (
-    <div className="w-full max-w-md rounded-3xl border border-gray-100 bg-white p-6 shadow-xl shadow-primary/5 sm:p-8">
+    <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl ring-1 ring-sky-100 shadow-primary/5 sm:p-8">
       <div className="mb-4 flex justify-end">
         <LanguageToggle />
       </div>
 
       <div className="mb-8 text-center">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-surface">
-          <span aria-hidden="true" className="text-3xl">🏊</span>
-        </div>
+        <Logo className="mx-auto mb-3 h-10 w-16" />
 
         <h1 className="text-2xl font-bold text-primary">{t("login.title")}</h1>
         <p className="mt-2 text-sm text-gray-500">{t("login.subtitle")}</p>
@@ -121,7 +120,7 @@ export default function LoginForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full rounded-xl bg-primary px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-full bg-secondary px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isLoading ? t("login.signingIn") : t("login.submit")}
         </button>

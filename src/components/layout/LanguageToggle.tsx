@@ -11,9 +11,13 @@ export default function LanguageToggle() {
       onClick={toggleLanguage}
       aria-label={t("common.switchLanguage")}
       title={t("common.switchLanguage")}
-      className="rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-sm"
+      className="rounded-full bg-white px-4 py-2 text-xs font-bold shadow-md shadow-primary/10 transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      {isRTL ? "English" : "العربية"}
+      <span dir="ltr">
+        <span className={isRTL ? "text-secondary" : "text-gray-400"}>AR</span>
+        <span className="text-gray-400"> / </span>
+        <span className={isRTL ? "text-gray-400" : "text-secondary"}>EN</span>
+      </span>
     </button>
   );
 }

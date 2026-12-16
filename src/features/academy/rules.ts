@@ -24,8 +24,8 @@ import type {
 
 /** A subscription lasts 5 weeks. */
 export const SUBSCRIPTION_DURATION_DAYS = 35;
-/** … and includes 4 session entitlements in total (not per month). */
-export const SUBSCRIPTION_TOTAL_SESSIONS = 4;
+/** … and includes 8 session entitlements in total (2 a week; not per calendar month). */
+export const SUBSCRIPTION_TOTAL_SESSIONS = 8;
 
 /**
  * End-date convention (still to be confirmed by the team, see

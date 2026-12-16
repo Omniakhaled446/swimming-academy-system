@@ -107,7 +107,7 @@ export const en = {
   "err.coachInactive": "This coach is deactivated.",
   "err.noActiveSubscription": "The swimmer has no active subscription.",
   "err.outsideSubscription": "The session date is outside the subscription period.",
-  "err.noSessionsLeft": "All 4 sessions of this subscription are already booked. Use a makeup for missed sessions.",
+  "err.noSessionsLeft": "All sessions of this subscription are already booked. Use a makeup for missed sessions.",
   "err.alreadyEnrolled": "The swimmer is already in this session.",
   "err.sessionFull": "This session is full.",
   "err.sessionNotScheduled": "This session is not open (it is completed or cancelled).",
@@ -229,7 +229,7 @@ export const en = {
 
   // subscriptions
   "subs.title": "Subscriptions",
-  "subs.description": "Create, renew and cancel subscriptions. Each lasts 5 weeks and includes 4 sessions.",
+  "subs.description": "Create, renew and cancel subscriptions. Each lasts 5 weeks and includes 8 sessions.",
   "subs.totalSubs": "Total Subscriptions",
   "subs.activeSubs": "Active Subscriptions",
   "subs.expiringSoon": "Expiring Soon",
