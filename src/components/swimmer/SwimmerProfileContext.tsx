@@ -3,9 +3,10 @@
 import { createContext, useContext, useMemo, useSyncExternalStore, ReactNode } from "react";
 import type { Subscription } from "./swimmerData";
 import { CaptainNote, NOTES_EVENT, getNotesFor } from "./captainNotes";
-import type { MakeupRequestStatus } from "@/types";
 
 export type { CaptainNote };
+// pending | approved | rejected | cancelled (defined here until it is added to the shared types)
+export type MakeupRequestStatus = "pending" | "approved" | "rejected" | "cancelled";
 // dateOfBirth is "YYYY-MM-DD" (Data-model.md: swimmers.date_of_birth). Age is calculated, never stored.
 export type SwimmerProfile = { name: string; dateOfBirth: string; email: string; phone: string; level: string };
 type Reply = "confirmed" | "declined";
@@ -18,7 +19,7 @@ export type MakeupRequest = {
   groupId: number;
   date: string;
   sentOn: string;
-  status: MakeupRequestStatus; // pending | approved | rejected | cancelled (Data-model.md)
+  status: MakeupRequestStatus;
 };
 
 type State = {

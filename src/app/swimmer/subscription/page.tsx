@@ -4,7 +4,8 @@ import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import SwimmerLayout from "@/components/swimmer/SwimmerLayout";
 import { useSwimmerProfile } from "@/components/swimmer/SwimmerProfileContext";
-import { GROUPS, PACKAGES, buildSessions, daysPerWeek, fmtDate, fmtShort, groupLabel, toISO, validUntil } from "@/components/swimmer/swimmerData";
+import { GROUPS, PACKAGES, daysPerWeek, fmtDate, fmtShort, groupLabel, toISO } from "@/components/swimmer/swimmerData";
+import { sessionDate, sessionsForSubscription, validUntil } from "@/lib/academy/sessions";
 import { PageHeader, Panel, TableWrap, th, td, btnPrimary, btnOutline, inputCls } from "@/components/swimmer/ui";
 
 // today's date is read in the browser, not while the page is prerendered
@@ -44,7 +45,7 @@ export default function SubscriptionPage() {
   };
 
   const draft = { packageSessions: pkg, groupIds, firstSession: date };
-  const sessions = complete && date ? buildSessions(draft) : [];
+  const sessions = complete && date ? sessionsForSubscription(draft) : [];
   const chosen = groupIds.map((id) => GROUPS.find((g) => g.id === id)!).filter(Boolean);
 
   const confirm = () => {
@@ -131,8 +132,8 @@ export default function SubscriptionPage() {
                   {chosen.length ? chosen.map((g) => <span key={g.id} className="block">{groupLabel(g)}</span>) : "-"}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500">First session</dt><dd className="font-bold">{sessions.length ? fmtDate(sessions[0].date) : "-"}</dd></div>
-              <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500">Last session</dt><dd className="font-bold">{sessions.length ? fmtDate(sessions[sessions.length - 1].date) : "-"}</dd></div>
+              <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500">First session</dt><dd className="font-bold">{sessions.length ? fmtDate(sessionDate(sessions[0])) : "-"}</dd></div>
+              <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500">Last session</dt><dd className="font-bold">{sessions.length ? fmtDate(sessionDate(sessions[sessions.length - 1])) : "-"}</dd></div>
               <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500">Valid until</dt><dd className="font-bold">{sessions.length ? fmtShort(validUntil(draft)) : "-"}</dd></div>
             </dl>
             <button className={`${btnPrimary} mt-4 w-full py-3`} disabled={!complete || !date} onClick={confirm}>

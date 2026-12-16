@@ -3,7 +3,8 @@
 import Link from "next/link";
 import SwimmerLayout from "@/components/swimmer/SwimmerLayout";
 import { useSwimmerProfile } from "@/components/swimmer/SwimmerProfileContext";
-import { buildSessions, fmtDate, fmtShort, startOfToday, validUntil } from "@/components/swimmer/swimmerData";
+import { fmtDate, fmtShort, startOfToday } from "@/components/swimmer/swimmerData";
+import { fmtTimeRange, sessionDate, sessionsForSubscription, validUntil } from "@/lib/academy/sessions";
 import { Badge, PageHeader, Panel, StatCard, TableWrap, btnOutline, btnPrimary, td, th } from "@/components/swimmer/ui";
 
 export default function MySessionsPage() {
@@ -25,12 +26,13 @@ export default function MySessionsPage() {
     );
   }
 
-  const sessions = buildSessions(subscription);
+  const sessions = sessionsForSubscription(subscription);
+  const lastId = sessions[sessions.length - 1]?.id;
   const today = startOfToday();
   const attended = sessions.filter((s) => attendance[s.id] === "attended").length;
   const left = Math.max(subscription.packageSessions - attended, 0);
-  const upcoming = sessions.filter((s) => s.date >= today && !attendance[s.id]);
-  const past = sessions.filter((s) => s.date < today || attendance[s.id]);
+  const upcoming = sessions.filter((s) => sessionDate(s) >= today && !attendance[s.id]);
+  const past = sessions.filter((s) => sessionDate(s) < today || attendance[s.id]);
 
   return (
     <SwimmerLayout>
@@ -55,9 +57,9 @@ export default function MySessionsPage() {
               const r = responses[s.id];
               return (
                 <tr key={s.id}>
-                  <td className={td}>{fmtDate(s.date)}</td>
-                  <td className={td}>{s.group.start} - {s.group.end}</td>
-                  <td className={td}>{s.group.location}</td>
+                  <td className={td}>{fmtDate(sessionDate(s))}</td>
+                  <td className={td}>{fmtTimeRange(s)}</td>
+                  <td className={td}>{s.location}</td>
                   <td className={td}>
                     <Badge tone={r === "confirmed" ? "green" : r === "declined" ? "red" : "amber"}>
                       {r === "confirmed" ? "Confirmed" : r === "declined" ? "Can't come" : "Awaiting confirmation"}
@@ -69,7 +71,7 @@ export default function MySessionsPage() {
                       <button className={btnOutline} onClick={() => respond(s.id, "declined")}>Can&apos;t come</button>
                     </>)}
                     {r && <button className={btnOutline} onClick={() => clearResponse(s.id)}>Change</button>}
-                    {s.isLast && <Badge tone="blue">Last session</Badge>}
+                    {s.id === lastId && <Badge tone="blue">Last session</Badge>}
                   </td>
                 </tr>
               );
@@ -86,9 +88,9 @@ export default function MySessionsPage() {
               const a = attendance[s.id];
               return (
                 <tr key={s.id}>
-                  <td className={td}>{fmtDate(s.date)}</td>
-                  <td className={td}>{s.group.start} - {s.group.end}</td>
-                  <td className={td}>{s.group.location}</td>
+                  <td className={td}>{fmtDate(sessionDate(s))}</td>
+                  <td className={td}>{fmtTimeRange(s)}</td>
+                  <td className={td}>{s.location}</td>
                   <td className={td}>
                     <Badge tone={a === "attended" ? "green" : a === "absent" ? "red" : "gray"}>
                       {a === "attended" ? "Attended" : a === "absent" ? "Absent" : "Not recorded"}

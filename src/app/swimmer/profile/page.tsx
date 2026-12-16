@@ -3,7 +3,8 @@
 import { FormEvent, useState } from "react";
 import SwimmerLayout from "@/components/swimmer/SwimmerLayout";
 import { useSwimmerProfile } from "@/components/swimmer/SwimmerProfileContext";
-import { fmtShort, getGroups, groupLabel, validUntil } from "@/components/swimmer/swimmerData";
+import { fmtShort, getGroups, groupLabel } from "@/components/swimmer/swimmerData";
+import { validUntil } from "@/lib/academy/sessions";
 import { PageHeader, Panel, btnOutline, btnPrimary, inputCls } from "@/components/swimmer/ui";
 import { calculateAge, todayISO } from "@/lib/age";
 

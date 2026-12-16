@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import SwimmerLayout from "@/components/swimmer/SwimmerLayout";
 import { useSwimmerProfile } from "@/components/swimmer/SwimmerProfileContext";
-import { GROUPS, buildSessions, fmtDate, fmtShort, parseISO, startOfToday, toISO } from "@/components/swimmer/swimmerData";
+import { GROUPS, fmtDate, fmtShort, parseISO, startOfToday, toISO } from "@/components/swimmer/swimmerData";
+import { fmtTimeRange, sessionDate, sessionsForSubscription } from "@/lib/academy/sessions";
 import { Badge, PageHeader, Panel, TableWrap, btnOutline, btnPrimary, inputCls, td, th } from "@/components/swimmer/ui";
 
 const tone = { pending: "amber", approved: "green", rejected: "red", cancelled: "gray" } as const;
@@ -31,8 +32,8 @@ export default function MakeupRequestPage() {
   }
 
   const today = startOfToday();
-  const sessions = buildSessions(subscription);
-  const sessionDays = new Set(sessions.map((s) => toISO(s.date)));
+  const sessions = sessionsForSubscription(subscription);
+  const sessionDays = new Set(sessions.map((s) => toISO(sessionDate(s))));
   const activeMakeups = makeups.filter((m) => m.status === "pending" || m.status === "approved");
   const alreadyRequested = new Set(activeMakeups.map((m) => m.sessionId));
   const takenDays = new Set(activeMakeups.map((m) => m.date)); // days that already have a request
@@ -42,13 +43,14 @@ export default function MakeupRequestPage() {
   const missed = options.find((s) => s.id === selectedId) ?? options[0];
 
   const statusOf = (s: (typeof sessions)[number]) =>
-    attendance[s.id] === "absent" ? "Absent" : responses[s.id] === "declined" ? "Can't come" : s.date < today ? "Missed" : "Upcoming";
+    attendance[s.id] === "absent" ? "Absent" : responses[s.id] === "declined" ? "Can't come" : sessionDate(s) < today ? "Missed" : "Upcoming";
 
   // every group, on every matching day of the same month as the chosen session (from today on)
   const slots: { group: (typeof GROUPS)[number]; date: Date }[] = [];
   if (missed) {
-    const y = missed.date.getFullYear();
-    const m = missed.date.getMonth();
+    const missedDay = sessionDate(missed);
+    const y = missedDay.getFullYear();
+    const m = missedDay.getMonth();
     const lastDay = new Date(y, m + 1, 0).getDate();
     for (const g of GROUPS) {
       for (let day = 1; day <= lastDay; day++) {
@@ -66,7 +68,7 @@ export default function MakeupRequestPage() {
     addMakeup({
       id: `${missed.id}>${toISO(slot.date)}-${slot.group.id}`,
       sessionId: missed.id,
-      missedDate: toISO(missed.date),
+      missedDate: toISO(sessionDate(missed)),
       groupId: slot.group.id,
       date: toISO(slot.date),
       sentOn: toISO(new Date()),
@@ -97,7 +99,7 @@ export default function MakeupRequestPage() {
             {options.length === 0 && <option value="">No sessions available</option>}
             {options.map((s) => (
               <option key={s.id} value={s.id}>
-                {fmtDate(s.date)} | {s.group.location} | {s.group.start} - {s.group.end} | {statusOf(s)}
+                {fmtDate(sessionDate(s))} | {s.location} | {fmtTimeRange(s)} | {statusOf(s)}
               </option>
             ))}
           </select>

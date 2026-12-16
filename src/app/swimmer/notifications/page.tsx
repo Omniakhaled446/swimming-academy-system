@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ReactNode, useMemo, useState, useSyncExternalStore } from "react";
 import SwimmerLayout from "@/components/swimmer/SwimmerLayout";
 import { useSwimmerProfile } from "@/components/swimmer/SwimmerProfileContext";
-import { GROUPS, addDays, buildSessions, fmtDate, parseISO, startOfToday, toISO, validUntil } from "@/components/swimmer/swimmerData";
+import { GROUPS, addDays, fmtDate, parseISO, startOfToday, toISO } from "@/components/swimmer/swimmerData";
+import { fmtTimeRange, sessionDate, sessionsForSubscription, validUntil } from "@/lib/academy/sessions";
 import { Badge, PageHeader, btnOutline, btnPrimary } from "@/components/swimmer/ui";
 
 const READ_KEY = "swimmer-read-notifications-v1";
@@ -81,21 +82,23 @@ export default function NotificationsPage() {
   const items: Item[] = [];
 
   if (subscription) {
-    const sessions = buildSessions(subscription);
+    const sessions = sessionsForSubscription(subscription);
+    const lastId = sessions[sessions.length - 1]?.id;
     const tomorrow = addDays(today, 1);
-    const next = sessions.find((s) => s.date >= today && !attendance[s.id]);
+    const next = sessions.find((s) => sessionDate(s) >= today && !attendance[s.id]);
     const until = validUntil(subscription);
 
     // 1) confirmation: sessions today or tomorrow
     for (const s of sessions) {
-      if (attendance[s.id] || s.date < today || s.date > tomorrow) continue;
+      const day = sessionDate(s);
+      if (attendance[s.id] || day < today || day > tomorrow) continue;
       const id = `confirm-${s.id}`;
       const reply = responses[s.id];
-      const isToday = s.date.getTime() === today.getTime();
+      const isToday = day.getTime() === today.getTime();
       items.push({
         id,
         title: isToday ? "Confirm today's session" : "Confirm tomorrow's session",
-        body: `${fmtDate(s.date)} | ${s.group.start} - ${s.group.end} | ${s.group.location}. Will you attend?`,
+        body: `${fmtDate(day)} | ${fmtTimeRange(s)} | ${s.location}. Will you attend?`,
         unread: !reply && !isRead(id),
         sortKey: 1000,
         action: reply ? (
@@ -123,12 +126,12 @@ export default function NotificationsPage() {
         sortKey: 900,
         action: <Link href="/swimmer/subscription" className={btnPrimary} onClick={() => markRead(id)}>Renew subscription</Link>,
       });
-    } else if (next.isLast) {
+    } else if (next.id === lastId) {
       const id = `last-${subscription.firstSession}`;
       items.push({
         id,
         title: "Last session, please renew",
-        body: `Your last session is ${fmtDate(next.date)}. Renew to keep your place.`,
+        body: `Your last session is ${fmtDate(sessionDate(next))}. Renew to keep your place.`,
         unread: !isRead(id),
         sortKey: 900,
         action: <Link href="/swimmer/subscription" className={btnPrimary} onClick={() => markRead(id)}>Renew subscription</Link>,
