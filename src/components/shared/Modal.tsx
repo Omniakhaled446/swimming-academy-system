@@ -35,7 +35,10 @@ export default function Modal({
   const titleId = useId();
 
   // Keep the latest onClose callback without restarting the effect.
-  onCloseRef.current = onClose;
+  // (Updated in an effect, not during render, so the ref is never written while rendering.)
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return;
