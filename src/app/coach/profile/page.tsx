@@ -3,17 +3,20 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeader, Panel, btnOutline, btnPrimary, inputCls } from "@/components/swimmer/ui";
+import { useAttendance } from "@/lib/coach/attendance";
+import { toISO } from "@/components/swimmer/swimmerData";
 import {
   saveProfile,
   useCurrentCoach,
   StoredCoach,
 } from "@/lib/coach/session";
+import { useCoachT } from "@/lib/coach/i18n";
 
 const fields = [
-  { key: "fullName", label: "Full name", type: "text", placeholder: "Ahmed Mohamed" },
-  { key: "email", label: "Email", type: "email", placeholder: "coach@example.com" },
-  { key: "phone", label: "Phone", type: "tel", placeholder: "01000000000" },
-  { key: "birthday", label: "Birthday", type: "date", placeholder: "" },
+  { key: "fullName", label: "profile.fullName", type: "text", placeholder: "Ahmed Mohamed" },
+  { key: "email", label: "profile.email", type: "email", placeholder: "coach@example.com" },
+  { key: "phone", label: "profile.phone", type: "tel", placeholder: "01000000000" },
+  { key: "birthday", label: "profile.birthday", type: "date", placeholder: "" },
 ] as const;
 
 export default function CoachProfilePage() {
@@ -24,8 +27,47 @@ export default function CoachProfilePage() {
   return <ProfileForm key={coach.key} coach={coach} />;
 }
 
+// Attendance this month: sessions attended, sessions missed, and the commitment rate.
+function CommitmentCard({ coachKey }: { coachKey: string }) {
+  const { t } = useCoachT();
+  const answers = useAttendance(coachKey);
+  const month = toISO(new Date()).slice(0, 7); // "2026-12"
+
+  const thisMonth = Object.entries(answers).filter(([id]) => id.startsWith(month));
+  const attended = thisMonth.filter(([, answer]) => answer === "yes").length;
+  const missed = thisMonth.filter(([, answer]) => answer === "no").length;
+  const total = attended + missed;
+  const rate = total === 0 ? null : Math.round((attended / total) * 100);
+
+  const tone =
+    rate === null ? "bg-gray-300" : rate >= 90 ? "bg-emerald-500" : rate >= 75 ? "bg-amber-400" : "bg-red-500";
+
+  return (
+    <Panel title={t("commit.title")}>
+      <p className="text-4xl font-bold text-primary">{rate === null ? "-" : `${rate}%`}</p>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-sky-100">
+        <div className={`h-full ${tone}`} style={{ width: `${rate ?? 0}%` }} />
+      </div>
+      <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+        <div className="rounded-xl bg-emerald-50 p-3">
+          <dd className="text-2xl font-bold text-emerald-700">{attended}</dd>
+          <dt className="text-gray-500">{t("commit.attended")}</dt>
+        </div>
+        <div className="rounded-xl bg-red-50 p-3">
+          <dd className="text-2xl font-bold text-red-700">{missed}</dd>
+          <dt className="text-gray-500">{t("commit.missed")}</dt>
+        </div>
+      </dl>
+      <p className="mt-3 text-xs text-gray-400">
+        {t("commit.note")}
+      </p>
+    </Panel>
+  );
+}
+
 function ProfileForm({ coach }: { coach: StoredCoach }) {
   const router = useRouter();
+  const { t } = useCoachT();
   const [form, setForm] = useState({
     fullName: coach.fullName,
     email: coach.email,
@@ -53,22 +95,22 @@ function ProfileForm({ coach }: { coach: StoredCoach }) {
     };
 
     if (!/^[A-Za-z]+( [A-Za-z]+)+$/.test(profile.fullName)) {
-      setError("Please enter your full name in English.");
+      setError(t("profile.errName"));
       return;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) {
-      setError("Please enter a valid email address.");
+      setError(t("profile.errEmail"));
       return;
     }
 
     if (!/^\+?[0-9]{8,15}$/.test(profile.phone)) {
-      setError("Please enter a valid phone number (digits only).");
+      setError(t("profile.errPhone"));
       return;
     }
 
     if (!profile.birthday) {
-      setError("Please enter your birthday.");
+      setError(t("profile.errBirthday"));
       return;
     }
 
@@ -86,35 +128,36 @@ function ProfileForm({ coach }: { coach: StoredCoach }) {
   }
 
   const details = [
-    ["Full name", coach.fullName],
-    ["Email", coach.email],
-    ["Phone", coach.phone],
-    ["Birthday", coach.birthday],
-    ["Password", "••••••••"],
+    [t("profile.fullName"), coach.fullName],
+    [t("profile.email"), coach.email],
+    [t("profile.phone"), coach.phone],
+    [t("profile.birthday"), coach.birthday],
+    [t("profile.password"), "••••••••"],
   ];
 
   return (
     <div className="space-y-6">
-      <PageHeader title="My Profile" description="Manage your personal information" />
+      <PageHeader title={t("profile.title")} description={t("profile.desc")} />
 
       {!coach.completed && (
         <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-primary">
-          Please complete your information in English.
+          {t("profile.completeInfo")}
         </div>
       )}
 
       {saved && (
         <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
-          Your information has been saved.
+          {t("profile.saved")}
         </p>
       )}
 
       <div className="grid items-start gap-5 lg:grid-cols-[2fr_3fr]">
+        <div className="space-y-5">
         <Panel className="text-center">
           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-secondary text-3xl font-bold text-white ring-8 ring-surface">
             {coach.fullName.charAt(0).toUpperCase()}
           </div>
-          <p className="mt-4 text-lg font-bold text-primary">Coach {coach.fullName}</p>
+          <p className="mt-4 text-lg font-bold text-primary">{t("profile.coachName", { name: coach.fullName })}</p>
           <p className="break-all text-sm text-gray-500">{coach.email}</p>
           {!editing && (
             <button
@@ -125,18 +168,20 @@ function ProfileForm({ coach }: { coach: StoredCoach }) {
                 setEditing(true);
               }}
             >
-              Edit Profile
+              {t("profile.edit")}
             </button>
           )}
         </Panel>
+        {coach.completed && <CommitmentCard coachKey={coach.key} />}
+        </div>
 
         {editing ? (
-          <Panel title="Edit profile">
+          <Panel title={t("profile.editTitle")}>
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 {fields.map((field) => (
                   <label key={field.key} className="text-sm font-semibold text-primary">
-                    {field.label}
+                    {t(field.label)}
                     <input
                       name={field.key}
                       type={field.type}
@@ -152,17 +197,17 @@ function ProfileForm({ coach }: { coach: StoredCoach }) {
               {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
               <div className="flex flex-wrap gap-3">
-                <button type="submit" className={btnPrimary}>Save changes</button>
+                <button type="submit" className={btnPrimary}>{t("profile.save")}</button>
                 {coach.completed && (
                   <button type="button" className={btnOutline} onClick={() => setEditing(false)}>
-                    Cancel
+                    {t("profile.cancel")}
                   </button>
                 )}
               </div>
             </form>
           </Panel>
         ) : (
-          <Panel title="Account details">
+          <Panel title={t("profile.details")}>
             <dl className="space-y-3 rounded-xl bg-sky-50/70 p-4 text-sm text-primary">
               {details.map(([k, v]) => (
                 <div key={k}>

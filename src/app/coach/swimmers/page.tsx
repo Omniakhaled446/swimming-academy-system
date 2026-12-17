@@ -4,12 +4,15 @@ import { useState } from "react";
 import FeedbackForm from "@/components/coach/FeedbackForm";
 import GroupMessageForm from "@/components/coach/GroupMessageForm";
 import { Badge, PageHeader, Panel, StatCard, btnOutline, btnPrimary } from "@/components/swimmer/ui";
-import { myGroups } from "@/lib/coach/admin";
+import { useMyGroups } from "@/lib/coach/admin";
 import { useCurrentCoach } from "@/lib/coach/session";
 import { useSwimmers } from "@/lib/coach/swimmers";
+import { useCoachT } from "@/lib/coach/i18n";
 
 export default function CoachSwimmersPage() {
   const coach = useCurrentCoach();
+  const { t, weekday, range, level } = useCoachT();
+  const myGroups = useMyGroups(coach?.key);
   const swimmers = useSwimmers();
   const [open, setOpen] = useState("");
   const [openGroup, setOpenGroup] = useState(0);
@@ -25,17 +28,17 @@ export default function CoachSwimmersPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Swimmers" description="Swimmers registered in your sessions." />
+      <PageHeader title={t("sw.title")} description={t("sw.desc")} />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard icon="user" label="Total swimmers" value={mine.length} />
-        <StatCard icon="calendar" label="My groups" value={groups.length} />
-        <StatCard icon="chart" label="Beginners" value={mine.filter((s) => s.level === "Beginner").length} />
+        <StatCard icon="user" label={t("sw.total")} value={mine.length} />
+        <StatCard icon="calendar" label={t("sw.groups")} value={groups.length} />
+        <StatCard icon="chart" label={t("sw.beginners")} value={mine.filter((s) => s.level === "Beginner").length} />
       </div>
 
       {groups.length === 0 && (
         <Panel>
-          <p className="text-sm text-gray-400">No swimmers have registered in your sessions yet.</p>
+          <p className="text-sm text-gray-400">{t("sw.none")}</p>
         </Panel>
       )}
 
@@ -43,10 +46,8 @@ export default function CoachSwimmersPage() {
         <Panel key={group.id}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-bold text-primary">
-              <bdi dir="ltr">
-                {group.dayLabel} {group.start} - {group.end} | {group.location}{" "}
-                ({swimmers.length})
-              </bdi>
+              {weekday(group.weekday)} {range(group.start, group.end)} | <bdi>{group.location}</bdi>{" "}
+              ({swimmers.length})
             </h2>
 
             <button
@@ -54,7 +55,7 @@ export default function CoachSwimmersPage() {
               className={btnPrimary}
               onClick={() => setOpenGroup(openGroup === group.id ? 0 : group.id)}
             >
-              {openGroup === group.id ? "Close" : "Message to Group"}
+              {openGroup === group.id ? t("sw.close") : t("sw.messageGroup")}
             </button>
           </div>
 
@@ -78,14 +79,14 @@ export default function CoachSwimmersPage() {
                       <p className="font-semibold text-primary">{swimmer.name}</p>
                       <p className="text-xs text-gray-500">
                         <bdi dir="ltr">
-                          {swimmer.age && `Age ${swimmer.age} | `}
+                          {swimmer.age && `${t("sw.age", { n: swimmer.age })} | `}
                           {swimmer.phone}
                         </bdi>
                       </p>
                     </div>
-                    <Badge tone="blue">{swimmer.level}</Badge>
+                    <Badge tone="blue">{level(swimmer.level)}</Badge>
                     <button type="button" className={btnOutline} onClick={() => setOpen(open === id ? "" : id)}>
-                      {open === id ? "Close" : "Level & Feedback"}
+                      {open === id ? t("sw.close") : t("sw.levelFeedback")}
                     </button>
                   </div>
 

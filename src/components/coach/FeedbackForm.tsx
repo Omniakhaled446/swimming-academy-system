@@ -9,6 +9,7 @@ import {
 } from "@/components/swimmer/captainNotes";
 import { toISO } from "@/components/swimmer/swimmerData";
 import { LEVELS, setSwimmerLevel, Swimmer } from "@/lib/coach/swimmers";
+import { useCoachT } from "@/lib/coach/i18n";
 
 const percents = Array.from({ length: 11 }, (_, i) => i * 10);
 const selectStyle = `${inputCls} mt-1 block`;
@@ -48,6 +49,7 @@ export default function FeedbackForm({
   coachName: string;
 }) {
   // start from the last evaluation sent to this swimmer
+  const { t, level: levelName } = useCoachT();
   const [last] = useState(() =>
     getNotesFor(swimmer.name).find((note) => note.evaluation)
   );
@@ -58,17 +60,12 @@ export default function FeedbackForm({
   );
   const [progress, setProgress] = useState<CaptainNote["progress"]>("On track");
   const [text, setText] = useState("");
-  const [status, setStatus] = useState<"" | "empty" | "sent">("");
+  const [status, setStatus] = useState<"" | "sent">("");
 
   const nextLevel = LEVELS[LEVELS.indexOf(level) + 1];
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-
-    if (!text.trim()) {
-      setStatus("empty");
-      return;
-    }
 
     setSwimmerLevel(level);
     sendCaptainNote(swimmer.name, {
@@ -87,7 +84,7 @@ export default function FeedbackForm({
     <form onSubmit={handleSubmit} className="space-y-4 rounded-xl bg-sky-50/70 p-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm font-semibold text-primary">
-          Level
+          {t("fb.level")}
           <select
             value={level}
             onChange={(e) => {
@@ -97,14 +94,14 @@ export default function FeedbackForm({
             className={selectStyle}
           >
             {LEVELS.map((l) => (
-              <option key={l}>{l}</option>
+              <option key={l} value={l}>{levelName(l)}</option>
             ))}
           </select>
         </label>
 
         {nextLevel && (
           <Percent
-            label={`Progress toward ${nextLevel}`}
+            label={t("fb.progressToward", { level: levelName(nextLevel) })}
             value={levelProgress}
             onChange={setLevelProgress}
           />
@@ -113,24 +110,24 @@ export default function FeedbackForm({
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Percent
-          label="Breathing"
+          label={t("fb.breathing")}
           value={evaluation.breathing}
           onChange={(v) => setEvaluation({ ...evaluation, breathing: v })}
         />
         <Percent
-          label="Kick"
+          label={t("fb.kick")}
           value={evaluation.kick}
           onChange={(v) => setEvaluation({ ...evaluation, kick: v })}
         />
         <Percent
-          label="Arm stroke"
+          label={t("fb.armStroke")}
           value={evaluation.armStroke}
           onChange={(v) => setEvaluation({ ...evaluation, armStroke: v })}
         />
       </div>
 
       <label className="block text-sm font-semibold text-primary">
-        Overall
+        {t("fb.overall")}
         <select
           value={progress}
           onChange={(e) =>
@@ -138,13 +135,13 @@ export default function FeedbackForm({
           }
           className={selectStyle}
         >
-          <option>On track</option>
-          <option>Needs practice</option>
+          <option value="On track">{t("fb.onTrack")}</option>
+          <option value="Needs practice">{t("fb.needsPractice")}</option>
         </select>
       </label>
 
       <label className="block text-sm font-semibold text-primary">
-        Message to the swimmer
+        {t("fb.messageOptional")}
         <textarea
           rows={4}
           name={`message-${swimmer.name}`}
@@ -157,14 +154,11 @@ export default function FeedbackForm({
         />
       </label>
 
-      {status === "empty" && (
-        <p className="text-sm text-danger">Please write a message.</p>
-      )}
       {status === "sent" && (
-        <p className="text-sm text-success">Feedback sent.</p>
+        <p className="text-sm text-success">{t("fb.sent")}</p>
       )}
 
-      <button type="submit" className={btnPrimary}>Send Feedback</button>
+      <button type="submit" className={btnPrimary}>{t("fb.send")}</button>
     </form>
   );
 }
