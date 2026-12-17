@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { Icon, IconName, Logo } from "./Icons";
 
 interface SidebarItem {
   label: string;
@@ -14,16 +13,39 @@ interface SidebarItem {
 
 interface SidebarProps {
   items: SidebarItem[];
+  userName: string;
+  role: string;
   isOpen: boolean;
   onClose: () => void;
+  onLogout?: () => void;
 }
 
-export default function Sidebar({
-  items,
-  isOpen,
-  onClose,
-}: SidebarProps) {
+// line icon for each menu label; other labels keep the icon sent with the item
+const icons: Record<string, IconName> = {
+  Dashboard: "home",
+  Subscription: "card",
+  "My Sessions": "calendar",
+  "Makeup Request": "repeat",
+  "My Progress": "chart",
+  Notifications: "bell",
+  Profile: "user",
+  "My Profile": "user",
+  Swimmers: "user",
+  Coaches: "user",
+  Subscriptions: "card",
+  "Training Schedule": "calendar",
+  Payments: "card",
+  Settings: "repeat",
+};
+
+export default function Sidebar({ items, userName, role, isOpen, onClose, onLogout }: SidebarProps) {
   const pathname = usePathname();
+
+  // the most specific matching link is active (so "/coach" is not lit on "/coach/payments")
+  const activeHref = items
+    .map((item) => item.href)
+    .filter((href) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`)))
+    .sort((a, b) => b.length - a.length)[0];
 
   // Close the mobile menu when the route changes.
   useEffect(() => {
@@ -42,74 +64,54 @@ export default function Sidebar({
         />
       )}
 
+      {/* A drawer on small screens, always visible from md up */}
       <aside
         id="dashboard-sidebar"
-       className={twMerge(
-  clsx(
-    "fixed inset-y-0 start-0 z-50 flex h-screen w-64",
-    "shrink-0 flex-col border-e border-gray-100 bg-white p-5",
-    "transition-transform duration-300 ease-in-out",
-    "md:static md:z-auto md:translate-x-0",
-    "md:rtl:translate-x-0 md:ltr:translate-x-0",
-    isOpen
-      ? "translate-x-0"
-      : "rtl:translate-x-full ltr:-translate-x-full"
-  )
-)}
+        className={`fixed inset-y-0 start-0 z-50 flex h-dvh w-56 shrink-0 flex-col overflow-y-auto border-e border-sky-100 bg-white p-4 md:visible md:sticky md:top-0 md:z-auto md:bg-white/80 md:ltr:translate-x-0 md:rtl:translate-x-0 ${
+          isOpen ? "translate-x-0" : "invisible ltr:-translate-x-full rtl:translate-x-full"
+        }`}
       >
-        <div className="mb-10 flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-primary">
-              Swimming Academy
-            </h2>
-            <p className="mt-1 text-xs text-gray-400">
-              Management System
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close navigation menu"
-            className="rounded-lg px-2 py-1 text-xl text-gray-500 hover:bg-surface md:hidden"
-          >
-            ×
-          </button>
+        <div className="mb-8 flex flex-col items-center text-center">
+          <Logo className="h-8 w-14" />
+          <h2 className="mt-1 text-base font-bold leading-tight text-primary">
+            Swimming<br />Academy
+          </h2>
         </div>
 
-        <nav className="flex-1 space-y-2">
+        <nav className="flex-1 space-y-1.5">
           {items.map((item) => {
-            const isActive =
-  pathname === item.href ||
-  (item.href !== "/" && pathname.startsWith(`${item.href}/`));
+            const isActive = item.href === activeHref;
+            const icon = icons[item.label];
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
-                className={twMerge(
-                  clsx(
-                    "flex items-center gap-3 rounded-xl px-4 py-3",
-                    "text-sm font-medium transition-colors",
-                    isActive
-                      ? "bg-surface text-primary"
-                      : "text-gray-500 hover:bg-gray-50 hover:text-primary"
-                  )
-                )}
+                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
+                  isActive ? "bg-secondary text-white shadow-md shadow-secondary/25" : "text-primary/70 hover:bg-surface hover:text-primary"
+                }`}
               >
-                <span aria-hidden="true">{item.icon}</span>
+                {icon ? <Icon name={icon} /> : <span aria-hidden="true">{item.icon}</span>}
                 <span>{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <button
-          type="button"
-          className="rounded-xl px-4 py-3 text-start text-sm font-semibold text-danger transition-colors hover:bg-red-50"
-        >
-          Logout
+        <div className="mt-4 flex items-center gap-2">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface text-sm font-bold text-primary">
+            {userName.charAt(0).toUpperCase()}
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold text-primary">{userName}</p>
+            <p className="text-xs text-gray-400">{role}</p>
+          </div>
+        </div>
+
+        <button type="button" onClick={onLogout} className="mt-3 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-secondary hover:bg-surface">
+          <Icon name="logout" />
+          <span>Logout</span>
         </button>
       </aside>
     </>

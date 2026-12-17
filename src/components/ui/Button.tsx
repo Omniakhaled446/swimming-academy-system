@@ -24,6 +24,7 @@ export default function Button({
   loading = false,
   disabled,
   className,
+  type = "button",
   ...props
 }: ButtonProps) {
   const baseStyles =
@@ -45,6 +46,7 @@ export default function Button({
 
   return (
     <button
+      type={type}
       className={twMerge(
         clsx(baseStyles, variants[variant], sizes[size], className)
       )}
