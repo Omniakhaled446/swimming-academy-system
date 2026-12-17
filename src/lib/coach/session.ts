@@ -2,6 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 
+// TEMPORARY: coaches are created in the browser from a name alone (no password
+// check). Replace with real sign-in and coach accounts created by the admin
+// when the database and auth are connected.
 // Temporary storage in the browser until the database is connected.
 // Passwords are never saved.
 

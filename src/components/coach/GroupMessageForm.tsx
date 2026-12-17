@@ -5,6 +5,7 @@ import { btnPrimary, inputCls } from "@/components/swimmer/ui";
 import { sendCaptainNote } from "@/components/swimmer/captainNotes";
 import { toISO } from "@/components/swimmer/swimmerData";
 import { Swimmer } from "@/lib/coach/swimmers";
+import { useCoachT } from "@/lib/coach/i18n";
 
 export default function GroupMessageForm({
   groupId,
@@ -15,6 +16,7 @@ export default function GroupMessageForm({
   swimmers: Swimmer[];
   coachName: string;
 }) {
+  const { t } = useCoachT();
   const [text, setText] = useState("");
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -23,7 +25,7 @@ export default function GroupMessageForm({
     e.preventDefault();
 
     if (!text.trim()) {
-      setError("Please write a message.");
+      setError(t("fb.errEmpty"));
       return;
     }
 
@@ -38,7 +40,7 @@ export default function GroupMessageForm({
       });
     }
 
-    setStatus(`Message sent to ${swimmers.length} swimmer(s).`);
+    setStatus(t("gm.sent", { n: swimmers.length }));
     setText("");
     setError("");
   }
@@ -46,7 +48,7 @@ export default function GroupMessageForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-3 rounded-xl bg-surface p-4">
       <label className="block text-sm font-semibold text-primary">
-        Message to the group
+        {t("gm.label")}
         <textarea
           rows={3}
           name={`group-message-${groupId}`}
@@ -62,7 +64,7 @@ export default function GroupMessageForm({
       {error && <p className="text-sm text-danger">{error}</p>}
       {status && <p className="text-sm text-success">{status}</p>}
       <button type="submit" className={btnPrimary}>
-        Send to Group
+        {t("gm.send")}
       </button>
     </form>
   );

@@ -1,5 +1,4 @@
 import { Group, toISO } from "@/components/swimmer/swimmerData";
-import { HOURLY_RATE, myGroups } from "./admin";
 
 export interface DatedSession {
   id: string; // "2026-12-19-1"
@@ -8,7 +7,7 @@ export interface DatedSession {
 }
 
 // All my sessions in the month of the given date
-export function monthSessions(today: Date): DatedSession[] {
+export function monthSessions(today: Date, myGroups: Group[]): DatedSession[] {
   const result: DatedSession[] = [];
   const date = new Date(today.getFullYear(), today.getMonth(), 1);
 
@@ -29,7 +28,7 @@ export function monthSessions(today: Date): DatedSession[] {
 }
 
 // "04:30 PM" -> minutes since midnight
-function toMinutes(time: string) {
+export function toMinutes(time: string) {
   const [clock, period] = time.split(" ");
   const [hours, minutes] = clock.split(":").map(Number);
   return ((hours % 12) + (period === "PM" ? 12 : 0)) * 60 + minutes;
@@ -43,5 +42,5 @@ export function totalHours(sessions: DatedSession[]) {
   );
 }
 
-export const pay = (sessions: DatedSession[]) =>
-  Math.round(totalHours(sessions) * HOURLY_RATE);
+export const pay = (sessions: DatedSession[], hourlyRate: number) =>
+  Math.round(totalHours(sessions) * hourlyRate);

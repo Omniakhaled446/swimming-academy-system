@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { PageHeader, Panel, btnPrimary, inputCls } from "@/components/swimmer/ui";
+import { useCoachT } from "@/lib/coach/i18n";
 
 // Design only for now: nothing is saved or sent until the database is connected.
 export default function ComplaintForm() {
+  const { t } = useCoachT();
   const [subject, setSubject] = useState("");
   const [details, setDetails] = useState("");
   const [notice, setNotice] = useState("");
@@ -14,13 +16,13 @@ export default function ComplaintForm() {
     e.preventDefault();
 
     if (!subject.trim() || !details.trim()) {
-      setError("Please write a subject and your complaint.");
+      setError(t("cp.error"));
       return;
     }
 
     // TODO: POST to your API
     setError("");
-    setNotice("Complaints can't be sent yet. Sending will work once the database is connected.");
+    setNotice(t("cp.notice"));
   }
 
   const edit = (set: (value: string) => void) => (value: string) => {
@@ -31,26 +33,26 @@ export default function ComplaintForm() {
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-5">
-      <PageHeader title="Complaints" description="Write your complaint to the academy administration" />
+      <PageHeader title={t("cp.title")} description={t("cp.desc")} />
 
       <Panel>
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <label className="block text-sm font-semibold text-primary">
-            Subject
+            {t("cp.subject")}
             <input
               className={`${inputCls} mt-1 font-normal`}
-              placeholder="Write a short subject..."
+              placeholder={t("cp.subjectPh")}
               value={subject}
               onChange={(e) => edit(setSubject)(e.target.value)}
             />
           </label>
 
           <label className="block text-sm font-semibold text-primary">
-            Your complaint
+            {t("cp.details")}
             <textarea
               rows={7}
               className={`${inputCls} mt-1 resize-y font-normal`}
-              placeholder="Write your complaint here..."
+              placeholder={t("cp.detailsPh")}
               value={details}
               onChange={(e) => edit(setDetails)(e.target.value)}
             />
@@ -60,7 +62,7 @@ export default function ComplaintForm() {
           {notice && <p role="status" className="rounded-lg bg-sky-50 p-3 text-sm text-primary">{notice}</p>}
 
           <button type="submit" className={`${btnPrimary} w-full py-3 sm:w-auto`}>
-            Send complaint
+            {t("cp.send")}
           </button>
         </form>
       </Panel>

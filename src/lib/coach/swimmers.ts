@@ -1,5 +1,9 @@
 "use client";
 
+// PROTOTYPE ONLY. Reads and edits the swimmer portal's localStorage store.
+// Do not build on this: once the database is connected, the swimmer list comes
+// from session_enrollments and a level change is an UPDATE on the swimmers table (level).
+//
 // Connects the Coach Portal to the Swimmer Portal (same browser only,
 // until the database is connected). The swimmer portal saves its data in
 // "swimmer-store-v1"; we read it here and only change the swimmer's level.
