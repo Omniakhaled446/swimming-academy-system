@@ -3,12 +3,14 @@
 import { FormEvent, useState } from "react";
 import SwimmerLayout from "@/components/swimmer/SwimmerLayout";
 import { useSwimmerProfile } from "@/components/swimmer/SwimmerProfileContext";
-import { fmtShort, getGroups, groupLabel, validUntil } from "@/components/swimmer/swimmerData";
+import { fmtShort, getGroups, groupLabel } from "@/components/swimmer/swimmerData";
+import { validUntil } from "@/lib/academy/sessions";
 import { PageHeader, Panel, btnOutline, btnPrimary, inputCls } from "@/components/swimmer/ui";
+import { calculateAge, todayISO } from "@/lib/age";
 
 const fields = [
   { key: "name", label: "Full name", type: "text" },
-  { key: "age", label: "Age", type: "number" },
+  { key: "dateOfBirth", label: "Date of birth", type: "date" },
   { key: "email", label: "Email", type: "email" },
   { key: "phone", label: "Phone (WhatsApp)", type: "tel" },
 ] as const;
@@ -87,6 +89,7 @@ export default function ProfilePage() {
                       {label}
                       <input
                         type={type}
+                        max={type === "date" ? todayISO() : undefined}
                         className={`${inputCls} mt-1 font-normal`}
                         value={form[key]}
                         onChange={(e) => setForm({ ...form, [key]: e.target.value })}
@@ -127,7 +130,7 @@ export default function ProfilePage() {
               <dl className="space-y-3 rounded-xl bg-sky-50/70 p-4 text-sm text-primary">
                 {[
                   ["Full name", profile.name],
-                  ["Age", profile.age],
+                  ["Date of birth", profile.dateOfBirth ? `${profile.dateOfBirth} (${calculateAge(profile.dateOfBirth) ?? "-"} years)` : ""],
                   ["Email", profile.email],
                   ["Phone (WhatsApp)", profile.phone],
                   ["Password", "••••••••"],

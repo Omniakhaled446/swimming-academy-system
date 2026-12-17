@@ -60,37 +60,6 @@ export function startOfToday() {
   return t;
 }
 
-// First day on/after the picked date that matches the group's weekday
-function nextWeekday(iso: string, weekday: number) {
-  const d = parseISO(iso);
-  return addDays(d, (weekday - d.getDay() + 7) % 7);
-}
-
 export function getGroups(sub: Subscription) {
   return sub.groupIds.map((id) => GROUPS.find((g) => g.id === id)).filter(Boolean) as Group[];
-}
-
-// Exactly as many sessions as the package, spread over the chosen groups each week
-export function buildSessions(sub: Subscription) {
-  const groups = getGroups(sub);
-  const all: { id: string; date: Date; group: Group }[] = [];
-  for (let week = 0; week < sub.packageSessions; week++) {
-    for (const group of groups) {
-      const date = addDays(nextWeekday(sub.firstSession, group.weekday), week * 7);
-      all.push({ id: `${toISO(date)}-${group.id}`, date, group });
-    }
-  }
-  all.sort((a, b) => a.date.getTime() - b.date.getTime());
-  const picked = all.slice(0, sub.packageSessions);
-  return picked.map((s, i) => ({ ...s, isLast: i === picked.length - 1 }));
-}
-
-// The later of: 5 weeks from the first session, or the last session
-export function validUntil(sub: Subscription) {
-  const list = buildSessions(sub);
-  if (!list.length) return parseISO(sub.firstSession);
-  const first = list[0].date;
-  const last = list[list.length - 1].date;
-  const fiveWeeks = addDays(first, VALID_DAYS);
-  return last > fiveWeeks ? last : fiveWeeks;
 }

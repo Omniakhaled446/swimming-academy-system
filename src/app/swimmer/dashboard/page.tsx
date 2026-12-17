@@ -4,7 +4,6 @@ import Link from "next/link";
 import SwimmerLayout from "@/components/swimmer/SwimmerLayout";
 import { useSwimmerProfile } from "@/components/swimmer/SwimmerProfileContext";
 import {
-  buildSessions,
   fmtDate,
   fmtLong,
   fmtShort,
@@ -12,8 +11,8 @@ import {
   groupLabel,
   parseISO,
   startOfToday,
-  validUntil,
 } from "@/components/swimmer/swimmerData";
+import { fmtTimeRange, sessionDate, sessionsForSubscription, validUntil } from "@/lib/academy/sessions";
 import { Badge, PageHeader, Panel, StatCard, btnOutline, btnPrimary } from "@/components/swimmer/ui";
 
 export default function SwimmerDashboardPage() {
@@ -37,14 +36,14 @@ export default function SwimmerDashboardPage() {
     );
   }
 
-  const sessions = buildSessions(subscription);
+  const sessions = sessionsForSubscription(subscription);
   const groups = getGroups(subscription);
   const attended = sessions.filter((s) => attendance[s.id] === "attended").length;
   const latestNote = notes[0];
   const left = Math.max(subscription.packageSessions - attended, 0);
   const until = validUntil(subscription);
   const today = startOfToday();
-  const next = sessions.find((s) => s.date >= today && !attendance[s.id]);
+  const next = sessions.find((s) => sessionDate(s) >= today && !attendance[s.id]);
   const reply = next ? responses[next.id] : undefined;
   const needsRenew = left <= 1 || until < today || !next;
 
@@ -87,8 +86,8 @@ export default function SwimmerDashboardPage() {
           >
             {next ? (
               <div className="text-primary">
-                <p className="text-2xl font-bold">{fmtLong(next.date)}</p>
-                <p className="mt-1">{next.group.start} - {next.group.end} | {next.group.location} | {next.group.level} group</p>
+                <p className="text-2xl font-bold">{fmtLong(sessionDate(next))}</p>
+                <p className="mt-1">{fmtTimeRange(next)} | {next.location}</p>
                 <p className="text-sm text-gray-500">{latestNote?.captain ?? "Captain not assigned yet"}</p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   <button className={btnOutline} onClick={() => respond(next.id, "declined")}>I can&apos;t come</button>

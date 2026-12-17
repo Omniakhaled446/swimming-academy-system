@@ -1,13 +1,54 @@
 "use client";
 
 import Link from "next/link";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useMemo, useState, useSyncExternalStore } from "react";
 import SwimmerLayout from "@/components/swimmer/SwimmerLayout";
 import { useSwimmerProfile } from "@/components/swimmer/SwimmerProfileContext";
-import { GROUPS, addDays, buildSessions, fmtDate, parseISO, startOfToday, validUntil } from "@/components/swimmer/swimmerData";
+import { GROUPS, addDays, fmtDate, parseISO, startOfToday, toISO } from "@/components/swimmer/swimmerData";
+import { fmtTimeRange, sessionDate, sessionsForSubscription, validUntil } from "@/lib/academy/sessions";
 import { Badge, PageHeader, btnOutline, btnPrimary } from "@/components/swimmer/ui";
 
 const READ_KEY = "swimmer-read-notifications-v1";
+
+// ---- saved "read" list ----
+
+const listeners = new Set<() => void>();
+// Used only when localStorage refuses a write (private mode, quota)
+let fallback: string | undefined;
+
+function subscribeRead(onChange: () => void) {
+  listeners.add(onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function readRaw(): string {
+  if (fallback !== undefined) return fallback;
+  try {
+    return localStorage.getItem(READ_KEY) || "[]";
+  } catch {
+    return "[]";
+  }
+}
+
+function saveRead(ids: string[]) {
+  const next = JSON.stringify(ids);
+  try {
+    localStorage.setItem(READ_KEY, next);
+    fallback = undefined;
+  } catch {
+    fallback = next;
+  }
+  listeners.forEach((notify) => notify());
+}
+
+// today's date is read in the browser, not while the page is prerendered
+const noSubscribe = () => () => {};
+const getToday = () => toISO(startOfToday());
+const getServerToday = () => "";
 
 type Item = {
   id: string;
@@ -20,47 +61,44 @@ type Item = {
 
 export default function NotificationsPage() {
   const { ready, subscription, responses, attendance, makeups, notes, respond } = useSwimmerProfile();
-  const [today, setToday] = useState<Date | null>(null);
-  const [readIds, setReadIds] = useState<string[]>([]);
+  const todayISO = useSyncExternalStore(noSubscribe, getToday, getServerToday);
+  const rawRead = useSyncExternalStore(subscribeRead, readRaw, () => "[]");
+  const readIds = useMemo<string[]>(() => {
+    try {
+      const saved = JSON.parse(rawRead);
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  }, [rawRead]);
   const [filter, setFilter] = useState<"all" | "unread">("all");
 
-  // today's date and the saved "read" list are read in the browser
-  useEffect(() => {
-    setToday(startOfToday());
-    try {
-      setReadIds(JSON.parse(localStorage.getItem(READ_KEY) || "[]"));
-    } catch {}
-  }, []);
-
-  const saveRead = (ids: string[]) => {
-    setReadIds(ids);
-    try {
-      localStorage.setItem(READ_KEY, JSON.stringify(ids));
-    } catch {}
-  };
   const markRead = (id: string) => !readIds.includes(id) && saveRead([...readIds, id]);
 
-  if (!ready || !today) return <SwimmerLayout><p className="text-gray-500">Loading...</p></SwimmerLayout>;
+  if (!ready || !todayISO) return <SwimmerLayout><p className="text-gray-500">Loading...</p></SwimmerLayout>;
 
+  const today = parseISO(todayISO);
   const isRead = (id: string) => readIds.includes(id);
   const items: Item[] = [];
 
   if (subscription) {
-    const sessions = buildSessions(subscription);
+    const sessions = sessionsForSubscription(subscription);
+    const lastId = sessions[sessions.length - 1]?.id;
     const tomorrow = addDays(today, 1);
-    const next = sessions.find((s) => s.date >= today && !attendance[s.id]);
+    const next = sessions.find((s) => sessionDate(s) >= today && !attendance[s.id]);
     const until = validUntil(subscription);
 
     // 1) confirmation: sessions today or tomorrow
     for (const s of sessions) {
-      if (attendance[s.id] || s.date < today || s.date > tomorrow) continue;
+      const day = sessionDate(s);
+      if (attendance[s.id] || day < today || day > tomorrow) continue;
       const id = `confirm-${s.id}`;
       const reply = responses[s.id];
-      const isToday = s.date.getTime() === today.getTime();
+      const isToday = day.getTime() === today.getTime();
       items.push({
         id,
         title: isToday ? "Confirm today's session" : "Confirm tomorrow's session",
-        body: `${fmtDate(s.date)} | ${s.group.start} - ${s.group.end} | ${s.group.location}. Will you attend?`,
+        body: `${fmtDate(day)} | ${fmtTimeRange(s)} | ${s.location}. Will you attend?`,
         unread: !reply && !isRead(id),
         sortKey: 1000,
         action: reply ? (
@@ -88,12 +126,12 @@ export default function NotificationsPage() {
         sortKey: 900,
         action: <Link href="/swimmer/subscription" className={btnPrimary} onClick={() => markRead(id)}>Renew subscription</Link>,
       });
-    } else if (next.isLast) {
+    } else if (next.id === lastId) {
       const id = `last-${subscription.firstSession}`;
       items.push({
         id,
         title: "Last session, please renew",
-        body: `Your last session is ${fmtDate(next.date)}. Renew to keep your place.`,
+        body: `Your last session is ${fmtDate(sessionDate(next))}. Renew to keep your place.`,
         unread: !isRead(id),
         sortKey: 900,
         action: <Link href="/swimmer/subscription" className={btnPrimary} onClick={() => markRead(id)}>Renew subscription</Link>,
@@ -106,14 +144,14 @@ export default function NotificationsPage() {
     const id = `makeup-${m.id}-${m.status}`;
     const g = GROUPS.find((x) => x.id === m.groupId);
     const where = g ? `${fmtDate(parseISO(m.date))} | ${g.location} | ${g.start} - ${g.end}` : fmtDate(parseISO(m.date));
-    const tone = m.status === "Accepted" ? "green" : m.status === "Rejected" ? "red" : "amber";
+    const tone = m.status === "approved" ? "green" : m.status === "rejected" ? "red" : m.status === "cancelled" ? "gray" : "amber";
     items.push({
       id,
-      title: m.status === "Pending" ? "Makeup request sent" : "Makeup request answered",
-      body: m.status === "Pending" ? `Waiting for Admin: ${where}.` : `Your request for ${where} was reviewed by Admin.`,
-      unread: m.status !== "Pending" && !isRead(id),
+      title: m.status === "pending" ? "Makeup request sent" : "Makeup request answered",
+      body: m.status === "pending" ? `Waiting for Admin: ${where}.` : `Your request for ${where} was reviewed by Admin.`,
+      unread: m.status !== "pending" && !isRead(id),
       sortKey: 500 + parseISO(m.sentOn).getTime() / 1e11,
-      action: <Badge tone={tone}>{m.status}</Badge>,
+      action: <Badge tone={tone}>{m.status.charAt(0).toUpperCase() + m.status.slice(1)}</Badge>,
     });
   }
 

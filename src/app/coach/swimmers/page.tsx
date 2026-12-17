@@ -4,6 +4,7 @@ import { useState } from "react";
 import FeedbackForm from "@/components/coach/FeedbackForm";
 import GroupMessageForm from "@/components/coach/GroupMessageForm";
 import { Badge, PageHeader, Panel, StatCard, btnOutline, btnPrimary } from "@/components/swimmer/ui";
+import { calculateAge } from "@/lib/age";
 import { useMyGroups } from "@/lib/coach/admin";
 import { useCurrentCoach } from "@/lib/coach/session";
 import { useSwimmers } from "@/lib/coach/swimmers";
@@ -68,6 +69,7 @@ export default function CoachSwimmersPage() {
           <ul className="divide-y divide-sky-100">
             {swimmers.map((swimmer) => {
               const id = `${group.id}-${swimmer.name}`;
+              const age = calculateAge(swimmer.dateOfBirth);
 
               return (
                 <li key={id} className="space-y-3 py-3">
@@ -79,7 +81,7 @@ export default function CoachSwimmersPage() {
                       <p className="font-semibold text-primary">{swimmer.name}</p>
                       <p className="text-xs text-gray-500">
                         <bdi dir="ltr">
-                          {swimmer.age && `${t("sw.age", { n: swimmer.age })} | `}
+                          {age !== null && `${t("sw.age", { n: age })} | `}
                           {swimmer.phone}
                         </bdi>
                       </p>

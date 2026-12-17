@@ -1,54 +1,51 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import SwimmerLayout from "@/components/swimmer/SwimmerLayout";
 import { useSwimmerProfile } from "@/components/swimmer/SwimmerProfileContext";
-import { GROUPS, PACKAGES, buildSessions, daysPerWeek, fmtDate, fmtShort, groupLabel, toISO, validUntil } from "@/components/swimmer/swimmerData";
+import { GROUPS, PACKAGES, daysPerWeek, fmtDate, fmtShort, groupLabel, toISO } from "@/components/swimmer/swimmerData";
+import { sessionDate, sessionsForSubscription, validUntil } from "@/lib/academy/sessions";
 import { PageHeader, Panel, TableWrap, th, td, btnPrimary, btnOutline, inputCls } from "@/components/swimmer/ui";
+
+// today's date is read in the browser, not while the page is prerendered
+const noSubscribe = () => () => {};
+const getToday = () => toISO(new Date());
+const getServerToday = () => "";
 
 export default function SubscriptionPage() {
   const router = useRouter();
-  const { ready, subscription, setSubscription } = useSwimmerProfile();
-  const [pkg, setPkg] = useState(4);
-  const [groupIds, setGroupIds] = useState<number[]>([1]);
-  const [date, setDate] = useState("");
-  const [minDate, setMinDate] = useState("");
+  const { subscription, setSubscription } = useSwimmerProfile();
+  const minDate = useSyncExternalStore(noSubscribe, getToday, getServerToday);
 
-  // today's date is read in the browser, not while the page is prerendered
-  useEffect(() => {
-    const today = toISO(new Date());
-    setMinDate(today);
-    setDate(today);
-  }, []);
+  // null = not changed by the user yet
+  const [pickedPkg, setPickedPkg] = useState<number | null>(null);
+  const [pickedGroupIds, setPickedGroupIds] = useState<number[] | null>(null);
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
 
   // when renewing, start from the current choices
-  useEffect(() => {
-    if (ready && subscription) {
-      setPkg(subscription.packageSessions);
-      setGroupIds(subscription.groupIds);
-    }
-  }, [ready, subscription]);
+  const pkg = pickedPkg ?? subscription?.packageSessions ?? 4;
+  const groupIds = pickedGroupIds ?? subscription?.groupIds ?? [1];
+  const date = pickedDate ?? minDate;
 
   const need = daysPerWeek(pkg);
   const complete = groupIds.length === need;
 
   const choosePackage = (p: number) => {
-    setPkg(p);
-    setGroupIds((prev) => prev.slice(0, daysPerWeek(p)));
+    setPickedPkg(p);
+    setPickedGroupIds(groupIds.slice(0, daysPerWeek(p)));
   };
 
   // any groups, any days, even two in the same day at different places
-  const pickGroup = (id: number) =>
-    setGroupIds((prev) => {
-      if (need === 1) return [id];
-      if (prev.includes(id)) return prev.filter((x) => x !== id);
-      const next = [...prev, id];
-      return next.length > need ? next.slice(next.length - need) : next;
-    });
+  const pickGroup = (id: number) => {
+    if (need === 1) return setPickedGroupIds([id]);
+    if (groupIds.includes(id)) return setPickedGroupIds(groupIds.filter((x) => x !== id));
+    const next = [...groupIds, id];
+    setPickedGroupIds(next.length > need ? next.slice(next.length - need) : next);
+  };
 
   const draft = { packageSessions: pkg, groupIds, firstSession: date };
-  const sessions = complete && date ? buildSessions(draft) : [];
+  const sessions = complete && date ? sessionsForSubscription(draft) : [];
   const chosen = groupIds.map((id) => GROUPS.find((g) => g.id === id)!).filter(Boolean);
 
   const confirm = () => {
@@ -124,7 +121,7 @@ export default function SubscriptionPage() {
                 min={minDate || undefined}
                 className={`${inputCls} mt-1 font-normal`}
                 value={date}
-                onChange={(e) => setDate(e.target.value)}
+                onChange={(e) => setPickedDate(e.target.value)}
               />
             </label>
             <dl className="mt-4 divide-y divide-sky-100 text-sm text-primary">
@@ -135,8 +132,8 @@ export default function SubscriptionPage() {
                   {chosen.length ? chosen.map((g) => <span key={g.id} className="block">{groupLabel(g)}</span>) : "-"}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500">First session</dt><dd className="font-bold">{sessions.length ? fmtDate(sessions[0].date) : "-"}</dd></div>
-              <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500">Last session</dt><dd className="font-bold">{sessions.length ? fmtDate(sessions[sessions.length - 1].date) : "-"}</dd></div>
+              <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500">First session</dt><dd className="font-bold">{sessions.length ? fmtDate(sessionDate(sessions[0])) : "-"}</dd></div>
+              <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500">Last session</dt><dd className="font-bold">{sessions.length ? fmtDate(sessionDate(sessions[sessions.length - 1])) : "-"}</dd></div>
               <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500">Valid until</dt><dd className="font-bold">{sessions.length ? fmtShort(validUntil(draft)) : "-"}</dd></div>
             </dl>
             <button className={`${btnPrimary} mt-4 w-full py-3`} disabled={!complete || !date} onClick={confirm}>

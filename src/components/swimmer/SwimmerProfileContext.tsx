@@ -1,11 +1,14 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useMemo, useSyncExternalStore, ReactNode } from "react";
 import type { Subscription } from "./swimmerData";
 import { CaptainNote, NOTES_EVENT, getNotesFor } from "./captainNotes";
 
 export type { CaptainNote };
-export type SwimmerProfile = { name: string; age: string; email: string; phone: string; level: string };
+// pending | approved | rejected | cancelled (defined here until it is added to the shared types)
+export type MakeupRequestStatus = "pending" | "approved" | "rejected" | "cancelled";
+// dateOfBirth is "YYYY-MM-DD" (Data-model.md: swimmers.date_of_birth). Age is calculated, never stored.
+export type SwimmerProfile = { name: string; dateOfBirth: string; email: string; phone: string; level: string };
 type Reply = "confirmed" | "declined";
 type Attendance = "attended" | "absent";
 
@@ -16,7 +19,7 @@ export type MakeupRequest = {
   groupId: number;
   date: string;
   sentOn: string;
-  status: "Pending" | "Accepted" | "Rejected";
+  status: MakeupRequestStatus;
 };
 
 type State = {
@@ -28,7 +31,7 @@ type State = {
 };
 
 const initial: State = {
-  profile: { name: "Swimmer", age: "", email: "", phone: "", level: "Beginner" },
+  profile: { name: "Swimmer", dateOfBirth: "", email: "", phone: "", level: "Beginner" },
   subscription: null,
   responses: {},
   attendance: {},
@@ -48,72 +51,112 @@ type Ctx = State & {
 
 const SwimmerCtx = createContext<Ctx | null>(null);
 const KEY = "swimmer-store-v1";
+const OLD_STATUS: Record<string, MakeupRequestStatus> = { Pending: "pending", Accepted: "approved", Rejected: "rejected" };
+
+// ---- localStorage store ----
+
+const listeners = new Set<() => void>();
+// Used only when localStorage refuses a write (private mode, quota)
+let fallback: string | undefined;
+
+function subscribe(onChange: () => void) {
+  listeners.add(onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+// Returns the raw string so the snapshot stays the same until the data changes
+function readRaw(): string | null {
+  if (fallback !== undefined) return fallback;
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+function parseState(raw: string | null | undefined): State {
+  if (!raw) return initial;
+  try {
+    const saved = JSON.parse(raw);
+    const sub = saved.subscription;
+    // migrate the old single groupId shape
+    if (sub && !sub.groupIds) {
+      sub.groupIds = sub.groupId ? [sub.groupId] : [];
+      delete sub.groupId;
+    }
+    // migrate the old stored `age`: it can't be turned into a date of birth, so drop it
+    if (saved.profile && "age" in saved.profile) delete saved.profile.age;
+    return {
+      profile: { ...initial.profile, ...saved.profile },
+      subscription: saved.subscription ?? null,
+      responses: saved.responses ?? {},
+      attendance: saved.attendance ?? {},
+      // migrate the old capitalised statuses to the ones in the data model
+      makeups: (saved.makeups ?? []).map((m: MakeupRequest) => ({ ...m, status: OLD_STATUS[m.status as string] ?? m.status })),
+    };
+  } catch {
+    return initial;
+  }
+}
+
+function update(change: (s: State) => State) {
+  const next = JSON.stringify(change(parseState(readRaw())));
+  try {
+    localStorage.setItem(KEY, next);
+    fallback = undefined;
+  } catch {
+    fallback = next;
+  }
+  listeners.forEach((notify) => notify());
+}
+
+// ---- captain notes ----
+
+function subscribeNotes(onChange: () => void) {
+  window.addEventListener(NOTES_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(NOTES_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
 
 export function SwimmerProfileProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<State>(initial);
-  const [notes, setNotes] = useState<CaptainNote[]>([]);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) {
-        const saved = JSON.parse(raw);
-        const sub = saved.subscription;
-        if (sub && !sub.groupIds) {
-          sub.groupIds = sub.groupId ? [sub.groupId] : [];
-          delete sub.groupId;
-        }
-        setState({
-          profile: { ...initial.profile, ...saved.profile },
-          subscription: saved.subscription ?? null,
-          responses: saved.responses ?? {},
-          attendance: saved.attendance ?? {},
-          makeups: saved.makeups ?? [],
-        });
-      }
-    } catch {}
-    setReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (!ready) return;
-    try {
-      localStorage.setItem(KEY, JSON.stringify(state));
-    } catch {}
-  }, [state, ready]);
+  // undefined = server render / hydration, before localStorage can be read
+  const raw = useSyncExternalStore<string | null | undefined>(subscribe, readRaw, () => undefined);
+  const ready = raw !== undefined;
+  const state = useMemo(() => parseState(raw), [raw]);
 
   // Notes the captain sent to this swimmer's name. Updates live when a new one arrives.
   const swimmerName = state.profile.name;
-  useEffect(() => {
-    if (!ready) return;
-    const load = () => setNotes(getNotesFor(swimmerName));
-    load();
-    window.addEventListener(NOTES_EVENT, load);
-    window.addEventListener("storage", load);
-    return () => {
-      window.removeEventListener(NOTES_EVENT, load);
-      window.removeEventListener("storage", load);
-    };
-  }, [ready, swimmerName]);
+  const rawNotes = useSyncExternalStore(
+    subscribeNotes,
+    () => JSON.stringify(getNotesFor(swimmerName)),
+    () => "[]",
+  );
+  const notes = useMemo<CaptainNote[]>(() => JSON.parse(rawNotes), [rawNotes]);
 
   const value: Ctx = {
     ...state,
     ready,
     notes,
-    setProfile: (profile) => setState((s) => ({ ...s, profile })),
+    setProfile: (profile) => update((s) => ({ ...s, profile })),
     // a new registration starts clean: no subscription, no replies
-    registerSwimmer: (profile) => setState({ ...initial, profile }),
+    registerSwimmer: (profile) => update(() => ({ ...initial, profile })),
     setSubscription: (subscription) =>
-      setState((s) => ({ ...s, subscription, responses: {}, attendance: {}, makeups: [] })),
-    respond: (id, r) => setState((s) => ({ ...s, responses: { ...s.responses, [id]: r } })),
+      update((s) => ({ ...s, subscription, responses: {}, attendance: {}, makeups: [] })),
+    respond: (id, r) => update((s) => ({ ...s, responses: { ...s.responses, [id]: r } })),
     clearResponse: (id) =>
-      setState((s) => {
+      update((s) => {
         const responses = { ...s.responses };
         delete responses[id];
         return { ...s, responses };
       }),
-    addMakeup: (m) => setState((s) => ({ ...s, makeups: [m, ...s.makeups] })),
+    addMakeup: (m) => update((s) => ({ ...s, makeups: [m, ...s.makeups] })),
   };
 
   return <SwimmerCtx.Provider value={value}>{children}</SwimmerCtx.Provider>;

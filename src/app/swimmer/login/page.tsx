@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { btnPrimary, inputCls } from "@/components/swimmer/ui";
 import { useSwimmerProfile } from "@/components/swimmer/SwimmerProfileContext";
 import { Logo, Waves } from "@/components/layout/Icons";
+import { todayISO } from "@/lib/age";
 const levels = ["Beginner", "Intermediate", "Advanced"];
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -19,25 +20,27 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 export default function SwimmerLoginPage() {
   const router = useRouter();
   const { registerSwimmer } = useSwimmerProfile();
-  const [reg, setReg] = useState({ name: "", age: "", phone: "", email: "", password: "", level: "Beginner" });
+  const [reg, setReg] = useState({ name: "", dateOfBirth: "", phone: "", email: "", password: "", level: "Beginner" });
   const [login, setLogin] = useState({ id: "", password: "" });
   const [error, setError] = useState("");
   const [mode, setMode] = useState<"login" | "register">("login");
 
+  // TEMPORARY (demo only): no account is created and the password is not saved.
+  // Replace with Supabase Auth sign-up before release.
   const register = (e: React.FormEvent) => {
     e.preventDefault();
     if (!reg.name || !reg.phone || !reg.email || !reg.password) return setError("Fill in every field to create your account.");
     setError("");
-    registerSwimmer({ name: reg.name, age: reg.age, email: reg.email, phone: reg.phone, level: reg.level });
-    // TODO: POST to your API
+    registerSwimmer({ name: reg.name, dateOfBirth: reg.dateOfBirth, email: reg.email, phone: reg.phone, level: reg.level });
     router.push("/swimmer/subscription");
   };
 
+  // TEMPORARY (demo only): any non-empty email/phone and password can sign in.
+  // Replace with Supabase Auth before release.
   const signIn = (e: React.FormEvent) => {
     e.preventDefault();
     if (!login.id || !login.password) return setError("Enter your email or phone and your password.");
     setError("");
-    // TODO: real authentication
     router.push("/swimmer/dashboard");
   };
 
@@ -65,7 +68,7 @@ export default function SwimmerLoginPage() {
             </Field>
             <button type="button" className="text-sm font-semibold text-secondary underline">Forgot password?</button>
             {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-            <button className={`${btnPrimary} w-full py-3`}>Sign In</button>
+            <button type="submit" className={`${btnPrimary} w-full py-3`}>Sign In</button>
           </form>
         ) : (
           <form onSubmit={register} className="space-y-4">
@@ -73,8 +76,8 @@ export default function SwimmerLoginPage() {
               <Field label="Full name">
                 <input className={inputCls} placeholder="Your full name" value={reg.name} onChange={(e) => setReg({ ...reg, name: e.target.value })} />
               </Field>
-              <Field label="Age">
-                <input className={inputCls} type="number" min={3} placeholder="Age" value={reg.age} onChange={(e) => setReg({ ...reg, age: e.target.value })} />
+              <Field label="Date of birth">
+                <input className={inputCls} type="date" max={todayISO()} value={reg.dateOfBirth} onChange={(e) => setReg({ ...reg, dateOfBirth: e.target.value })} />
               </Field>
               <Field label="Phone (WhatsApp)">
                 <input className={inputCls} placeholder="01X XXXX XXXX" value={reg.phone} onChange={(e) => setReg({ ...reg, phone: e.target.value })} />
@@ -92,7 +95,7 @@ export default function SwimmerLoginPage() {
               </Field>
             </div>
             {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-            <button className={`${btnPrimary} w-full py-3`}>Create account</button>
+            <button type="submit" className={`${btnPrimary} w-full py-3`}>Create account</button>
           </form>
         )}
 
