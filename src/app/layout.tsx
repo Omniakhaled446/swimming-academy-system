@@ -17,7 +17,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Swimming Academy",
+  title: "Swimmattix",
   description: "Swimming Academy Management System",
 };
 

@@ -13,6 +13,8 @@ const paths = {
   chart: "M4 20h16M7 17v-5M12 17V5M17 17v-8",
   menu: "M4 7h16M4 12h16M4 17h16",
   close: "M6 6l12 12M18 6 6 18",
+  repeat: "M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4",
+  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
 };
 
 export type IconName = keyof typeof paths;
@@ -37,7 +39,7 @@ export function Logo({ className = "" }: { className?: string }) {
 
 export function Waves({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 400 80" preserveAspectRatio="none" className={`pointer-events-none h-20 w-full text-secondary ${className}`} aria-hidden="true">
+    <svg viewBox="0 0 400 80" preserveAspectRatio="none" className={`pointer-events-none w-full text-secondary ${className || "h-20"}`} aria-hidden="true">
       <path fill="currentColor" opacity=".10" d="M0 40C70 5 140 70 220 45S340 5 400 25V80H0Z" />
       <path fill="currentColor" opacity=".16" d="M0 60C80 35 150 80 240 62S350 40 400 52V80H0Z" />
     </svg>

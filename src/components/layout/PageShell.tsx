@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import PageHeader from "@/components/shared/pageHeader";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
 import type { UserRole } from "@/types";
-import DashboardLayout from "./DashboardLayout";
+import DashboardLayout from "./AdminDashboardLayout";
 
 interface PageShellProps {
   role?: UserRole;

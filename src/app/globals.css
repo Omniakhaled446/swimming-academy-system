@@ -4,8 +4,8 @@
   /* Academy Brand Colors */
   --primary: #0b3556;
   --secondary: #137c9c;
-  --accent: #20B8B0;
-  --light-accent: #75D5E5;
+  --accent: #20b8b0;
+  --light-accent: #75d5e5;
 
   /* Backgrounds */
   --surface: #dff1f8;
@@ -13,9 +13,9 @@
   --foreground: #0b3556;
 
   /* Status Colors */
-  --success: #16A36A;
-  --warning: #E9A23B;
-  --danger: #DC5555;
+  --success: #16a36a;
+  --warning: #e9a23b;
+  --danger: #dc5555;
 }
 
 /* stylelint-disable at-rule-no-unknown */

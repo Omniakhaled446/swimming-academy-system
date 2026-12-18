@@ -1,69 +1,56 @@
 "use client";
 
 import { useCallback, useState, type ReactNode } from "react";
-import { menuByRole } from "@/constants/admin-menu";
-import { useAcademy } from "@/features/academy/store";
-import RequireRole from "@/features/auth/RequireRole";
-import { useAuth } from "@/features/auth/session";
-import { useTranslation } from "@/lib/i18n";
-import type { UserRole } from "@/types";
-import { Waves } from "./Icons";
-import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
+import Navbar from "./Navbar";
+import { Waves } from "./Icons";
 
 interface DashboardLayoutProps {
   children: ReactNode;
-  /** Role allowed to see this layout. Anyone else is redirected. */
-  role?: UserRole;
+  menuItems: {
+    label: string;
+    href: string;
+    icon: string;
+  }[];
+  userName: string;
+  role: string;
+  complaintsHref?: string;
+  onLogout?: () => void;
 }
 
 export default function DashboardLayout({
   children,
-  role = "admin",
+  menuItems,
+  userName,
+  role,
+  complaintsHref,
+  onLogout,
 }: DashboardLayoutProps) {
-  return (
-    <RequireRole role={role}>
-      <Shell role={role}>{children}</Shell>
-    </RequireRole>
-  );
-}
-
-function Shell({ children, role }: { children: ReactNode; role: UserRole }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const auth = useAuth();
-  const { t } = useTranslation();
-  const { adminProfile } = useAcademy();
 
-  const closeSidebar = useCallback(() => setIsSidebarOpen(false), []);
-  const openSidebar = useCallback(() => setIsSidebarOpen(true), []);
+  const closeSidebar = useCallback(() => {
+    setIsSidebarOpen(false);
+  }, []);
 
-  const session = auth.status === "authenticated" ? auth.session : null;
-  const userName =
-    role === "admin" ? adminProfile.fullName : (session?.name ?? "");
-  const email = role === "admin" ? adminProfile.email : session?.email;
+  const openSidebar = useCallback(() => {
+    setIsSidebarOpen(true);
+  }, []);
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-b from-white to-background">
+    <div className="flex min-h-screen bg-gradient-to-br from-background to-white">
       <Sidebar
-        items={menuByRole[role]}
+        items={menuItems}
+        userName={userName}
+        role={role}
         isOpen={isSidebarOpen}
         onClose={closeSidebar}
-        userName={userName}
-        roleLabel={t(`role.${role}`)}
+        onLogout={onLogout}
       />
 
-      <main className="relative min-w-0 flex-1">
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-0 md:ltr:left-64 md:rtl:right-64">
-          <Waves />
-        </div>
-        <Navbar
-          userName={userName}
-          email={email}
-          role={role}
-          onMenuClick={openSidebar}
-        />
-
-        <div className="relative z-10 p-4 sm:p-6">{children}</div>
+      <main className="flex min-w-0 flex-1 flex-col">
+        <Navbar userName={userName} role={role} complaintsHref={complaintsHref} onMenuClick={openSidebar} />
+        <div className="flex-1 p-4 md:px-8">{children}</div>
+        <Waves className="h-16" />
       </main>
     </div>
   );
