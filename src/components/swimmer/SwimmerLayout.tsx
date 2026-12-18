@@ -17,6 +17,7 @@ export default function SwimmerLayout({ children }: SwimmerLayoutProps) {
       userName={profile.name}
       role="Swimmer"
       menuItems={swimmerMenu}
+      complaintsHref="/swimmer/complaints"
     >
       {children}
     </DashboardLayout>
