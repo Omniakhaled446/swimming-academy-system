@@ -3,6 +3,7 @@
 import { Fragment, ReactNode, Suspense, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { logout } from "@/features/auth/session";
 import { logoutCoach, useCurrentCoach } from "@/lib/coach/session";
 import { useCoachT } from "@/lib/coach/i18n";
 
@@ -41,18 +42,19 @@ export default function CoachDashboardLayout({
       userName={coach?.fullName ?? t("role.coach")}
       role={t("role.coach")}
       complaintsHref="/coach/complaints"
-      onLogout={() => {
+      onLogout={async () => {
         logoutCoach();
-        router.replace("/coach/login");
+        await logout();
+        router.replace("/login");
       }}
     >
       <div className="mx-auto w-full max-w-6xl">
-        {!coach && <p className="text-gray-500">{t("loading")}</p>}
+        {!coach && <p className="text-gray-500 dark:text-slate-400">{t("loading")}</p>}
 
         {/* The page is always rendered (Next.js needs it), but stays
             hidden until we know which coach is logged in. */}
         <div className={coach ? undefined : "hidden"}>
-          <Suspense fallback={<p className="text-gray-500">{t("loading")}</p>}>
+          <Suspense fallback={<p className="text-gray-500 dark:text-slate-400">{t("loading")}</p>}>
             {/* The key resets page state when another coach logs in */}
             <Fragment key={coach?.key ?? ""}>{children}</Fragment>
           </Suspense>

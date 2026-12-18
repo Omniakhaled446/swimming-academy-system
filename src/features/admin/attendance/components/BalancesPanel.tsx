@@ -23,8 +23,12 @@ export default function BalancesPanel() {
       header: t("subs.swimmer"),
       render: (_v, s) => (
         <div>
-          <p className="font-semibold text-primary">{data.swimmers.find((x) => x.id === s.swimmerId)?.fullName}</p>
-          <p dir="ltr" className="text-start text-xs text-gray-400">{s.subscriptionNumber}</p>
+          <p className="font-semibold text-primary dark:text-slate-100">
+            {data.swimmers.find((x) => x.id === s.swimmerId)?.fullName}
+          </p>
+          <p dir="ltr" className="text-start text-xs text-gray-400 dark:text-slate-400">
+            {s.subscriptionNumber}
+          </p>
         </div>
       ),
     },
@@ -47,7 +51,7 @@ export default function BalancesPanel() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-gray-500">{t("attendance.balancesIntro")}</p>
+      <p className="text-sm text-gray-500 dark:text-slate-400">{t("attendance.balancesIntro")}</p>
       <DataTable
         columns={columns}
         data={rows}

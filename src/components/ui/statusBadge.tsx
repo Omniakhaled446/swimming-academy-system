@@ -8,11 +8,16 @@ import type { ReactNode } from "react";
 export type BadgeTone = "success" | "warning" | "danger" | "info" | "neutral";
 
 const toneStyles: Record<BadgeTone, string> = {
-  success: "bg-green-100 text-green-700",
-  warning: "bg-orange-100 text-orange-700",
-  danger: "bg-red-100 text-red-700",
-  info: "bg-sky-100 text-sky-700",
-  neutral: "bg-gray-100 text-gray-600",
+  success:
+    "bg-green-100 text-green-700 dark:bg-emerald-950/80 dark:text-emerald-300 dark:ring-1 dark:ring-emerald-700/40",
+  warning:
+    "bg-orange-100 text-orange-700 dark:bg-amber-950/80 dark:text-amber-300 dark:ring-1 dark:ring-amber-700/40",
+  danger:
+    "bg-red-100 text-red-700 dark:bg-rose-950/80 dark:text-rose-300 dark:ring-1 dark:ring-rose-700/40",
+  info:
+    "bg-sky-100 text-sky-700 dark:bg-sky-950/80 dark:text-sky-300 dark:ring-1 dark:ring-sky-700/40",
+  neutral:
+    "bg-gray-100 text-gray-600 dark:bg-slate-800 dark:text-slate-300 dark:ring-1 dark:ring-slate-700/60",
 };
 
 export function Badge({

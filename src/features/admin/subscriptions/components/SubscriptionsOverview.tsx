@@ -119,10 +119,10 @@ export default function SubscriptionsOverview() {
     <div className="space-y-6">
       <SubscriptionStats {...stats} />
 
-      <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+      <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-[#0f172a] dark:shadow-none dark:ring-1 dark:ring-slate-800">
         <div className="mb-5 flex flex-col gap-1">
-          <h2 className="text-lg font-semibold text-primary">{t("subs.all")}</h2>
-          <p className="text-sm text-gray-500">{t("subs.allDescription")}</p>
+          <h2 className="text-lg font-semibold text-primary dark:text-slate-100">{t("subs.all")}</h2>
+          <p className="text-sm text-gray-500 dark:text-slate-400">{t("subs.allDescription")}</p>
         </div>
 
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end">

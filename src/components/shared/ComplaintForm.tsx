@@ -37,7 +37,7 @@ export default function ComplaintForm() {
 
       <Panel>
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <label className="block text-sm font-semibold text-primary">
+          <label className="block text-sm font-semibold text-primary dark:text-slate-100">
             {t("cp.subject")}
             <input
               className={`${inputCls} mt-1 font-normal`}
@@ -47,7 +47,7 @@ export default function ComplaintForm() {
             />
           </label>
 
-          <label className="block text-sm font-semibold text-primary">
+          <label className="block text-sm font-semibold text-primary dark:text-slate-100">
             {t("cp.details")}
             <textarea
               rows={7}
@@ -58,8 +58,22 @@ export default function ComplaintForm() {
             />
           </label>
 
-          {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-          {notice && <p role="status" className="rounded-lg bg-sky-50 p-3 text-sm text-primary">{notice}</p>}
+          {error && (
+            <p
+              role="alert"
+              className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:border dark:border-red-900/60 dark:bg-red-950/60 dark:text-red-300"
+            >
+              {error}
+            </p>
+          )}
+          {notice && (
+            <p
+              role="status"
+              className="rounded-lg bg-sky-50 p-3 text-sm text-primary dark:border dark:border-sky-900/60 dark:bg-sky-950/60 dark:text-sky-200"
+            >
+              {notice}
+            </p>
+          )}
 
           <button type="submit" className={`${btnPrimary} w-full py-3 sm:w-auto`}>
             {t("cp.send")}

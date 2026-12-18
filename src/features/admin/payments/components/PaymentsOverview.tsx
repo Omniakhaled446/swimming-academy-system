@@ -50,7 +50,7 @@ function PayForm({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl bg-surface p-4 text-sm text-primary">
+      <div className="rounded-xl bg-surface p-4 text-sm text-primary dark:bg-[#070d19] dark:text-slate-100 dark:ring-1 dark:ring-slate-800">
         <p className="font-semibold">{row.coachName} · {formatMonth(month, language)}</p>
         <p className="mt-1">
           {formatNumber(row.hours, language)} {t("common.hoursShort")} × {formatNumber(row.rate, language)} {currency} ={" "}
@@ -68,7 +68,7 @@ function PayForm({
         }}
         error={error}
       />
-      <p className="text-xs text-gray-500">{t("payments.snapshotNote")}</p>
+      <p className="text-xs text-gray-500 dark:text-slate-400">{t("payments.snapshotNote")}</p>
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Button variant="outline" onClick={onDone}>{t("common.cancel")}</Button>
         <Button onClick={submit}>{t("payments.confirmRecord")}</Button>
@@ -155,7 +155,7 @@ export default function PaymentsOverview() {
             onChange={(e) => setMonthInput(e.target.value)}
           />
         </div>
-        <p className="rounded-xl bg-surface px-4 py-3 text-sm text-primary">
+        <p className="rounded-xl bg-surface px-4 py-3 text-sm text-primary dark:bg-[#0f172a] dark:text-slate-200 dark:ring-1 dark:ring-slate-800">
           {t("payments.currentRate", { rate: formatNumber(rate, language), currency })}
         </p>
       </div>
@@ -173,10 +173,10 @@ export default function PaymentsOverview() {
 
       <section className="space-y-4">
         <div>
-          <h2 className="text-lg font-semibold text-primary">
+          <h2 className="text-lg font-semibold text-primary dark:text-slate-100">
             {t("payments.monthly")} · {formatMonth(month, language)}
           </h2>
-          <p className="text-sm text-gray-500">{t("payments.monthlyDescription")}</p>
+          <p className="text-sm text-gray-500 dark:text-slate-400">{t("payments.monthlyDescription")}</p>
         </div>
         <PaymentsTable
           rows={rows}
@@ -194,7 +194,7 @@ export default function PaymentsOverview() {
       >
         {dialog?.type === "details" && (
           <div className="space-y-4">
-            <p className="text-sm text-gray-500">{t("payments.eligibleNote")}</p>
+            <p className="text-sm text-gray-500 dark:text-slate-400">{t("payments.eligibleNote")}</p>
             <DataTable
               columns={sessionColumns}
               data={getCoachMonthHours(data, dialog.row.coachId, month).sessions}

@@ -60,20 +60,20 @@ export default function Sidebar({ items, userName, role, isOpen, onClose, onLogo
           type="button"
           aria-label="Close navigation menu"
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-black/40 md:hidden"
+          className="fixed inset-0 z-40 bg-black/40 dark:bg-black/60 md:hidden"
         />
       )}
 
       {/* A drawer on small screens, always visible from md up */}
       <aside
         id="dashboard-sidebar"
-        className={`fixed inset-y-0 start-0 z-50 flex h-dvh w-56 shrink-0 flex-col overflow-y-auto border-e border-sky-100 bg-white p-4 md:visible md:sticky md:top-0 md:z-auto md:bg-white/80 md:ltr:translate-x-0 md:rtl:translate-x-0 ${
+        className={`fixed inset-y-0 start-0 z-50 flex h-dvh w-56 shrink-0 flex-col overflow-y-auto border-e border-sky-100 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 md:visible md:sticky md:top-0 md:z-auto md:bg-white/80 md:dark:bg-slate-900/85 md:ltr:translate-x-0 md:rtl:translate-x-0 ${
           isOpen ? "translate-x-0" : "invisible ltr:-translate-x-full rtl:translate-x-full"
         }`}
       >
         <div className="mb-8 flex flex-col items-center text-center">
           <Logo className="h-8 w-14" />
-          <h2 className="mt-1 text-base font-bold leading-tight text-primary">
+          <h2 className="mt-1 text-base font-bold leading-tight text-primary dark:text-slate-100">
             Swimming<br />Academy
           </h2>
         </div>
@@ -89,7 +89,9 @@ export default function Sidebar({ items, userName, role, isOpen, onClose, onLogo
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
-                  isActive ? "bg-secondary text-white shadow-md shadow-secondary/25" : "text-primary/70 hover:bg-surface hover:text-primary"
+                  isActive
+                    ? "bg-secondary text-white shadow-md shadow-secondary/25 dark:bg-accent dark:text-slate-950 dark:shadow-accent/15"
+                    : "text-primary/70 hover:bg-surface hover:text-primary dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
                 }`}
               >
                 {icon ? <Icon name={icon} /> : <span aria-hidden="true">{item.icon}</span>}
@@ -99,17 +101,21 @@ export default function Sidebar({ items, userName, role, isOpen, onClose, onLogo
           })}
         </nav>
 
-        <div className="mt-4 flex items-center gap-2">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface text-sm font-bold text-primary">
+        <div className="mt-4 flex items-center gap-2 border-t border-sky-100 pt-4 dark:border-slate-800">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface text-sm font-bold text-primary dark:bg-slate-800 dark:text-slate-100">
             {userName.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-primary">{userName}</p>
-            <p className="text-xs text-gray-400">{role}</p>
+            <p className="truncate text-sm font-bold text-primary dark:text-slate-100">{userName}</p>
+            <p className="text-xs text-gray-400 dark:text-slate-400">{role}</p>
           </div>
         </div>
 
-        <button type="button" onClick={onLogout} className="mt-3 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-secondary hover:bg-surface">
+        <button
+          type="button"
+          onClick={onLogout}
+          className="mt-3 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-secondary transition-colors hover:bg-surface dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-rose-300"
+        >
           <Icon name="logout" />
           <span>Logout</span>
         </button>

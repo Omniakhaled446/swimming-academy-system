@@ -52,7 +52,10 @@ export default function CoachesOverview() {
         coach,
         swimmers: data.swimmers.filter((s) => s.coachId === coach.id && s.isActive).length,
         upcoming: data.trainingSessions.filter(
-          (s) => s.coachId === coach.id && s.status === "scheduled" && datePart(s.startsAt) >= today
+          (s) =>
+            s.coachId === coach.id &&
+            s.status === "scheduled" &&
+            datePart(s.startsAt) >= today
         ).length,
         hours: getCoachMonthHours(data, coach.id, today.slice(0, 7)).hours,
       })),
@@ -75,8 +78,11 @@ export default function CoachesOverview() {
     if (dialog?.type !== "toggle") return;
     const { coach } = dialog;
     const result = setCoachActive(coach.id, !coach.isActive);
-    if (result.ok) toast.success(t(coach.isActive ? "coaches.deactivated" : "coaches.activated"));
-    else toast.error(t(result.error));
+    if (result.ok) {
+      toast.success(t(coach.isActive ? "coaches.deactivated" : "coaches.activated"));
+    } else {
+      toast.error(t(result.error));
+    }
     setDialog(null);
   };
 
@@ -87,7 +93,9 @@ export default function CoachesOverview() {
       render: (_v, row) => (
         <div>
           <p className="font-semibold text-primary">{row.coach.fullName}</p>
-          <p dir="ltr" className="text-start text-xs text-gray-400">{row.coach.phone}</p>
+          <p dir="ltr" className="text-start text-xs text-gray-400">
+            {row.coach.phone}
+          </p>
         </div>
       ),
     },
@@ -96,22 +104,33 @@ export default function CoachesOverview() {
     {
       key: "hours",
       header: t("coaches.hoursThisMonth"),
-      render: (_v, row) => `${formatNumber(row.hours, language)} ${t("common.hoursShort")}`,
+      render: (_v, row) =>
+        `${formatNumber(row.hours, language)} ${t("common.hoursShort")}`,
     },
     {
       key: "isActive",
       header: t("common.status"),
-      render: (_v, row) => <StatusBadge status={row.coach.isActive ? "active" : "inactive"} />,
+      render: (_v, row) => (
+        <StatusBadge status={row.coach.isActive ? "active" : "inactive"} />
+      ),
     },
     {
       key: "actions",
       header: t("common.actions"),
       render: (_v, row) => (
         <div className="flex gap-2">
-          <Button size="sm" variant="outline" onClick={() => setDialog({ type: "details", coach: row.coach })}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setDialog({ type: "details", coach: row.coach })}
+          >
             {t("common.view")}
           </Button>
-          <Button size="sm" variant="outline" onClick={() => setDialog({ type: "form", coach: row.coach })}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setDialog({ type: "form", coach: row.coach })}
+          >
             {t("common.edit")}
           </Button>
           <Button
@@ -162,14 +181,24 @@ export default function CoachesOverview() {
         emptyMessage={t("coaches.empty")}
         minWidth={760}
       />
-      <Pagination page={safePage} pageSize={PAGE_SIZE} total={filtered.length} onPageChange={setPage} />
+      <Pagination
+        page={safePage}
+        pageSize={PAGE_SIZE}
+        total={filtered.length}
+        onPageChange={setPage}
+      />
 
       <Modal
         open={dialog?.type === "form"}
-        title={t(dialog?.type === "form" && dialog.coach ? "coaches.edit" : "coaches.add")}
+        title={t(
+          dialog?.type === "form" && dialog.coach ? "coaches.edit" : "coaches.add"
+        )}
         onClose={() => setDialog(null)}
+        size="lg"
       >
-        {dialog?.type === "form" && <CoachForm coach={dialog.coach} onDone={() => setDialog(null)} />}
+        {dialog?.type === "form" && (
+          <CoachForm coach={dialog.coach} onDone={() => setDialog(null)} />
+        )}
       </Modal>
 
       <Modal
@@ -189,16 +218,27 @@ export default function CoachesOverview() {
 
       <ConfirmDialog
         open={dialog?.type === "toggle"}
-        title={t(dialog?.type === "toggle" && dialog.coach.isActive ? "coaches.deactivateTitle" : "coaches.activateTitle")}
+        title={t(
+          dialog?.type === "toggle" && dialog.coach.isActive
+            ? "coaches.deactivateTitle"
+            : "coaches.activateTitle"
+        )}
         message={
           dialog?.type === "toggle"
-            ? t(dialog.coach.isActive ? "coaches.deactivateMessage" : "coaches.activateMessage", {
-                name: dialog.coach.fullName,
-              })
+            ? t(
+                dialog.coach.isActive
+                  ? "coaches.deactivateMessage"
+                  : "coaches.activateMessage",
+                { name: dialog.coach.fullName }
+              )
             : ""
         }
         tone={dialog?.type === "toggle" && dialog.coach.isActive ? "danger" : "primary"}
-        confirmLabel={t(dialog?.type === "toggle" && dialog.coach.isActive ? "common.deactivate" : "common.activate")}
+        confirmLabel={t(
+          dialog?.type === "toggle" && dialog.coach.isActive
+            ? "common.deactivate"
+            : "common.activate"
+        )}
         onConfirm={confirmToggle}
         onCancel={() => setDialog(null)}
       />

@@ -95,7 +95,7 @@ export default function NotificationPanel() {
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((value) => !value)}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary shadow-md shadow-primary/10 transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent"
+        className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary shadow-md shadow-primary/10 transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent dark:bg-slate-900 dark:text-slate-100 dark:shadow-black/30 dark:hover:bg-slate-800"
       >
         <Icon name="bell" />
         {items.length > 0 && (
@@ -106,11 +106,13 @@ export default function NotificationPanel() {
       </button>
 
       {open && (
-        <div className="absolute end-0 top-full z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-gray-100 bg-white p-2 shadow-xl">
-          <p className="px-3 py-2 text-sm font-bold text-primary">{t(label)}</p>
+        <div className="absolute end-0 top-full z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-gray-100 bg-white p-2 shadow-xl dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/40">
+          <p className="px-3 py-2 text-sm font-bold text-primary dark:text-slate-100">
+            {t(label)}
+          </p>
 
           {items.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-gray-400">
+            <p className="px-3 py-6 text-center text-sm text-gray-400 dark:text-slate-400">
               {t("notif.empty")}
             </p>
           ) : (
@@ -120,7 +122,7 @@ export default function NotificationPanel() {
                   <Link
                     href={item.href}
                     onClick={() => setOpen(false)}
-                    className="flex items-start gap-3 rounded-xl px-3 py-3 text-sm text-gray-700 transition-colors hover:bg-surface"
+                    className="flex items-start gap-3 rounded-xl px-3 py-3 text-sm text-gray-700 transition-colors hover:bg-surface dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     <span aria-hidden="true">{item.icon}</span>
                     <span>{item.text}</span>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ThemeToggle from "@/components/shared/ThemeToggle";
 import { useTranslation } from "@/lib/i18n";
 import type { UserRole } from "@/types";
 import AccountMenu from "./AccountMenu";
@@ -27,17 +28,18 @@ export default function Navbar({ userName, email, role, onMenuClick }: NavbarPro
         onClick={onMenuClick}
         aria-label={t("nav.openMenu")}
         aria-controls="dashboard-sidebar"
-        className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary shadow-md shadow-primary/10 md:hidden"
+        className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-primary shadow-md shadow-primary/10 transition-colors hover:bg-surface dark:bg-slate-900 dark:text-slate-100 dark:shadow-black/30 dark:hover:bg-slate-800 md:hidden"
       >
         <Icon name="menu" />
       </button>
 
       <div className="ms-auto flex shrink-0 items-center gap-2 sm:gap-3">
+        <ThemeToggle />
         <LanguageToggle />
         {role === "admin" && (
           <Link
             href="/complaints"
-            className="hidden rounded-full bg-white px-4 py-2 text-xs font-bold text-primary shadow-md shadow-primary/10 transition-colors hover:bg-surface sm:inline-block"
+            className="hidden rounded-full bg-white px-4 py-2 text-xs font-bold text-primary shadow-md shadow-primary/10 transition-colors hover:bg-surface dark:bg-slate-900 dark:text-slate-100 dark:shadow-black/30 dark:hover:bg-slate-800 sm:inline-block"
           >
             {t("nav.complaints")}
           </Link>

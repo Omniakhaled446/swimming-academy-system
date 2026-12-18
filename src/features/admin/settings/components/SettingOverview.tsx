@@ -19,10 +19,10 @@ import { hasErrors, isEmail, validatePhone, validateRequired, type FieldError } 
 
 function Section({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
+    <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0f172a] dark:shadow-black/30 sm:p-6">
       <div className="mb-6">
-        <h2 className="text-lg font-bold text-primary">{title}</h2>
-        <p className="mt-1 text-sm text-gray-500">{description}</p>
+        <h2 className="text-lg font-bold text-primary dark:text-slate-100">{title}</h2>
+        <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">{description}</p>
       </div>
       {children}
     </section>
@@ -159,12 +159,12 @@ export default function SettingOverview() {
             error={err("hourlyRate")}
             helperText={t("settings.hourlyRateHelp")}
           />
-          <div className="rounded-xl bg-surface p-4">
-            <p className="text-sm font-semibold text-primary">{t("settings.example")}</p>
-            <p className="mt-1 text-sm text-gray-600">
+          <div className="rounded-xl bg-surface p-4 dark:bg-[#070d19] dark:ring-1 dark:ring-slate-800">
+            <p className="text-sm font-semibold text-primary dark:text-slate-100">{t("settings.example")}</p>
+            <p className="mt-1 text-sm text-gray-600 dark:text-slate-300">
               {t("settings.exampleText", { rate: Number.isFinite(rate) ? rate : 0, currency: settings.currency })}
             </p>
-            <p className="mt-2 text-lg font-bold text-secondary">
+            <p className="mt-2 text-lg font-bold text-secondary dark:text-accent">
               {formatNumber(example, language)} {settings.currency}
             </p>
           </div>
@@ -172,7 +172,7 @@ export default function SettingOverview() {
       </Section>
 
       <Section title={t("settings.rules")} description={t("settings.rulesDescription")}>
-        <ul className="space-y-2 text-sm text-gray-700">
+        <ul className="space-y-2 text-sm text-gray-700 dark:text-slate-300">
           <li>• {t("settings.ruleDuration", { weeks: SUBSCRIPTION_DURATION_DAYS / 7, days: SUBSCRIPTION_DURATION_DAYS })}</li>
           <li>• {t("settings.ruleSessions", { count: SUBSCRIPTION_TOTAL_SESSIONS })}</li>
           <li>• {t("settings.ruleMakeup")}</li>
@@ -259,10 +259,10 @@ function Toggle({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-gray-100 pb-5 last:border-0 last:pb-0">
+    <div className="flex items-center justify-between gap-4 border-b border-gray-100 pb-5 last:border-0 last:pb-0 dark:border-slate-800">
       <div>
-        <h3 className="text-sm font-semibold text-gray-800">{title}</h3>
-        <p className="mt-1 text-xs leading-5 text-gray-500">{description}</p>
+        <h3 className="text-sm font-semibold text-gray-800 dark:text-slate-100">{title}</h3>
+        <p className="mt-1 text-xs leading-5 text-gray-500 dark:text-slate-400">{description}</p>
       </div>
 
       <button
@@ -272,7 +272,7 @@ function Toggle({
         aria-label={title}
         onClick={() => onChange(!checked)}
         className={`relative h-6 w-11 shrink-0 rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-          checked ? "bg-accent" : "bg-gray-300"
+          checked ? "bg-accent" : "bg-gray-300 dark:bg-slate-700"
         }`}
       >
         <span

@@ -37,7 +37,7 @@ export default function DashboardLayout({
   }, []);
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-background to-white">
+    <div className="flex min-h-screen bg-gradient-to-br from-background to-white dark:from-background dark:to-slate-950">
       <Sidebar
         items={menuItems}
         userName={userName}
@@ -48,9 +48,14 @@ export default function DashboardLayout({
       />
 
       <main className="flex min-w-0 flex-1 flex-col">
-        <Navbar userName={userName} role={role} complaintsHref={complaintsHref} onMenuClick={openSidebar} />
+        <Navbar
+          userName={userName}
+          role={role}
+          complaintsHref={complaintsHref}
+          onMenuClick={openSidebar}
+        />
         <div className="flex-1 p-4 md:px-8">{children}</div>
-        <Waves className="h-16" />
+        <Waves className="h-16 opacity-100 transition-opacity dark:opacity-35" />
       </main>
     </div>
   );

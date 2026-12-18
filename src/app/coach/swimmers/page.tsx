@@ -39,14 +39,14 @@ export default function CoachSwimmersPage() {
 
       {groups.length === 0 && (
         <Panel>
-          <p className="text-sm text-gray-400">{t("sw.none")}</p>
+          <p className="text-sm text-gray-400 dark:text-slate-500">{t("sw.none")}</p>
         </Panel>
       )}
 
       {groups.map(({ group, swimmers }) => (
         <Panel key={group.id}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-bold text-primary">
+            <h2 className="font-bold text-primary dark:text-slate-100">
               {weekday(group.weekday)} {range(group.start, group.end)} | <bdi>{group.location}</bdi>{" "}
               ({swimmers.length})
             </h2>
@@ -66,7 +66,7 @@ export default function CoachSwimmersPage() {
             </div>
           )}
 
-          <ul className="divide-y divide-sky-100">
+          <ul className="divide-y divide-sky-100 dark:divide-slate-800">
             {swimmers.map((swimmer) => {
               const id = `${group.id}-${swimmer.name}`;
               const age = calculateAge(swimmer.dateOfBirth);
@@ -74,12 +74,12 @@ export default function CoachSwimmersPage() {
               return (
                 <li key={id} className="space-y-3 py-3">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary font-bold text-white">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary font-bold text-white dark:bg-[#070d19] dark:text-slate-100 dark:ring-1 dark:ring-slate-700">
                       {swimmer.name.charAt(0).toUpperCase()}
                     </span>
                     <div className="min-w-[60%] flex-1 sm:min-w-0">
-                      <p className="font-semibold text-primary">{swimmer.name}</p>
-                      <p className="text-xs text-gray-500">
+                      <p className="font-semibold text-primary dark:text-slate-100">{swimmer.name}</p>
+                      <p className="text-xs text-gray-500 dark:text-slate-400">
                         <bdi dir="ltr">
                           {age !== null && `${t("sw.age", { n: age })} | `}
                           {swimmer.phone}

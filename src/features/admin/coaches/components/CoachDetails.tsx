@@ -52,37 +52,40 @@ export default function CoachDetails({ coach, onEdit, onClose }: Props) {
       />
 
       <section>
-        <h3 className="mb-3 text-sm font-bold text-primary">{t("coaches.workingSchedule")}</h3>
+        <h3 className="mb-3 text-sm font-bold text-primary dark:text-slate-100">{t("coaches.workingSchedule")}</h3>
         {schedule ? (
-          <div className="rounded-xl border border-gray-100 p-4 text-sm text-gray-700">
+          <div className="rounded-xl border border-gray-100 p-4 text-sm text-gray-700 dark:border-slate-800 dark:bg-[#070d19]/60 dark:text-slate-200">
             <p className="font-semibold">
               {schedule.requestedDays.map((d) => weekdayName(d, language)).join(language === "ar" ? "، " : ", ")}
             </p>
-            <p className="mt-1 text-gray-500">
+            <p className="mt-1 text-gray-500 dark:text-slate-400">
               {formatTime(schedule.startTime, language)} – {formatTime(schedule.endTime, language)}
             </p>
           </div>
         ) : (
-          <p className="text-sm text-gray-400">{t("coaches.noSchedule")}</p>
+          <p className="text-sm text-gray-400 dark:text-slate-500">{t("coaches.noSchedule")}</p>
         )}
       </section>
 
       <section>
-        <h3 className="mb-3 text-sm font-bold text-primary">
+        <h3 className="mb-3 text-sm font-bold text-primary dark:text-slate-100">
           {t("coaches.assignedSwimmers")} ({swimmers.length})
         </h3>
         {swimmers.length === 0 ? (
-          <p className="text-sm text-gray-400">{t("coaches.noSwimmers")}</p>
+          <p className="text-sm text-gray-400 dark:text-slate-500">{t("coaches.noSwimmers")}</p>
         ) : (
           <div className="space-y-3">
             {[...byLevel.entries()].map(([level, list]) => {
               const key = levelKey(level);
               return (
-                <div key={level} className="rounded-xl border border-gray-100 p-3">
-                  <p className="mb-2 text-xs font-bold text-secondary">
+                <div
+                  key={level}
+                  className="rounded-xl border border-gray-100 p-3 dark:border-slate-800 dark:bg-[#070d19]/60"
+                >
+                  <p className="mb-2 text-xs font-bold text-secondary dark:text-accent">
                     {key ? t(key) : level || t("coaches.noLevel")} ({list.length})
                   </p>
-                  <p className="text-sm text-gray-700">
+                  <p className="text-sm text-gray-700 dark:text-slate-200">
                     {list.map((s) => s.fullName).join(language === "ar" ? "، " : ", ")}
                   </p>
                 </div>
@@ -93,15 +96,15 @@ export default function CoachDetails({ coach, onEdit, onClose }: Props) {
       </section>
 
       <section>
-        <h3 className="mb-3 text-sm font-bold text-primary">{t("coaches.upcomingSessions")}</h3>
+        <h3 className="mb-3 text-sm font-bold text-primary dark:text-slate-100">{t("coaches.upcomingSessions")}</h3>
         {upcoming.length === 0 ? (
-          <p className="text-sm text-gray-400">{t("coaches.noUpcoming")}</p>
+          <p className="text-sm text-gray-400 dark:text-slate-500">{t("coaches.noUpcoming")}</p>
         ) : (
-          <ul className="divide-y divide-gray-100 rounded-xl border border-gray-100">
+          <ul className="divide-y divide-gray-100 rounded-xl border border-gray-100 dark:divide-slate-800 dark:border-slate-800 dark:bg-[#070d19]/60">
             {upcoming.map((s) => (
               <li key={s.id} className="flex flex-wrap justify-between gap-2 px-4 py-3 text-sm">
-                <span className="font-medium text-gray-700">{s.title}</span>
-                <span className="text-gray-500">
+                <span className="font-medium text-gray-700 dark:text-slate-200">{s.title}</span>
+                <span className="text-gray-500 dark:text-slate-400">
                   {formatDate(datePart(s.startsAt), language)} · {formatTime(timePart(s.startsAt), language)}
                 </span>
               </li>

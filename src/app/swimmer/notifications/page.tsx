@@ -75,7 +75,7 @@ export default function NotificationsPage() {
 
   const markRead = (id: string) => !readIds.includes(id) && saveRead([...readIds, id]);
 
-  if (!ready || !todayISO) return <SwimmerLayout><p className="text-gray-500">Loading...</p></SwimmerLayout>;
+  if (!ready || !todayISO) return <SwimmerLayout><p className="text-gray-500 dark:text-slate-400">Loading...</p></SwimmerLayout>;
 
   const today = parseISO(todayISO);
   const isRead = (id: string) => readIds.includes(id);
@@ -192,22 +192,29 @@ export default function NotificationsPage() {
 
         <ul className="space-y-3">
           {shown.length === 0 && (
-            <li className="rounded-2xl bg-white p-6 text-center text-gray-500 ring-1 ring-sky-100">
+            <li className="rounded-2xl bg-white p-6 text-center text-gray-500 ring-1 ring-sky-100 dark:bg-[#0f172a] dark:text-slate-400 dark:ring-slate-800">
               {filter === "unread" ? "You're all caught up." : "No notifications yet. They appear here when you subscribe, book sessions or your captain writes to you."}
             </li>
           )}
           {shown.map((n) => (
-            <li key={n.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 ring-1 ring-sky-100 ${n.unread ? "bg-surface" : "bg-white"}`}>
-              <div className="flex min-w-[240px] flex-1 items-start gap-3 text-primary">
+            <li
+              key={n.id}
+              className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 ring-1 ${
+                n.unread
+                  ? "bg-surface ring-sky-200 dark:bg-[#070d19] dark:ring-sky-900/70"
+                  : "bg-white ring-sky-100 dark:bg-[#0f172a] dark:ring-slate-800"
+              }`}
+            >
+              <div className="flex min-w-[240px] flex-1 items-start gap-3 text-primary dark:text-slate-100">
                 <button
                   onClick={() => markRead(n.id)}
                   aria-label={n.unread ? "Mark as read" : "Read"}
                   title={n.unread ? "Mark as read" : "Read"}
-                  className={`mt-2 h-2.5 w-2.5 shrink-0 rounded-full ${n.unread ? "bg-secondary" : "bg-slate-300"}`}
+                  className={`mt-2 h-2.5 w-2.5 shrink-0 rounded-full ${n.unread ? "bg-secondary dark:bg-sky-400" : "bg-slate-300 dark:bg-slate-600"}`}
                 />
                 <div>
                   <p className="font-bold">{n.title}</p>
-                  <p className="text-sm text-gray-600">{n.body}</p>
+                  <p className="text-sm text-gray-600 dark:text-slate-400">{n.body}</p>
                 </div>
               </div>
               {n.action}

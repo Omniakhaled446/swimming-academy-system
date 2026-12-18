@@ -61,23 +61,23 @@ export default function SwimmerDetails({ swimmer, onEdit, onClose }: Props) {
       />
 
       {swimmer.notes && (
-        <div className="rounded-xl border border-gray-100 p-3 text-sm text-gray-600">
-          <p className="mb-1 text-xs font-medium text-gray-500">{t("common.notes")}</p>
+        <div className="rounded-xl border border-gray-100 p-3 text-sm text-gray-600 dark:border-slate-800 dark:bg-[#070d19]/60 dark:text-slate-300">
+          <p className="mb-1 text-xs font-medium text-gray-500 dark:text-slate-400">{t("common.notes")}</p>
           {swimmer.notes}
         </div>
       )}
 
       <section>
-        <h3 className="mb-3 text-sm font-bold text-primary">{t("swimmers.currentSubscription")}</h3>
+        <h3 className="mb-3 text-sm font-bold text-primary dark:text-slate-100">{t("swimmers.currentSubscription")}</h3>
         {current && usage ? (
-          <div className="space-y-3 rounded-xl border border-gray-100 p-4">
+          <div className="space-y-3 rounded-xl border border-gray-100 p-4 dark:border-slate-800 dark:bg-[#070d19]/60">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span dir="ltr" className="text-sm font-bold text-primary">
+              <span dir="ltr" className="text-sm font-bold text-primary dark:text-slate-100">
                 {current.subscriptionNumber}
               </span>
               <StatusBadge status={getEffectiveStatus(data, current, today)} />
             </div>
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-gray-600 dark:text-slate-300">
               {formatDate(current.startDate, language)} → {formatDate(current.endDate, language)}
               {" · "}
               {t("subs.daysLeft", { count: daysLeft(current, today) })}
@@ -89,27 +89,30 @@ export default function SwimmerDetails({ swimmer, onEdit, onClose }: Props) {
                 ["subs.booked", usage.booked],
                 ["subs.missed", usage.missed],
               ].map(([key, value]) => (
-                <div key={key as string} className="rounded-lg bg-surface/60 p-2">
-                  <p className="text-lg font-bold text-primary">{value}</p>
-                  <p className="text-xs text-gray-500">{t(key as "subs.used")}</p>
+                <div
+                  key={key as string}
+                  className="rounded-lg bg-surface/60 p-2 dark:bg-slate-900 dark:ring-1 dark:ring-slate-800"
+                >
+                  <p className="text-lg font-bold text-primary dark:text-slate-100">{value}</p>
+                  <p className="text-xs text-gray-500 dark:text-slate-400">{t(key as "subs.used")}</p>
                 </div>
               ))}
             </div>
           </div>
         ) : (
-          <p className="text-sm text-gray-400">{t("swimmers.noSubscription")}</p>
+          <p className="text-sm text-gray-400 dark:text-slate-500">{t("swimmers.noSubscription")}</p>
         )}
       </section>
 
       <section>
-        <h3 className="mb-3 text-sm font-bold text-primary">{t("swimmers.recentSessions")}</h3>
+        <h3 className="mb-3 text-sm font-bold text-primary dark:text-slate-100">{t("swimmers.recentSessions")}</h3>
         {history.length === 0 ? (
-          <p className="text-sm text-gray-400">{t("swimmers.noSessions")}</p>
+          <p className="text-sm text-gray-400 dark:text-slate-500">{t("swimmers.noSessions")}</p>
         ) : (
-          <ul className="divide-y divide-gray-100 rounded-xl border border-gray-100">
+          <ul className="divide-y divide-gray-100 rounded-xl border border-gray-100 dark:divide-slate-800 dark:border-slate-800 dark:bg-[#070d19]/60">
             {history.map(({ enrollment, session }) => (
               <li key={enrollment.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
-                <span className="text-gray-700">
+                <span className="text-gray-700 dark:text-slate-200">
                   {formatDate(datePart(session!.startsAt), language)} ·{" "}
                   {formatTime(timePart(session!.startsAt), language)}
                 </span>

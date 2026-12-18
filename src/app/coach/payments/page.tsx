@@ -40,7 +40,7 @@ export default function CoachPaymentsPage() {
         <StatCard icon="clock" label={t("pay.deductions", { hours: PENALTY_HOURS })} value={`-${money(deduction(lost.length, rate))}`} />
       </div>
 
-      <h2 className="text-base font-bold text-primary">{t("pay.history")}</h2>
+      <h2 className="text-base font-bold text-primary dark:text-slate-100">{t("pay.history")}</h2>
       <TableWrap>
         <thead>
           <tr>

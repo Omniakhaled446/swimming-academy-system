@@ -111,14 +111,14 @@ export default function SubscriptionForm({ swimmerId, defaultStart, onDone }: Pr
         />
       </div>
 
-      <div className="rounded-xl bg-surface p-4 text-sm text-primary">
+      <div className="rounded-xl bg-surface p-4 text-sm text-primary dark:bg-[#070d19] dark:text-slate-100 dark:ring-1 dark:ring-slate-800">
         <p className="font-semibold">
           {t("subs.rule", {
             weeks: SUBSCRIPTION_DURATION_DAYS / 7,
             sessions: SUBSCRIPTION_TOTAL_SESSIONS,
           })}
         </p>
-        <p className="mt-1 text-gray-600">
+        <p className="mt-1 text-gray-600 dark:text-slate-400">
           {t("subs.endsOn")}: {endDate ? formatDate(endDate, language) : "—"}
         </p>
       </div>

@@ -71,11 +71,11 @@ export default function ComplaintDetails({
         ]}
       />
 
-      <div className="rounded-xl border border-gray-100 p-4">
-        <p className="text-xs font-medium text-gray-500">{t("complaints.subject")}</p>
-        <p className="mt-1 font-semibold text-primary">{complaint.subject}</p>
-        <p className="mt-3 text-xs font-medium text-gray-500">{t("complaints.message")}</p>
-        <p className="mt-1 whitespace-pre-wrap text-sm text-gray-700">{complaint.message}</p>
+      <div className="rounded-xl border border-gray-100 p-4 dark:border-slate-800 dark:bg-[#070d19]/60">
+        <p className="text-xs font-medium text-gray-500 dark:text-slate-400">{t("complaints.subject")}</p>
+        <p className="mt-1 font-semibold text-primary dark:text-slate-100">{complaint.subject}</p>
+        <p className="mt-3 text-xs font-medium text-gray-500 dark:text-slate-400">{t("complaints.message")}</p>
+        <p className="mt-1 whitespace-pre-wrap text-sm text-gray-700 dark:text-slate-200">{complaint.message}</p>
       </div>
 
       <Select

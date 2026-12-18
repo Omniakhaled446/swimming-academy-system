@@ -26,11 +26,16 @@ export default function Button({
     "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50";
 
   const variants: Record<ButtonVariant, string> = {
-    primary: "bg-primary text-white hover:bg-secondary",
-    secondary: "bg-secondary text-white hover:bg-primary",
-    outline: "border border-primary text-primary hover:bg-surface",
-    ghost: "text-primary hover:bg-surface",
-    danger: "bg-danger text-white hover:opacity-90",
+    primary:
+      "bg-primary text-white hover:bg-secondary dark:bg-accent dark:text-slate-950 dark:hover:bg-light-accent",
+    secondary:
+      "bg-secondary text-white hover:bg-primary dark:bg-surface dark:text-primary dark:hover:bg-secondary dark:hover:text-white",
+    outline:
+      "border border-primary text-primary hover:bg-surface dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800",
+    ghost:
+      "text-primary hover:bg-surface dark:text-slate-200 dark:hover:bg-slate-800",
+    danger:
+      "bg-danger text-white hover:opacity-90 dark:bg-red-500 dark:text-white",
   };
 
   const sizes: Record<ButtonSize, string> = {

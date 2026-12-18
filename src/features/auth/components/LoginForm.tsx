@@ -68,10 +68,10 @@ export default function LoginForm() {
   };
 
   const inputClass =
-    "w-full rounded-2xl border border-sky-100 bg-sky-50/60 px-4 py-3 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-secondary focus:ring-2 focus:ring-secondary/10";
+    "w-full rounded-2xl border border-sky-100 bg-sky-50/60 px-4 py-3 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-secondary focus:ring-2 focus:ring-secondary/10 dark:border-slate-700 dark:bg-[#070d19] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-accent dark:focus:ring-accent/20";
 
   return (
-    <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl ring-1 ring-sky-100 shadow-primary/5 sm:p-8">
+    <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl ring-1 ring-sky-100 shadow-primary/5 dark:bg-[#0f172a] dark:shadow-black/40 dark:ring-slate-800 sm:p-8">
       <div className="mb-4 flex justify-end">
         <LanguageToggle />
       </div>
@@ -79,13 +79,16 @@ export default function LoginForm() {
       <div className="mb-8 text-center">
         <Logo className="mx-auto mb-3 h-10 w-16" />
 
-        <h1 className="text-2xl font-bold text-primary">{t("login.title")}</h1>
-        <p className="mt-2 text-sm text-gray-500">{t("login.subtitle")}</p>
+        <h1 className="text-2xl font-bold text-primary dark:text-slate-100">{t("login.title")}</h1>
+        <p className="mt-2 text-sm text-gray-500 dark:text-slate-400">{t("login.subtitle")}</p>
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         <div>
-          <label htmlFor="email" className="mb-2 block text-sm font-semibold text-gray-700">
+          <label
+            htmlFor="email"
+            className="mb-2 block text-sm font-semibold text-gray-700 dark:text-slate-200"
+          >
             {t("login.email")}
           </label>
           <input
@@ -101,7 +104,10 @@ export default function LoginForm() {
         </div>
 
         <div>
-          <label htmlFor="password" className="mb-2 block text-sm font-semibold text-gray-700">
+          <label
+            htmlFor="password"
+            className="mb-2 block text-sm font-semibold text-gray-700 dark:text-slate-200"
+          >
             {t("login.password")}
           </label>
 
@@ -120,7 +126,7 @@ export default function LoginForm() {
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute inset-y-0 end-4 text-xs font-semibold text-secondary hover:text-primary"
+              className="absolute inset-y-0 end-4 text-xs font-semibold text-secondary hover:text-primary dark:text-accent dark:hover:text-sky-300"
             >
               {showPassword ? t("login.hide") : t("login.show")}
             </button>
@@ -130,7 +136,7 @@ export default function LoginForm() {
         {error && (
           <div
             role="alert"
-            className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-danger"
+            className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-danger dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
           >
             {error}
           </div>
@@ -139,20 +145,23 @@ export default function LoginForm() {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full rounded-full bg-secondary px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-full bg-secondary px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:opacity-60 dark:bg-accent dark:text-[#070d19] dark:hover:bg-sky-400"
         >
           {isLoading ? t("login.signingIn") : t("login.submit")}
         </button>
       </form>
 
-      <div className="mt-5 text-center text-sm text-gray-500">
+      <div className="mt-5 text-center text-sm text-gray-500 dark:text-slate-400">
         {text.noAccount}{" "}
-        <Link href="/register" className="font-semibold text-secondary hover:text-primary">
+        <Link
+          href="/register"
+          className="font-semibold text-secondary hover:text-primary dark:text-accent dark:hover:text-sky-300"
+        >
           {text.register}
         </Link>
       </div>
 
-      <p className="mt-6 text-center text-xs leading-5 text-gray-400">
+      <p className="mt-6 text-center text-xs leading-5 text-gray-400 dark:text-slate-500">
         {t("app.fullName")}
       </p>
     </div>

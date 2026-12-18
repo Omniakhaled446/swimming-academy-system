@@ -36,9 +36,9 @@ export default function AccountMenu({ userName, email, role }: AccountMenuProps)
     };
   }, [open]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setOpen(false);
-    logout();
+    await logout();
     router.replace("/login");
   };
 
@@ -52,17 +52,22 @@ export default function AccountMenu({ userName, email, role }: AccountMenuProps)
         onClick={() => setOpen((value) => !value)}
         className="rounded-full transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary font-bold text-white shadow-md shadow-primary/10 sm:h-10 sm:w-10">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary font-bold text-white shadow-md shadow-primary/10 dark:shadow-black/30 sm:h-10 sm:w-10">
           {userName.charAt(0).toUpperCase()}
         </span>
       </button>
 
       {open && (
-        <div className="absolute end-0 top-full z-40 mt-2 w-60 rounded-2xl border border-gray-100 bg-white p-2 shadow-xl">
-          <div className="border-b border-gray-100 px-3 py-3">
-            <p className="truncate text-sm font-bold text-primary">{userName}</p>
+        <div className="absolute end-0 top-full z-40 mt-2 w-60 rounded-2xl border border-gray-100 bg-white p-2 shadow-xl dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/40">
+          <div className="border-b border-gray-100 px-3 py-3 dark:border-slate-800">
+            <p className="truncate text-sm font-bold text-primary dark:text-slate-100">
+              {userName}
+            </p>
             {email && (
-              <p dir="ltr" className="truncate text-start text-xs text-gray-400">
+              <p
+                dir="ltr"
+                className="truncate text-start text-xs text-gray-400 dark:text-slate-400"
+              >
                 {email}
               </p>
             )}
@@ -72,7 +77,7 @@ export default function AccountMenu({ userName, email, role }: AccountMenuProps)
             <Link
               href="/profile"
               onClick={() => setOpen(false)}
-              className="mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-gray-700 transition-colors hover:bg-surface"
+              className="mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-gray-700 transition-colors hover:bg-surface dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <Icon name="swimmers" className="h-4 w-4" />
               {t("nav.profile")}
@@ -82,7 +87,7 @@ export default function AccountMenu({ userName, email, role }: AccountMenuProps)
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-semibold text-danger transition-colors hover:bg-red-50"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-semibold text-danger transition-colors hover:bg-red-50 dark:hover:bg-rose-950/60"
           >
             <Icon name="logout" className="h-4 w-4" />
             {t("nav.logout")}

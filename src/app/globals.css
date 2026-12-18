@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   /* Academy Brand Colors */
   --primary: #0b3556;
@@ -16,6 +18,24 @@
   --success: #16a36a;
   --warning: #e9a23b;
   --danger: #dc5555;
+}
+
+.dark {
+  /* Academy Brand Colors (Dark / Navy) */
+  --primary: #75d5e5;
+  --secondary: #20b8b0;
+  --accent: #2dd4bf;
+  --light-accent: #0e7490;
+
+  /* Backgrounds */
+  --surface: #0f1f33;
+  --background: #070d19;
+  --foreground: #e6f1f8;
+
+  /* Status Colors */
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #f87171;
 }
 
 /* stylelint-disable at-rule-no-unknown */

@@ -13,6 +13,7 @@ import { useCoachT } from "@/lib/coach/i18n";
 
 const percents = Array.from({ length: 11 }, (_, i) => i * 10);
 const selectStyle = `${inputCls} mt-1 block`;
+const optionStyle = "dark:bg-[#0f172a] dark:text-slate-100";
 
 function Percent({
   label,
@@ -24,7 +25,7 @@ function Percent({
   onChange: (value: number) => void;
 }) {
   return (
-    <label className="text-sm font-semibold text-primary">
+    <label className="text-sm font-semibold text-primary dark:text-slate-100">
       {label}
       <select
         value={value}
@@ -32,7 +33,7 @@ function Percent({
         className={selectStyle}
       >
         {percents.map((p) => (
-          <option key={p} value={p}>
+          <option key={p} value={p} className={optionStyle}>
             {p}%
           </option>
         ))}
@@ -81,9 +82,12 @@ export default function FeedbackForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-xl bg-sky-50/70 p-4">
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-4 rounded-xl bg-sky-50/70 p-4 dark:bg-[#070d19]/60 dark:ring-1 dark:ring-slate-800"
+    >
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="text-sm font-semibold text-primary">
+        <label className="text-sm font-semibold text-primary dark:text-slate-100">
           {t("fb.level")}
           <select
             value={level}
@@ -94,7 +98,9 @@ export default function FeedbackForm({
             className={selectStyle}
           >
             {LEVELS.map((l) => (
-              <option key={l} value={l}>{levelName(l)}</option>
+              <option key={l} value={l} className={optionStyle}>
+                {levelName(l)}
+              </option>
             ))}
           </select>
         </label>
@@ -126,7 +132,7 @@ export default function FeedbackForm({
         />
       </div>
 
-      <label className="block text-sm font-semibold text-primary">
+      <label className="block text-sm font-semibold text-primary dark:text-slate-100">
         {t("fb.overall")}
         <select
           value={progress}
@@ -135,12 +141,16 @@ export default function FeedbackForm({
           }
           className={selectStyle}
         >
-          <option value="On track">{t("fb.onTrack")}</option>
-          <option value="Needs practice">{t("fb.needsPractice")}</option>
+          <option value="On track" className={optionStyle}>
+            {t("fb.onTrack")}
+          </option>
+          <option value="Needs practice" className={optionStyle}>
+            {t("fb.needsPractice")}
+          </option>
         </select>
       </label>
 
-      <label className="block text-sm font-semibold text-primary">
+      <label className="block text-sm font-semibold text-primary dark:text-slate-100">
         {t("fb.messageOptional")}
         <textarea
           rows={4}
@@ -155,10 +165,14 @@ export default function FeedbackForm({
       </label>
 
       {status === "sent" && (
-        <p className="text-sm text-success">{t("fb.sent")}</p>
+        <p className="text-sm text-success dark:text-emerald-400">
+          {t("fb.sent")}
+        </p>
       )}
 
-      <button type="submit" className={btnPrimary}>{t("fb.send")}</button>
+      <button type="submit" className={btnPrimary}>
+        {t("fb.send")}
+      </button>
     </form>
   );
 }

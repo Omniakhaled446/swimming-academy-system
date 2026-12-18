@@ -4,7 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Loading from "@/components/shared/Loading";
 import type { UserRole } from "@/types";
-import { clearRoleCookie, roleHome, setRoleCookie, useAuth } from "./session";
+import { roleHome, useAuth } from "./session";
 
 /**
  * Client-side guard. The proxy already redirects on the server; this covers
@@ -25,11 +25,8 @@ export default function RequireRole({
 
   useEffect(() => {
     if (status === "anonymous") {
-      // Drop the stale cookie first, otherwise the proxy would bounce us back.
-      clearRoleCookie();
       router.replace("/login");
     } else if (sessionRole && sessionRole !== role) {
-      setRoleCookie(sessionRole);
       router.replace(roleHome[sessionRole]);
     }
   }, [status, sessionRole, role, router]);

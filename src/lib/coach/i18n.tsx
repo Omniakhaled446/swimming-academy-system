@@ -310,7 +310,7 @@ export function useCoachT() {
     const dictionary = dictionaries[language];
 
     const showTime = (value: string) =>
-      language === "ar" ? value.replace("AM", "ص").replace("PM", "م") : value;
+      language === "ar" ? value.replace(/\bAM\b/gi, "ص").replace(/\bPM\b/gi, "م") : value;
 
     const t = (key: CoachKey, params?: Params) => {
       let text = dictionary[key] ?? en[key];

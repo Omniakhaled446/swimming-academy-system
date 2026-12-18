@@ -28,7 +28,7 @@ export default function Pagination({
       aria-label={t("common.pagination")}
       className="flex flex-col items-center justify-between gap-3 sm:flex-row"
     >
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-gray-500 dark:text-slate-400">
         {t("common.showing", { from, to, total })}
       </p>
 
@@ -41,7 +41,7 @@ export default function Pagination({
         >
           {t("common.previous")}
         </Button>
-        <span className="min-w-16 text-center text-sm font-semibold text-primary">
+        <span className="min-w-16 text-center text-sm font-semibold text-primary dark:text-slate-100">
           {page} / {pageCount}
         </span>
         <Button

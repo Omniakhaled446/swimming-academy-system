@@ -24,7 +24,7 @@ export default function Textarea({
       {label && (
         <label
           htmlFor={textareaId}
-          className="block text-sm font-semibold text-primary"
+          className="block text-sm font-semibold text-primary dark:text-slate-100"
         >
           {label}
           {required && (
@@ -40,12 +40,15 @@ export default function Textarea({
         required={required}
         className={twMerge(
           clsx(
-            "min-h-28 w-full rounded-xl border bg-white px-4 py-3 text-sm outline-none transition-all",
-            "placeholder:text-gray-400 focus:ring-2 focus:ring-accent/20",
+            "min-h-28 w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-all",
+            "dark:bg-slate-900 dark:text-slate-100",
+            "placeholder:text-gray-400 dark:placeholder:text-slate-500",
+            "focus:ring-2 focus:ring-accent/20 dark:focus:ring-accent/30",
             error
               ? "border-danger focus:border-danger"
-              : "border-gray-200 focus:border-accent",
-            "disabled:cursor-not-allowed disabled:bg-gray-100",
+              : "border-gray-200 focus:border-accent dark:border-slate-700",
+            "disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400",
+            "dark:disabled:bg-slate-800/70 dark:disabled:text-slate-500",
             className
           )
         )}
@@ -60,7 +63,7 @@ export default function Textarea({
       )}
 
       {!error && helperText && (
-        <p className="text-sm text-gray-500">{helperText}</p>
+        <p className="text-sm text-gray-500 dark:text-slate-400">{helperText}</p>
       )}
     </div>
   );

@@ -21,7 +21,16 @@ export type IconName = keyof typeof paths;
 
 export function Icon({ name, className = "h-5 w-5" }: { name: IconName; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
       <path d={paths[name]} />
     </svg>
   );
@@ -29,7 +38,15 @@ export function Icon({ name, className = "h-5 w-5" }: { name: IconName; classNam
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 48 28" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" className={`text-secondary ${className}`} aria-hidden="true">
+    <svg
+      viewBox="0 0 48 28"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="4"
+      strokeLinecap="round"
+      className={`text-secondary dark:text-accent ${className}`}
+      aria-hidden="true"
+    >
       <path d="M8 9c8-8 16-6 24 0" />
       <path d="M4 17c7-6 13-4 20 0s13 4 20-2" />
       <path d="M10 24c5-3 10-2 15 0s9 1 13-1" />
@@ -39,7 +56,12 @@ export function Logo({ className = "" }: { className?: string }) {
 
 export function Waves({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 400 80" preserveAspectRatio="none" className={`pointer-events-none w-full text-secondary ${className || "h-20"}`} aria-hidden="true">
+    <svg
+      viewBox="0 0 400 80"
+      preserveAspectRatio="none"
+      className={`pointer-events-none w-full text-secondary dark:text-cyan-500/40 ${className || "h-20"}`}
+      aria-hidden="true"
+    >
       <path fill="currentColor" opacity=".10" d="M0 40C70 5 140 70 220 45S340 5 400 25V80H0Z" />
       <path fill="currentColor" opacity=".16" d="M0 60C80 35 150 80 240 62S350 40 400 52V80H0Z" />
     </svg>

@@ -127,22 +127,22 @@ export default function PendingSwimmersPage() {
   };
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 p-6 dark:bg-[#070d19]">
       <div>
-        <h1 className="text-2xl font-bold text-primary">{text.title}</h1>
-        <p className="mt-1 text-sm text-gray-500">{text.subtitle}</p>
+        <h1 className="text-2xl font-bold text-primary dark:text-slate-100">{text.title}</h1>
+        <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">{text.subtitle}</p>
       </div>
 
       {message && (
-        <div className="rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-sm text-primary">
+        <div className="rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-sm text-primary dark:border-sky-900/70 dark:bg-[#0f172a] dark:text-slate-100">
           {message}
         </div>
       )}
 
       {loading ? (
-        <p className="text-sm text-gray-500">{text.loading}</p>
+        <p className="text-sm text-gray-500 dark:text-slate-400">{text.loading}</p>
       ) : requests.length === 0 ? (
-        <div className="rounded-2xl border border-gray-100 bg-white p-8 text-center text-sm text-gray-500">
+        <div className="rounded-2xl border border-gray-100 bg-white p-8 text-center text-sm text-gray-500 dark:border-slate-800 dark:bg-[#0f172a] dark:text-slate-400">
           {text.empty}
         </div>
       ) : (
@@ -150,14 +150,14 @@ export default function PendingSwimmersPage() {
           {requests.map((item) => (
             <div
               key={item.id}
-              className="flex flex-col justify-between rounded-2xl border border-sky-100 bg-white p-5 shadow-sm"
+              className="flex flex-col justify-between rounded-2xl border border-sky-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-[#0f172a] dark:shadow-none"
             >
               <div>
-                <h2 className="text-lg font-semibold text-gray-800">
+                <h2 className="text-lg font-semibold text-gray-800 dark:text-slate-100">
                   {item.full_name || text.unnamed}
                 </h2>
                 {item.created_at && (
-                  <p className="mt-1 text-xs text-gray-400">
+                  <p className="mt-1 text-xs text-gray-400 dark:text-slate-500">
                     {new Date(item.created_at).toLocaleDateString(text.locale)}
                   </p>
                 )}
@@ -176,7 +176,7 @@ export default function PendingSwimmersPage() {
                   type="button"
                   disabled={busyId === item.id}
                   onClick={() => handleReject(item)}
-                  className="flex-1 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100 disabled:opacity-50"
+                  className="flex-1 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100 disabled:opacity-50 dark:border-red-900/60 dark:bg-red-950/60 dark:text-red-300 dark:hover:bg-red-950"
                 >
                   {text.reject}
                 </button>

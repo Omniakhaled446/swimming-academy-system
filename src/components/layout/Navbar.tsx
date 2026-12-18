@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import ThemeToggle from "@/components/shared/ThemeToggle";
 import { Icon } from "./Icons";
 
 interface NavbarProps {
@@ -11,7 +12,12 @@ interface NavbarProps {
   complaintsHref?: string;
 }
 
-export default function Navbar({ userName, role, onMenuClick, complaintsHref = "/complaints" }: NavbarProps) {
+export default function Navbar({
+  userName,
+  role,
+  onMenuClick,
+  complaintsHref = "/complaints",
+}: NavbarProps) {
   const pathname = usePathname();
 
   // swimmer pages show their own title, so only these pages get one here
@@ -35,32 +41,46 @@ export default function Navbar({ userName, role, onMenuClick, complaintsHref = "
           onClick={onMenuClick}
           aria-label="Open navigation menu"
           aria-controls="dashboard-sidebar"
-          className="rounded-full bg-white px-3 py-1.5 text-primary shadow-sm hover:bg-surface md:hidden"
+          className="rounded-full bg-white px-3 py-1.5 text-primary shadow-sm transition-colors hover:bg-surface dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 md:hidden"
         >
           ☰
         </button>
-        <h1 className="truncate text-xl font-bold text-primary">{pageTitles[pathname]}</h1>
+        <h1 className="truncate text-xl font-bold text-primary dark:text-slate-100">
+          {pageTitles[pathname]}
+        </h1>
       </div>
 
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <ThemeToggle />
+
         {/* Complaints: shown in the header of every page */}
         <Link
           href={complaintsHref}
-          className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-primary shadow-sm hover:bg-surface"
+          className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-primary shadow-sm transition-colors hover:bg-surface dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
         >
           Complaints
         </Link>
 
-        <button type="button" className="hidden rounded-full bg-white px-3 sm:block py-1.5 text-xs font-bold text-primary shadow-sm hover:bg-surface">
+        <button
+          type="button"
+          className="hidden rounded-full bg-white px-3 py-1.5 text-xs font-bold text-primary shadow-sm transition-colors hover:bg-surface dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 sm:block"
+        >
           AR / EN
         </button>
 
-        <button type="button" aria-label="Notifications" className="relative rounded-full bg-white p-2 text-primary shadow-sm hover:bg-surface">
+        <button
+          type="button"
+          aria-label="Notifications"
+          className="relative rounded-full bg-white p-2 text-primary shadow-sm transition-colors hover:bg-surface dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+        >
           <Icon name="bell" />
           <span className="absolute end-1.5 top-1.5 h-2 w-2 rounded-full bg-danger" />
         </button>
 
-        <div title={`${userName} | ${role}`} className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary font-bold text-white">
+        <div
+          title={`${userName} | ${role}`}
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary font-bold text-white shadow-sm dark:shadow-black/30"
+        >
           {userName.charAt(0).toUpperCase()}
         </div>
       </div>

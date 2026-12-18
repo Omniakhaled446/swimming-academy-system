@@ -16,7 +16,7 @@ export default function MakeupRequestPage() {
   const [selectedId, setSelectedId] = useState("");
   const [notice, setNotice] = useState("");
 
-  if (!ready) return <SwimmerLayout><p className="text-gray-500">Loading...</p></SwimmerLayout>;
+  if (!ready) return <SwimmerLayout><p className="text-gray-500 dark:text-slate-400">Loading...</p></SwimmerLayout>;
 
   if (!subscription) {
     return (
@@ -86,9 +86,13 @@ export default function MakeupRequestPage() {
           description="Choose another date and group in the same month as the session"
         />
 
-        {notice && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
+        {notice && (
+          <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-1 dark:ring-emerald-900/60">
+            {notice}
+          </p>
+        )}
 
-        <label className="block text-sm font-semibold text-primary">
+        <label className="block text-sm font-semibold text-primary dark:text-slate-200">
           1. Session to make up
           <select
             className={`${inputCls} mt-1 font-normal`}
@@ -106,7 +110,7 @@ export default function MakeupRequestPage() {
         </label>
 
         <div>
-          <h2 className="mb-2 font-bold text-primary">2. Choose a new date and group</h2>
+          <h2 className="mb-2 font-bold text-primary dark:text-slate-100">2. Choose a new date and group</h2>
           <TableWrap>
             <thead>
               <tr>
@@ -134,7 +138,7 @@ export default function MakeupRequestPage() {
         </div>
 
         <div>
-          <h2 className="mb-2 font-bold text-primary">My requests</h2>
+          <h2 className="mb-2 font-bold text-primary dark:text-slate-100">My requests</h2>
           <TableWrap>
             <thead>
               <tr><th className={th}>Missed session</th><th className={th}>Makeup session</th><th className={th}>Sent on</th><th className={th}>Status</th></tr>
@@ -148,7 +152,7 @@ export default function MakeupRequestPage() {
                     <td className={td}>{fmtDate(parseISO(m.missedDate))}</td>
                     <td className={td}>
                       {fmtDate(parseISO(m.date))}
-                      {g && <span className="block text-gray-500">{g.location} | {g.start} - {g.end}</span>}
+                      {g && <span className="block text-gray-500 dark:text-slate-400">{g.location} | {g.start} - {g.end}</span>}
                     </td>
                     <td className={td}>{fmtShort(parseISO(m.sentOn))}</td>
                     <td className={td}><Badge tone={tone[m.status]}>{statusLabel[m.status]}</Badge></td>

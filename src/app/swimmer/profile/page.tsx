@@ -25,7 +25,7 @@ export default function ProfilePage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  if (!ready) return <SwimmerLayout><p className="text-gray-500">Loading...</p></SwimmerLayout>;
+  if (!ready) return <SwimmerLayout><p className="text-gray-500 dark:text-slate-400">Loading...</p></SwimmerLayout>;
 
   const groups = subscription ? getGroups(subscription) : [];
   const academy = [
@@ -66,15 +66,19 @@ export default function ProfilePage() {
       <div className="space-y-6">
         <PageHeader title="My Profile" description="Manage your personal information" />
 
-        {notice && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
+        {notice && (
+          <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-1 dark:ring-emerald-900/60">
+            {notice}
+          </p>
+        )}
 
         <div className="grid items-start gap-5 lg:grid-cols-[2fr_3fr]">
           <Panel className="text-center">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-secondary text-3xl font-bold text-white ring-8 ring-surface">
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-secondary text-3xl font-bold text-white ring-8 ring-surface dark:bg-[#070d19] dark:text-slate-100 dark:ring-slate-800">
               {profile.name.charAt(0).toUpperCase()}
             </div>
-            <p className="mt-4 text-lg font-bold text-primary">{profile.name}</p>
-            <p className="break-all text-sm text-gray-500">{profile.email}</p>
+            <p className="mt-4 text-lg font-bold text-primary dark:text-slate-100">{profile.name}</p>
+            <p className="break-all text-sm text-gray-500 dark:text-slate-400">{profile.email}</p>
             {!editing && (
               <button className={`${btnPrimary} mt-4`} onClick={startEditing}>Edit Profile</button>
             )}
@@ -85,7 +89,7 @@ export default function ProfilePage() {
               <form onSubmit={save} className="space-y-4" noValidate>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {fields.map(({ key, label, type }) => (
-                    <label key={key} className="text-sm font-semibold text-primary">
+                    <label key={key} className="text-sm font-semibold text-primary dark:text-slate-200">
                       {label}
                       <input
                         type={type}
@@ -96,7 +100,7 @@ export default function ProfilePage() {
                       />
                     </label>
                   ))}
-                  <label className="text-sm font-semibold text-primary">
+                  <label className="text-sm font-semibold text-primary dark:text-slate-200">
                     New password
                     <input
                       type="password"
@@ -107,7 +111,7 @@ export default function ProfilePage() {
                       onChange={(e) => setPassword({ ...password, next: e.target.value })}
                     />
                   </label>
-                  <label className="text-sm font-semibold text-primary">
+                  <label className="text-sm font-semibold text-primary dark:text-slate-200">
                     Confirm new password
                     <input
                       type="password"
@@ -118,7 +122,11 @@ export default function ProfilePage() {
                     />
                   </label>
                 </div>
-                {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+                {error && (
+                  <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/60 dark:text-red-300 dark:ring-1 dark:ring-red-900/60">
+                    {error}
+                  </p>
+                )}
                 <div className="flex flex-wrap gap-3">
                   <button type="submit" className={btnPrimary}>Save changes</button>
                   <button type="button" className={btnOutline} onClick={() => setEditing(false)}>Cancel</button>
@@ -127,7 +135,7 @@ export default function ProfilePage() {
             </Panel>
           ) : (
             <Panel title="Account details">
-              <dl className="space-y-3 rounded-xl bg-sky-50/70 p-4 text-sm text-primary">
+              <dl className="space-y-3 rounded-xl bg-sky-50/70 p-4 text-sm text-primary dark:bg-[#070d19] dark:text-slate-100 dark:ring-1 dark:ring-slate-800">
                 {[
                   ["Full name", profile.name],
                   ["Date of birth", profile.dateOfBirth ? `${profile.dateOfBirth} (${calculateAge(profile.dateOfBirth) ?? "-"} years)` : ""],
@@ -137,7 +145,7 @@ export default function ProfilePage() {
                 ].map(([k, v]) => (
                   <div key={k}>
                     <dt className="font-bold">{k}</dt>
-                    <dd className="break-all text-gray-500">{v || "-"}</dd>
+                    <dd className="break-all text-gray-500 dark:text-slate-400">{v || "-"}</dd>
                   </div>
                 ))}
               </dl>
@@ -146,15 +154,15 @@ export default function ProfilePage() {
         </div>
 
         <Panel title="Academy details">
-          <dl className="divide-y divide-sky-100 text-sm text-primary">
+          <dl className="divide-y divide-sky-100 text-sm text-primary dark:divide-slate-800 dark:text-slate-100">
             {academy.map(([k, v]) => (
               <div key={k} className="flex justify-between gap-3 py-2.5">
-                <dt className="text-gray-500">{k}</dt>
+                <dt className="text-gray-500 dark:text-slate-400">{k}</dt>
                 <dd className="text-end font-bold">{v}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-3 text-xs text-gray-400">These details are read-only. Changes are made by your captain or Admin.</p>
+          <p className="mt-3 text-xs text-gray-400 dark:text-slate-500">These details are read-only. Changes are made by your captain or Admin.</p>
         </Panel>
       </div>
     </SwimmerLayout>

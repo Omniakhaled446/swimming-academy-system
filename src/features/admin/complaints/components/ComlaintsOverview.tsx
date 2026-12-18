@@ -27,8 +27,8 @@ export default function ComplaintsOverview() {
 
       <section className="space-y-4">
         <div>
-          <h2 className="text-lg font-semibold text-primary">{t("complaints.all")}</h2>
-          <p className="text-sm text-gray-500">{t("complaints.allDescription")}</p>
+          <h2 className="text-lg font-semibold text-primary dark:text-slate-100">{t("complaints.all")}</h2>
+          <p className="text-sm text-gray-500 dark:text-slate-400">{t("complaints.allDescription")}</p>
         </div>
         <ComplaintsTable complaints={complaints} onOpen={(c) => setOpenId(c.id)} />
       </section>

@@ -29,7 +29,11 @@ export default function RecentSwimmersTable({ rows }: { rows: RecentSwimmerRow[]
       key: "status",
       header: t("dashboard.subscriptionStatus"),
       render: (_v, r) =>
-        r.status ? <StatusBadge status={r.status} /> : <span className="text-gray-400">{t("swimmers.noSubscription")}</span>,
+        r.status ? (
+          <StatusBadge status={r.status} />
+        ) : (
+          <span className="text-gray-400 dark:text-slate-500">{t("swimmers.noSubscription")}</span>
+        ),
     },
     { key: "joined", header: t("swimmers.joined"), render: (_v, r) => formatDate(r.swimmer.createdAt, language) },
   ];
@@ -37,8 +41,8 @@ export default function RecentSwimmersTable({ rows }: { rows: RecentSwimmerRow[]
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="text-lg font-bold text-primary">{t("dashboard.recentSwimmers")}</h2>
-        <p className="mt-1 text-sm text-gray-500">{t("dashboard.recentSwimmersDescription")}</p>
+        <h2 className="text-lg font-bold text-primary dark:text-slate-100">{t("dashboard.recentSwimmers")}</h2>
+        <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">{t("dashboard.recentSwimmersDescription")}</p>
       </div>
 
       <DataTable

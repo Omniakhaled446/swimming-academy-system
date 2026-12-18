@@ -39,20 +39,23 @@ function MakeupForm({ missed, onDone }: { missed: MissedSession; onDone: () => v
 
   return (
     <div className="space-y-5">
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-gray-600 dark:text-slate-300">
         {t("attendance.makeupFor", {
           name: swimmer?.fullName ?? "",
           date: formatDate(missed.missedDate, language),
         })}
       </p>
-      <p className="rounded-xl bg-surface p-3 text-sm text-primary">
+      <p className="rounded-xl bg-surface p-3 text-sm text-primary dark:bg-slate-900/80 dark:text-slate-200 dark:ring-1 dark:ring-slate-800">
         {t("attendance.makeupRule", { date: formatDate(missed.subscription.endDate, language) })}
       </p>
 
       {options.length === 0 ? (
         <div className="space-y-3">
-          <p className="text-sm text-gray-500">{t("attendance.noMakeupSessions")}</p>
-          <Link href="/schedule" className="text-sm font-semibold text-secondary underline">
+          <p className="text-sm text-gray-500 dark:text-slate-400">{t("attendance.noMakeupSessions")}</p>
+          <Link
+            href="/schedule"
+            className="text-sm font-semibold text-secondary underline dark:text-accent"
+          >
             {t("attendance.createSessionLink")}
           </Link>
         </div>
@@ -95,7 +98,7 @@ export default function MakeupsPanel() {
       key: "swimmer",
       header: t("subs.swimmer"),
       render: (_v, row) => (
-        <span className="font-semibold text-primary">
+        <span className="font-semibold text-primary dark:text-slate-100">
           {data.swimmers.find((s) => s.id === row.enrollment.swimmerId)?.fullName}
         </span>
       ),
@@ -132,7 +135,7 @@ export default function MakeupsPanel() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-gray-500">{t("attendance.makeupsIntro")}</p>
+      <p className="text-sm text-gray-500 dark:text-slate-400">{t("attendance.makeupsIntro")}</p>
       <DataTable columns={columns} data={rows} rowKey={(r) => r.enrollment.id} minWidth={720} />
 
       <Modal open={selected !== null} title={t("attendance.bookMakeup")} onClose={() => setSelected(null)}>

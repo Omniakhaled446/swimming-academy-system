@@ -29,10 +29,10 @@ export default function Loading({ label, fullPage = false, className }: LoadingP
     >
       <span
         aria-hidden="true"
-        className="h-8 w-8 animate-spin rounded-full border-4 border-accent border-t-secondary"
+        className="h-8 w-8 animate-spin rounded-full border-4 border-accent border-t-secondary dark:border-slate-700 dark:border-t-accent"
       />
 
-      <p className="text-sm font-medium text-gray-500">{text}</p>
+      <p className="text-sm font-medium text-gray-500 dark:text-slate-400">{text}</p>
     </div>
   );
 }

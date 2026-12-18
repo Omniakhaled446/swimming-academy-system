@@ -10,6 +10,7 @@ import type { UserRole } from "@/types";
 import { Waves } from "./Icons";
 import Navbar from "./AdminNavbar";
 import Sidebar from "./AdminSidebar";
+
 interface DashboardLayoutProps {
   children: ReactNode;
   /** Role allowed to see this layout. Anyone else is redirected. */
@@ -42,7 +43,7 @@ function Shell({ children, role }: { children: ReactNode; role: UserRole }) {
   const email = role === "admin" ? adminProfile.email : session?.email;
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-b from-white to-background">
+    <div className="flex min-h-screen bg-gradient-to-b from-white to-background dark:from-slate-950 dark:to-background">
       <Sidebar
         items={menuByRole[role]}
         isOpen={isSidebarOpen}
@@ -52,7 +53,7 @@ function Shell({ children, role }: { children: ReactNode; role: UserRole }) {
       />
 
       <main className="relative min-w-0 flex-1">
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-0 md:ltr:left-64 md:rtl:right-64">
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-0 opacity-100 transition-opacity dark:opacity-35 md:ltr:left-64 md:rtl:right-64">
           <Waves />
         </div>
         <Navbar

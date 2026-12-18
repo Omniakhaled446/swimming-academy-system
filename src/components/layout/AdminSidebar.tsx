@@ -30,8 +30,8 @@ export default function Sidebar({ items, isOpen, onClose, userName, roleLabel }:
     onClose();
   }, [pathname, onClose]);
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     router.replace("/login");
   };
 
@@ -43,7 +43,7 @@ export default function Sidebar({ items, isOpen, onClose, userName, roleLabel }:
           type="button"
           aria-label={t("nav.closeMenu")}
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-black/40 md:hidden"
+          className="fixed inset-0 z-40 bg-black/40 dark:bg-black/60 md:hidden"
         />
       )}
 
@@ -53,6 +53,7 @@ export default function Sidebar({ items, isOpen, onClose, userName, roleLabel }:
           clsx(
             "fixed inset-y-0 start-0 z-50 flex h-screen w-64",
             "shrink-0 flex-col overflow-y-auto border-e border-sky-100 bg-white p-5",
+            "dark:border-slate-800 dark:bg-slate-900",
             "transition-transform duration-300 ease-in-out",
             "md:sticky md:top-0 md:z-auto",
             "md:rtl:translate-x-0 md:ltr:translate-x-0",
@@ -65,12 +66,12 @@ export default function Sidebar({ items, isOpen, onClose, userName, roleLabel }:
             type="button"
             onClick={onClose}
             aria-label={t("nav.closeMenu")}
-            className="absolute end-0 top-0 rounded-full p-2 text-gray-500 hover:bg-surface md:hidden"
+            className="absolute end-0 top-0 rounded-full p-2 text-gray-500 hover:bg-surface dark:text-slate-400 dark:hover:bg-slate-800 md:hidden"
           >
             <Icon name="close" className="h-4 w-4" />
           </button>
           <Logo className="h-9 w-14" />
-          <h2 className="mt-1 max-w-full truncate text-lg font-bold leading-tight text-primary">
+          <h2 className="mt-1 max-w-full truncate text-lg font-bold leading-tight text-primary dark:text-slate-100">
             {settings.academyName}
           </h2>
         </div>
@@ -91,8 +92,8 @@ export default function Sidebar({ items, isOpen, onClose, userName, roleLabel }:
                     "flex items-center gap-3 rounded-2xl px-4 py-3",
                     "text-sm font-medium transition-colors",
                     isActive
-                      ? "bg-secondary text-white shadow-lg shadow-secondary/30"
-                      : "text-gray-500 hover:bg-surface hover:text-primary"
+                      ? "bg-secondary text-white shadow-lg shadow-secondary/30 dark:bg-accent dark:text-slate-950 dark:shadow-accent/15"
+                      : "text-gray-500 hover:bg-surface hover:text-primary dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
                   )
                 )}
               >
@@ -103,20 +104,24 @@ export default function Sidebar({ items, isOpen, onClose, userName, roleLabel }:
           })}
         </nav>
 
-        <div className="mt-6 space-y-2 border-t border-sky-100 pt-4">
+        <div className="mt-6 space-y-2 border-t border-sky-100 pt-4 dark:border-slate-800">
           <div className="flex items-center gap-3 px-2">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface font-bold text-primary">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface font-bold text-primary dark:bg-slate-800 dark:text-slate-100">
               {userName.charAt(0).toUpperCase()}
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-sm font-bold text-primary">{userName}</span>
-              <span className="block truncate text-xs text-gray-400">{roleLabel}</span>
+              <span className="block truncate text-sm font-bold text-primary dark:text-slate-100">
+                {userName}
+              </span>
+              <span className="block truncate text-xs text-gray-400 dark:text-slate-400">
+                {roleLabel}
+              </span>
             </span>
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-start text-sm font-semibold text-secondary transition-colors hover:bg-surface"
+            className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-start text-sm font-semibold text-secondary transition-colors hover:bg-surface dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-rose-300"
           >
             <Icon name="logout" />
             {t("nav.logout")}

@@ -40,25 +40,25 @@ function CommitmentCard({ coachKey }: { coachKey: string }) {
   const rate = total === 0 ? null : Math.round((attended / total) * 100);
 
   const tone =
-    rate === null ? "bg-gray-300" : rate >= 90 ? "bg-emerald-500" : rate >= 75 ? "bg-amber-400" : "bg-red-500";
+    rate === null ? "bg-gray-300 dark:bg-slate-700" : rate >= 90 ? "bg-emerald-500" : rate >= 75 ? "bg-amber-400" : "bg-red-500";
 
   return (
     <Panel title={t("commit.title")}>
-      <p className="text-4xl font-bold text-primary">{rate === null ? "-" : `${rate}%`}</p>
-      <div className="mt-3 h-2 overflow-hidden rounded-full bg-sky-100">
+      <p className="text-4xl font-bold text-primary dark:text-slate-100">{rate === null ? "-" : `${rate}%`}</p>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-sky-100 dark:bg-slate-800">
         <div className={`h-full ${tone}`} style={{ width: `${rate ?? 0}%` }} />
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-        <div className="rounded-xl bg-emerald-50 p-3">
-          <dd className="text-2xl font-bold text-emerald-700">{attended}</dd>
-          <dt className="text-gray-500">{t("commit.attended")}</dt>
+        <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/50 dark:ring-1 dark:ring-emerald-900/60">
+          <dd className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">{attended}</dd>
+          <dt className="text-gray-500 dark:text-slate-400">{t("commit.attended")}</dt>
         </div>
-        <div className="rounded-xl bg-red-50 p-3">
-          <dd className="text-2xl font-bold text-red-700">{missed}</dd>
-          <dt className="text-gray-500">{t("commit.missed")}</dt>
+        <div className="rounded-xl bg-red-50 p-3 dark:bg-red-950/50 dark:ring-1 dark:ring-red-900/60">
+          <dd className="text-2xl font-bold text-red-700 dark:text-red-300">{missed}</dd>
+          <dt className="text-gray-500 dark:text-slate-400">{t("commit.missed")}</dt>
         </div>
       </dl>
-      <p className="mt-3 text-xs text-gray-400">
+      <p className="mt-3 text-xs text-gray-400 dark:text-slate-500">
         {t("commit.note")}
       </p>
     </Panel>
@@ -140,13 +140,13 @@ function ProfileForm({ coach }: { coach: StoredCoach }) {
       <PageHeader title={t("profile.title")} description={t("profile.desc")} />
 
       {!coach.completed && (
-        <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-primary">
+        <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-primary dark:border-sky-900/70 dark:bg-[#0f172a] dark:text-slate-100">
           {t("profile.completeInfo")}
         </div>
       )}
 
       {saved && (
-        <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
+        <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-1 dark:ring-emerald-900/60">
           {t("profile.saved")}
         </p>
       )}
@@ -154,11 +154,11 @@ function ProfileForm({ coach }: { coach: StoredCoach }) {
       <div className="grid items-start gap-5 lg:grid-cols-[2fr_3fr]">
         <div className="space-y-5">
         <Panel className="text-center">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-secondary text-3xl font-bold text-white ring-8 ring-surface">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-secondary text-3xl font-bold text-white ring-8 ring-surface dark:bg-[#070d19] dark:text-slate-100 dark:ring-slate-800">
             {coach.fullName.charAt(0).toUpperCase()}
           </div>
-          <p className="mt-4 text-lg font-bold text-primary">{t("profile.coachName", { name: coach.fullName })}</p>
-          <p className="break-all text-sm text-gray-500">{coach.email}</p>
+          <p className="mt-4 text-lg font-bold text-primary dark:text-slate-100">{t("profile.coachName", { name: coach.fullName })}</p>
+          <p className="break-all text-sm text-gray-500 dark:text-slate-400">{coach.email}</p>
           {!editing && (
             <button
               type="button"
@@ -180,7 +180,7 @@ function ProfileForm({ coach }: { coach: StoredCoach }) {
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 {fields.map((field) => (
-                  <label key={field.key} className="text-sm font-semibold text-primary">
+                  <label key={field.key} className="text-sm font-semibold text-primary dark:text-slate-200">
                     {t(field.label)}
                     <input
                       name={field.key}
@@ -194,7 +194,7 @@ function ProfileForm({ coach }: { coach: StoredCoach }) {
                 ))}
               </div>
 
-              {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+              {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/60 dark:text-red-300 dark:ring-1 dark:ring-red-900/60">{error}</p>}
 
               <div className="flex flex-wrap gap-3">
                 <button type="submit" className={btnPrimary}>{t("profile.save")}</button>
@@ -208,11 +208,11 @@ function ProfileForm({ coach }: { coach: StoredCoach }) {
           </Panel>
         ) : (
           <Panel title={t("profile.details")}>
-            <dl className="space-y-3 rounded-xl bg-sky-50/70 p-4 text-sm text-primary">
+            <dl className="space-y-3 rounded-xl bg-sky-50/70 p-4 text-sm text-primary dark:bg-[#070d19] dark:text-slate-100 dark:ring-1 dark:ring-slate-800">
               {details.map(([k, v]) => (
                 <div key={k}>
                   <dt className="font-bold">{k}</dt>
-                  <dd className="break-all text-gray-500">{v || "-"}</dd>
+                  <dd className="break-all text-gray-500 dark:text-slate-400">{v || "-"}</dd>
                 </div>
               ))}
             </dl>

@@ -77,29 +77,29 @@ export default function RegisterPage() {
   };
 
   const inputClass =
-    "w-full rounded-2xl border border-sky-100 bg-sky-50/60 px-4 py-3 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-secondary focus:ring-2 focus:ring-secondary/10";
+    "w-full rounded-2xl border border-sky-100 bg-sky-50/60 px-4 py-3 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-secondary focus:ring-2 focus:ring-secondary/10 dark:border-slate-700 dark:bg-[#070d19] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-500 dark:focus:ring-sky-500/20";
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-sky-50/50 p-4">
-      <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl ring-1 ring-sky-100 shadow-primary/5 sm:p-8">
+    <main className="flex min-h-screen items-center justify-center bg-sky-50/50 p-4 dark:bg-[#070d19]">
+      <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl ring-1 ring-sky-100 shadow-primary/5 sm:p-8 dark:bg-[#0f172a] dark:shadow-none dark:ring-slate-800">
         <div className="mb-4 flex justify-end">
           <LanguageToggle />
         </div>
 
         <div className="mb-8 text-center">
           <Logo className="mx-auto mb-3 h-10 w-16" />
-          <h1 className="text-2xl font-bold text-primary">{text.title}</h1>
-          <p className="mt-2 text-sm text-gray-500">{text.subtitle}</p>
+          <h1 className="text-2xl font-bold text-primary dark:text-slate-100">{text.title}</h1>
+          <p className="mt-2 text-sm text-gray-500 dark:text-slate-400">{text.subtitle}</p>
         </div>
 
         {success ? (
           <div className="space-y-4 text-center">
-            <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-700">
+            <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-300">
               {text.success}
             </div>
             <Link
               href="/login"
-              className="inline-block w-full rounded-full bg-secondary px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-primary"
+              className="inline-block w-full rounded-full bg-secondary px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-primary dark:bg-sky-600 dark:hover:bg-sky-500"
             >
               {text.backToLogin}
             </Link>
@@ -107,7 +107,7 @@ export default function RegisterPage() {
         ) : (
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
             <div>
-              <label htmlFor="fullName" className="mb-2 block text-sm font-semibold text-gray-700">
+              <label htmlFor="fullName" className="mb-2 block text-sm font-semibold text-gray-700 dark:text-slate-200">
                 {text.fullName}
               </label>
               <input
@@ -121,7 +121,7 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label htmlFor="email" className="mb-2 block text-sm font-semibold text-gray-700">
+              <label htmlFor="email" className="mb-2 block text-sm font-semibold text-gray-700 dark:text-slate-200">
                 {text.email}
               </label>
               <input
@@ -136,7 +136,7 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label htmlFor="password" className="mb-2 block text-sm font-semibold text-gray-700">
+              <label htmlFor="password" className="mb-2 block text-sm font-semibold text-gray-700 dark:text-slate-200">
                 {text.password}
               </label>
               <input
@@ -153,7 +153,7 @@ export default function RegisterPage() {
             {error && (
               <div
                 role="alert"
-                className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-danger"
+                className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-danger dark:border-red-900/60 dark:bg-red-950/60 dark:text-red-300"
               >
                 {error}
               </div>
@@ -162,14 +162,14 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full rounded-full bg-secondary px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-full bg-secondary px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:opacity-60 dark:bg-sky-600 dark:hover:bg-sky-500"
             >
               {isLoading ? text.submitting : text.submit}
             </button>
 
-            <div className="text-center text-sm text-gray-500">
+            <div className="text-center text-sm text-gray-500 dark:text-slate-400">
               {text.haveAccount}{" "}
-              <Link href="/login" className="font-semibold text-secondary hover:text-primary">
+              <Link href="/login" className="font-semibold text-secondary hover:text-primary dark:text-sky-400 dark:hover:text-sky-300">
                 {text.signIn}
               </Link>
             </div>

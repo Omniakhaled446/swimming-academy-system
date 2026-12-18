@@ -10,7 +10,11 @@ export const en = {
   "nav.swimmers": "Swimmers",
   "nav.coaches": "Coaches",
   "nav.subscriptions": "Subscriptions",
+  "nav.subscription": "Subscription",
   "nav.schedule": "Training Schedule",
+  "nav.makeupRequest": "Makeup Request",
+  "nav.progress": "My Progress",
+  "nav.notifications": "Notifications",
   "nav.attendance": "Attendance",
   "nav.complaints": "Complaints",
   "nav.payments": "Payments",
@@ -142,6 +146,7 @@ export const en = {
   "login.signingIn": "Signing in...",
   "login.required": "Please enter your email and password.",
   "login.invalid": "Invalid email or password. Please try again.",
+  "login.unsupported": "This account type is not supported here yet. Please contact the academy.",
 
   // dashboard
   "dashboard.title": "Dashboard Overview",

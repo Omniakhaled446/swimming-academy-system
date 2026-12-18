@@ -25,12 +25,12 @@ export default function PageHeader({
       )}
     >
       <div>
-        <h1 className="text-2xl font-bold text-primary md:text-3xl">
+        <h1 className="text-2xl font-bold text-primary dark:text-slate-100 md:text-3xl">
           {title}
         </h1>
 
         {description && (
-          <p className="mt-2 text-sm text-gray-500 md:text-base">
+          <p className="mt-2 text-sm text-gray-500 dark:text-slate-400 md:text-base">
             {description}
           </p>
         )}

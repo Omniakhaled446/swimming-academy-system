@@ -38,7 +38,7 @@ export default function Select({
       {label && (
         <label
           htmlFor={selectId}
-          className="block text-sm font-semibold text-primary"
+          className="block text-sm font-semibold text-primary dark:text-slate-100"
         >
           {label}
           {required && (
@@ -54,22 +54,33 @@ export default function Select({
         required={required}
         className={twMerge(
           clsx(
-            "w-full rounded-xl border bg-white px-4 py-3 text-sm outline-none transition-all",
-            "focus:ring-2 focus:ring-accent/20",
+            "w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-all",
+            "dark:bg-slate-900 dark:text-slate-100",
+            "focus:ring-2 focus:ring-accent/20 dark:focus:ring-accent/30",
             error
               ? "border-danger focus:border-danger"
-              : "border-gray-200 focus:border-accent",
-            "disabled:cursor-not-allowed disabled:bg-gray-100",
+              : "border-gray-200 focus:border-accent dark:border-slate-700",
+            "disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400",
+            "dark:disabled:bg-slate-800/70 dark:disabled:text-slate-500",
             className
           )
         )}
         aria-invalid={!!error}
         {...props}
       >
-        {emptyLabel !== null && <option value="">{emptyLabel}</option>}
+        {emptyLabel !== null && (
+          <option value="" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+            {emptyLabel}
+          </option>
+        )}
 
         {options.map((option) => (
-          <option key={option.value} value={option.value} disabled={option.disabled}>
+          <option
+            key={option.value}
+            value={option.value}
+            disabled={option.disabled}
+            className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
+          >
             {option.label}
           </option>
         ))}
@@ -82,7 +93,7 @@ export default function Select({
       )}
 
       {!error && helperText && (
-        <p className="text-sm text-gray-500">{helperText}</p>
+        <p className="text-sm text-gray-500 dark:text-slate-400">{helperText}</p>
       )}
     </div>
   );

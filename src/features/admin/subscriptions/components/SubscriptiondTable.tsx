@@ -33,7 +33,11 @@ export default function SubscriptionsTable({ rows, onView, onRenew, onCancel }: 
     {
       key: "number",
       header: t("subs.number"),
-      render: (_v, row) => <span dir="ltr" className="font-semibold text-primary">{row.subscription.subscriptionNumber}</span>,
+      render: (_v, row) => (
+        <span dir="ltr" className="font-semibold text-primary dark:text-slate-100">
+          {row.subscription.subscriptionNumber}
+        </span>
+      ),
     },
     { key: "swimmerName", header: t("subs.swimmer") },
     {

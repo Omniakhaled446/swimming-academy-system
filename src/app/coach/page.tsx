@@ -41,9 +41,9 @@ export default function CoachDashboardPage() {
       />
 
       {coach && !coach.completed && (
-        <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-primary">
+        <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-primary dark:border-sky-900/70 dark:bg-[#0f172a] dark:text-slate-100">
           {t("dash.completeInfo")}{" "}
-          <Link href="/coach/profile" className="font-semibold underline">
+          <Link href="/coach/profile" className="font-semibold underline dark:text-sky-400">
             {t("dash.goProfile")}
           </Link>
         </div>
@@ -59,16 +59,16 @@ export default function CoachDashboardPage() {
         title={t("dash.upcoming")}
         right={<Link href="/coach/schedule" className={btnPrimary}>{t("dash.confirm")}</Link>}
       >
-        {upcoming.length === 0 && <p className="text-sm text-gray-400">{t("dash.noMore")}</p>}
-        <ul className="divide-y divide-sky-100 text-sm text-primary">
+        {upcoming.length === 0 && <p className="text-sm text-gray-400 dark:text-slate-500">{t("dash.noMore")}</p>}
+        <ul className="divide-y divide-sky-100 text-sm text-primary dark:divide-slate-800 dark:text-slate-100">
           {upcoming.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center gap-x-6 gap-y-1 py-3">
               <p className="w-full font-bold sm:w-40">{date(s.date)}</p>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{s.group.location}</p>
-                <p className="text-xs text-gray-500">{range(s.group.start, s.group.end)}</p>
+                <p className="text-xs text-gray-500 dark:text-slate-400">{range(s.group.start, s.group.end)}</p>
               </div>
-              <Link href="/coach/swimmers" className="text-gray-500 underline">
+              <Link href="/coach/swimmers" className="text-gray-500 underline dark:text-slate-400 dark:hover:text-slate-200">
                 {swimmersText(count(s.group.id))}
               </Link>
             </li>

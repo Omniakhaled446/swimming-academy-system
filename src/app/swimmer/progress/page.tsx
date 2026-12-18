@@ -11,7 +11,7 @@ const LEVELS = ["Beginner", "Intermediate", "Advanced"];
 export default function MyProgressPage() {
   const { ready, profile, subscription, notes } = useSwimmerProfile();
 
-  if (!ready) return <SwimmerLayout><p className="text-gray-500">Loading...</p></SwimmerLayout>;
+  if (!ready) return <SwimmerLayout><p className="text-gray-500 dark:text-slate-400">Loading...</p></SwimmerLayout>;
 
   const levelIndex = Math.max(LEVELS.indexOf(profile.level), 0);
   const nextLevel = LEVELS[levelIndex + 1];
@@ -36,18 +36,18 @@ export default function MyProgressPage() {
 
         <div className="grid gap-5 lg:grid-cols-2">
           <Panel title="Current level" right={<Badge tone="blue">{profile.level}</Badge>}>
-            <div className="grid grid-cols-3 text-sm text-primary">
+            <div className="grid grid-cols-3 text-sm text-primary dark:text-slate-100">
               {LEVELS.map((l, i) => (
                 <div key={l}>
                   <p className="font-bold">{l}</p>
-                  <p className="text-gray-500">{i === levelIndex ? "Current" : i === levelIndex + 1 ? "Next" : i < levelIndex ? "Done" : "Later"}</p>
+                  <p className="text-gray-500 dark:text-slate-400">{i === levelIndex ? "Current" : i === levelIndex + 1 ? "Next" : i < levelIndex ? "Done" : "Later"}</p>
                 </div>
               ))}
             </div>
-            <div className="mt-3 h-2.5 rounded-full bg-slate-200" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
-              <div className="h-full rounded-full bg-secondary" style={{ width: `${percent}%` }} />
+            <div className="mt-3 h-2.5 rounded-full bg-slate-200 dark:bg-slate-800" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+              <div className="h-full rounded-full bg-secondary dark:bg-sky-500" style={{ width: `${percent}%` }} />
             </div>
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="mt-2 text-sm text-gray-500 dark:text-slate-400">
               {nextLevel
                 ? `${percent}% of the way to ${nextLevel}. Level changes are made by your captain.`
                 : "You are at the top level. Keep it up!"}
@@ -59,40 +59,40 @@ export default function MyProgressPage() {
               {evaluation.map((e) => {
                 const b = badge(e.value);
                 return (
-                  <li key={e.skill} className="grid grid-cols-[90px_1fr_90px] items-center gap-3 text-sm text-primary">
+                  <li key={e.skill} className="grid grid-cols-[90px_1fr_90px] items-center gap-3 text-sm text-primary dark:text-slate-100">
                     <span>{e.skill}</span>
-                    <div className="h-2.5 rounded-full bg-slate-200"><div className="h-full rounded-full bg-secondary" style={{ width: `${e.value}%` }} /></div>
+                    <div className="h-2.5 rounded-full bg-slate-200 dark:bg-slate-800"><div className="h-full rounded-full bg-secondary dark:bg-sky-500" style={{ width: `${e.value}%` }} /></div>
                     <Badge tone={b.tone}>{b.text}</Badge>
                   </li>
                 );
               })}
             </ul>
-            {!latestEval && <p className="mt-3 text-sm text-gray-500">Your captain adds your evaluation after your sessions.</p>}
+            {!latestEval && <p className="mt-3 text-sm text-gray-500 dark:text-slate-400">Your captain adds your evaluation after your sessions.</p>}
           </Panel>
         </div>
 
         <div>
-          <h2 className="mb-2 font-bold text-primary">Notes from your captain</h2>
+          <h2 className="mb-2 font-bold text-primary dark:text-slate-100">Notes from your captain</h2>
 
           {!subscription && (
             <Panel className="mb-3">
-              <p className="text-primary">Subscribe to start your sessions and get notes from your captain.</p>
+              <p className="text-primary dark:text-slate-100">Subscribe to start your sessions and get notes from your captain.</p>
               <Link href="/swimmer/subscription" className={`${btnPrimary} mt-3 inline-block`}>Choose a package</Link>
             </Panel>
           )}
 
           {notes.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-sky-300 bg-sky-50/60 p-3 text-sm text-gray-600">
+            <p className="rounded-xl border border-dashed border-sky-300 bg-sky-50/60 p-3 text-sm text-gray-600 dark:border-slate-700 dark:bg-[#070d19] dark:text-slate-400">
               No notes yet. A new note appears here after each session you attend.
             </p>
           ) : (
             <div className="space-y-3">
               {notes.map((n) => (
                 <Panel key={n.id}>
-                  <div className="flex flex-wrap items-start justify-between gap-3 text-primary">
+                  <div className="flex flex-wrap items-start justify-between gap-3 text-primary dark:text-slate-100">
                     <div>
                       <p className="font-bold">{fmtDate(parseISO(n.date))}</p>
-                      <p className="text-sm text-gray-500">{n.captain}</p>
+                      <p className="text-sm text-gray-500 dark:text-slate-400">{n.captain}</p>
                     </div>
                     <p className="min-w-[240px] flex-1">{n.text}</p>
                     <Badge tone={n.progress === "On track" ? "blue" : "amber"}>Progress: {n.progress}</Badge>

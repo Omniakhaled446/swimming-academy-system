@@ -46,13 +46,16 @@ export default function GroupMessageForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 rounded-xl bg-surface p-4">
-      <label className="block text-sm font-semibold text-primary">
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-3 rounded-xl bg-surface p-4 dark:bg-[#070d19]/60 dark:ring-1 dark:ring-slate-800"
+    >
+      <label className="block text-sm font-semibold text-primary dark:text-slate-100">
         {t("gm.label")}
         <textarea
           rows={3}
           name={`group-message-${groupId}`}
-          className={`${inputCls} mt-1 bg-white font-normal`}
+          className={`${inputCls} mt-1 bg-white font-normal dark:bg-[#070d19]`}
           value={text}
           onChange={(e) => {
             setText(e.target.value);
@@ -61,8 +64,8 @@ export default function GroupMessageForm({
           }}
         />
       </label>
-      {error && <p className="text-sm text-danger">{error}</p>}
-      {status && <p className="text-sm text-success">{status}</p>}
+      {error && <p className="text-sm text-danger dark:text-rose-400">{error}</p>}
+      {status && <p className="text-sm text-success dark:text-emerald-400">{status}</p>}
       <button type="submit" className={btnPrimary}>
         {t("gm.send")}
       </button>

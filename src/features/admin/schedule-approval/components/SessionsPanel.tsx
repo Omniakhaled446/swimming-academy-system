@@ -53,8 +53,8 @@ export default function SessionsPanel() {
       header: t("common.date"),
       render: (_v, s) => (
         <div>
-          <p className="font-semibold text-primary">{formatDate(datePart(s.startsAt), language)}</p>
-          <p className="text-xs text-gray-400">
+          <p className="font-semibold text-primary dark:text-slate-100">{formatDate(datePart(s.startsAt), language)}</p>
+          <p className="text-xs text-gray-400 dark:text-slate-500">
             {formatTime(timePart(s.startsAt), language)} – {formatTime(timePart(s.endsAt), language)}
           </p>
         </div>

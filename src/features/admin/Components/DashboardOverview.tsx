@@ -84,14 +84,19 @@ export default function DashboardOverview() {
 
         <Card title={t("dashboard.todaySessions")} description={t("dashboard.todaySessionsDescription")}>
           {todaySessions.length === 0 ? (
-            <p className="py-6 text-center text-sm text-gray-400">{t("dashboard.noSessionsToday")}</p>
+            <p className="py-6 text-center text-sm text-gray-400 dark:text-slate-500">
+              {t("dashboard.noSessionsToday")}
+            </p>
           ) : (
             <ul className="space-y-3">
               {todaySessions.map((session) => (
-                <li key={session.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-100 p-3 text-sm">
+                <li
+                  key={session.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-100 p-3 text-sm dark:border-slate-800 dark:bg-[#070d19]/50"
+                >
                   <div>
-                    <p className="font-semibold text-gray-800">{session.title}</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="font-semibold text-gray-800 dark:text-slate-100">{session.title}</p>
+                    <p className="text-xs text-gray-500 dark:text-slate-400">
                       {formatTime(timePart(session.startsAt), language)} ·{" "}
                       {data.coaches.find((c) => c.id === session.coachId)?.fullName} ·{" "}
                       {liveEnrollments(data, session.id).length}/{session.capacity}
@@ -102,7 +107,10 @@ export default function DashboardOverview() {
               ))}
             </ul>
           )}
-          <Link href="/attendance" className="mt-4 inline-block text-sm font-semibold text-secondary hover:underline">
+          <Link
+            href="/attendance"
+            className="mt-4 inline-block text-sm font-semibold text-secondary hover:underline dark:text-accent"
+          >
             {t("dashboard.goToAttendance")}
           </Link>
         </Card>

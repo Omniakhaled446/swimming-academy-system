@@ -20,7 +20,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-sm font-semibold text-primary"
+            className="block text-sm font-semibold text-primary dark:text-slate-100"
           >
             {label}
             {required && (
@@ -39,12 +39,15 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           dir={dir ?? (type && LTR_TYPES.has(type) ? "ltr" : undefined)}
           className={twMerge(
             clsx(
-              "w-full rounded-xl border bg-white px-4 py-3 text-sm outline-none transition-all",
-              "placeholder:text-gray-400 focus:ring-2 focus:ring-accent/20",
+              "w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-all",
+              "dark:bg-slate-900 dark:text-slate-100",
+              "placeholder:text-gray-400 dark:placeholder:text-slate-500",
+              "focus:ring-2 focus:ring-accent/20 dark:focus:ring-accent/30",
               error
                 ? "border-danger focus:border-danger"
-                : "border-gray-200 focus:border-accent",
-              "disabled:cursor-not-allowed disabled:bg-gray-100",
+                : "border-gray-200 focus:border-accent dark:border-slate-700",
+              "disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400",
+              "dark:disabled:bg-slate-800/70 dark:disabled:text-slate-500",
               // Keep LTR-only fields aligned with the page direction.
               type && LTR_TYPES.has(type) && "text-start",
               className
@@ -64,7 +67,10 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
 
         {!error && helperText && (
-          <p id={`${inputId}-helper`} className="text-sm text-gray-500">
+          <p
+            id={`${inputId}-helper`}
+            className="text-sm text-gray-500 dark:text-slate-400"
+          >
             {helperText}
           </p>
         )}

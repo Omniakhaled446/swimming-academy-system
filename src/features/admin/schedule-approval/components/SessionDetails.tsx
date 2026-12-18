@@ -84,17 +84,17 @@ export default function SessionDetails({
       />
 
       <section>
-        <h3 className="mb-3 text-sm font-bold text-primary">{t("schedule.swimmersInSession")}</h3>
+        <h3 className="mb-3 text-sm font-bold text-primary dark:text-slate-100">{t("schedule.swimmersInSession")}</h3>
         {enrolled.length === 0 ? (
-          <p className="text-sm text-gray-400">{t("schedule.noSwimmers")}</p>
+          <p className="text-sm text-gray-400 dark:text-slate-500">{t("schedule.noSwimmers")}</p>
         ) : (
-          <ul className="divide-y divide-gray-100 rounded-xl border border-gray-100">
+          <ul className="divide-y divide-gray-100 rounded-xl border border-gray-100 dark:divide-slate-800 dark:border-slate-800 dark:bg-[#070d19]/60">
             {enrolled.map((enrollment) => {
               const swimmer = data.swimmers.find((s) => s.id === enrollment.swimmerId);
               const removable = canEdit && (enrollment.status === "booked" || enrollment.status === "makeup_booked");
               return (
                 <li key={enrollment.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
-                  <span className="font-medium text-gray-700">{swimmer?.fullName}</span>
+                  <span className="font-medium text-gray-700 dark:text-slate-200">{swimmer?.fullName}</span>
                   <span className="flex items-center gap-2">
                     {enrollment.isMakeup && <Badge tone="info">{t("attendance.makeup")}</Badge>}
                     <StatusBadge status={enrollment.status} />
@@ -113,9 +113,9 @@ export default function SessionDetails({
 
       {canEdit && (
         <section className="space-y-2">
-          <h3 className="text-sm font-bold text-primary">{t("schedule.addSwimmer")}</h3>
+          <h3 className="text-sm font-bold text-primary dark:text-slate-100">{t("schedule.addSwimmer")}</h3>
           {eligible.length === 0 ? (
-            <p className="text-sm text-gray-500">{t("schedule.noEligible")}</p>
+            <p className="text-sm text-gray-500 dark:text-slate-400">{t("schedule.noEligible")}</p>
           ) : (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <Select
@@ -131,7 +131,7 @@ export default function SessionDetails({
               </Button>
             </div>
           )}
-          <p className="text-xs text-gray-400">{t("schedule.eligibleHint")}</p>
+          <p className="text-xs text-gray-400 dark:text-slate-500">{t("schedule.eligibleHint")}</p>
         </section>
       )}
 
@@ -145,7 +145,7 @@ export default function SessionDetails({
           {datePart(session.startsAt) <= today && session.status !== "cancelled" && (
             <Link
               href="/attendance"
-              className="inline-flex items-center justify-center rounded-xl border border-primary px-5 py-2.5 text-sm font-semibold text-primary hover:bg-surface"
+              className="inline-flex items-center justify-center rounded-xl border border-primary px-5 py-2.5 text-sm font-semibold text-primary hover:bg-surface dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
             >
               {t("schedule.recordAttendance")}
             </Link>

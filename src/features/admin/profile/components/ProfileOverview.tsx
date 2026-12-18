@@ -16,9 +16,9 @@ import { hasErrors, validateName, validatePhone, type FieldError } from "@/lib/v
 
 function Card({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
-      <h2 className="text-lg font-bold text-primary">{title}</h2>
-      {description && <p className="mt-1 text-sm text-gray-500">{description}</p>}
+    <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-[#0f172a] dark:shadow-none dark:ring-1 dark:ring-slate-800">
+      <h2 className="text-lg font-bold text-primary dark:text-slate-100">{title}</h2>
+      {description && <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">{description}</p>}
       <div className="mt-5">{children}</div>
     </section>
   );
@@ -41,7 +41,7 @@ function PersonalInfo() {
     if (hasErrors(next)) return;
 
     updateAdminProfile({ fullName, phone });
-    updateSessionName(fullName.trim());
+    void updateSessionName(fullName.trim());
     toast.success(t("profile.saved"));
   };
 
@@ -91,7 +91,7 @@ function PasswordForm({ userId }: { userId: string }) {
   const set = (key: keyof typeof values) => (value: string) =>
     setValues((current) => ({ ...current, [key]: value }));
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     const strong = values.next.length >= 8 && /[A-Za-z\u0600-\u06FF]/.test(values.next) && /\d/.test(values.next);
     const next: Record<string, FieldError> = {
@@ -102,9 +102,13 @@ function PasswordForm({ userId }: { userId: string }) {
     setErrors(next);
     if (hasErrors(next)) return;
 
-    const result = changePassword(userId, values.current, values.next);
+    const result = await changePassword(userId, values.current, values.next);
     if (!result.ok) {
-      setErrors({ current: result.reason === "wrongCurrent" ? "v.passwordWrong" : "v.required" });
+      setErrors(
+        result.reason === "failed"
+          ? { next: "v.passwordWeak" }
+          : { current: result.reason === "wrongCurrent" ? "v.passwordWrong" : "v.required" }
+      );
       return;
     }
     setValues({ current: "", next: "", confirm: "" });
@@ -159,20 +163,20 @@ export default function ProfileOverview() {
   const auth = useAuth();
   const session = auth.status === "authenticated" ? auth.session : null;
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     router.replace("/login");
   };
 
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-1">
-        <section className="rounded-2xl border border-gray-100 bg-white p-6 text-center shadow-sm">
-          <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-primary text-4xl font-bold text-white">
+        <section className="rounded-2xl border border-gray-100 bg-white p-6 text-center shadow-sm dark:border-slate-800 dark:bg-[#0f172a] dark:shadow-none dark:ring-1 dark:ring-slate-800">
+          <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-primary text-4xl font-bold text-white dark:bg-[#070d19] dark:text-slate-100 dark:ring-1 dark:ring-slate-700">
             {adminProfile.fullName.charAt(0).toUpperCase()}
           </div>
-          <h2 className="mt-4 break-words text-xl font-bold text-primary">{adminProfile.fullName}</h2>
-          <p dir="ltr" className="mt-1 break-all text-sm text-gray-500">{adminProfile.email}</p>
+          <h2 className="mt-4 break-words text-xl font-bold text-primary dark:text-slate-100">{adminProfile.fullName}</h2>
+          <p dir="ltr" className="mt-1 break-all text-sm text-gray-500 dark:text-slate-400">{adminProfile.email}</p>
           <div className="mt-3 flex justify-center gap-2">
             <Badge tone="info">{t("role.admin")}</Badge>
             <Badge tone={adminProfile.isActive ? "success" : "neutral"}>
@@ -180,14 +184,14 @@ export default function ProfileOverview() {
             </Badge>
           </div>
 
-          <dl className="mt-6 space-y-3 border-t border-gray-100 pt-5 text-start text-sm">
+          <dl className="mt-6 space-y-3 border-t border-gray-100 pt-5 text-start text-sm dark:border-slate-800">
             <div className="flex justify-between gap-3">
-              <dt className="text-gray-500">{t("profile.memberSince")}</dt>
-              <dd className="font-semibold text-primary">{formatDate(adminProfile.createdAt, language)}</dd>
+              <dt className="text-gray-500 dark:text-slate-400">{t("profile.memberSince")}</dt>
+              <dd className="font-semibold text-primary dark:text-slate-100">{formatDate(adminProfile.createdAt, language)}</dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-gray-500">{t("profile.lastLogin")}</dt>
-              <dd className="font-semibold text-primary">
+              <dt className="text-gray-500 dark:text-slate-400">{t("profile.lastLogin")}</dt>
+              <dd className="font-semibold text-primary dark:text-slate-100">
                 {session?.loggedInAt ? formatDateTime(session.loggedInAt, language) : "—"}
               </dd>
             </div>

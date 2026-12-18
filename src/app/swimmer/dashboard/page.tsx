@@ -18,7 +18,7 @@ import { Badge, PageHeader, Panel, StatCard, btnOutline, btnPrimary } from "@/co
 export default function SwimmerDashboardPage() {
   const { ready, profile, subscription, responses, attendance, respond, notes } = useSwimmerProfile();
 
-  if (!ready) return <SwimmerLayout><p className="text-gray-500">Loading...</p></SwimmerLayout>;
+  if (!ready) return <SwimmerLayout><p className="text-gray-500 dark:text-slate-400">Loading...</p></SwimmerLayout>;
 
   const firstName = profile.name.split(" ")[0];
 
@@ -28,7 +28,7 @@ export default function SwimmerDashboardPage() {
         <div className="space-y-6">
           <PageHeader title={`Welcome back, ${firstName}`} description="Choose a package to start your sessions" />
           <Panel>
-            <p className="text-primary">You don&apos;t have an active subscription yet.</p>
+            <p className="text-primary dark:text-slate-100">You don&apos;t have an active subscription yet.</p>
             <Link href="/swimmer/subscription" className={`${btnPrimary} mt-4 inline-block`}>Choose a package</Link>
           </Panel>
         </div>
@@ -63,14 +63,14 @@ export default function SwimmerDashboardPage() {
           <Panel title="Latest note from your captain">
             {latestNote ? (
               <>
-                <p className="text-sm text-gray-500">{fmtDate(parseISO(latestNote.date))}</p>
-                <p className="mt-2 text-primary">{latestNote.text}</p>
+                <p className="text-sm text-gray-500 dark:text-slate-400">{fmtDate(parseISO(latestNote.date))}</p>
+                <p className="mt-2 text-primary dark:text-slate-100">{latestNote.text}</p>
                 <div className="mt-4">
                   <Badge tone={latestNote.progress === "On track" ? "green" : "amber"}>Progress: {latestNote.progress}</Badge>
                 </div>
               </>
             ) : (
-              <p className="text-gray-500">Your captain&apos;s notes appear here after your first session.</p>
+              <p className="text-gray-500 dark:text-slate-400">Your captain&apos;s notes appear here after your first session.</p>
             )}
           </Panel>
 
@@ -85,30 +85,30 @@ export default function SwimmerDashboardPage() {
             }
           >
             {next ? (
-              <div className="text-primary">
+              <div className="text-primary dark:text-slate-100">
                 <p className="text-2xl font-bold">{fmtLong(sessionDate(next))}</p>
                 <p className="mt-1">{fmtTimeRange(next)} | {next.location}</p>
-                <p className="text-sm text-gray-500">{latestNote?.captain ?? "Captain not assigned yet"}</p>
+                <p className="text-sm text-gray-500 dark:text-slate-400">{latestNote?.captain ?? "Captain not assigned yet"}</p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   <button className={btnOutline} onClick={() => respond(next.id, "declined")}>I can&apos;t come</button>
                   <button className={btnPrimary} onClick={() => respond(next.id, "confirmed")}>I&apos;m coming</button>
                 </div>
-                <p className="mt-3 text-sm text-gray-500">
+                <p className="mt-3 text-sm text-gray-500 dark:text-slate-400">
                   Confirmation opens 24 hours before the session. A WhatsApp reminder asks the same question the night before.
                 </p>
               </div>
             ) : (
-              <p className="text-gray-500">No upcoming sessions. Renew your subscription to keep training.</p>
+              <p className="text-gray-500 dark:text-slate-400">No upcoming sessions. Renew your subscription to keep training.</p>
             )}
           </Panel>
         </div>
 
         {needsRenew && (
-          <Panel className="bg-surface">
+          <Panel className="bg-surface dark:bg-[#070d19] dark:ring-1 dark:ring-slate-800">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-bold text-primary">{next ? "Last session, please renew" : "Subscription ended, please renew"}</h2>
-                <p className="text-sm text-gray-500">Renew to keep your place: {groups.map(groupLabel).join(" + ")}.</p>
+                <h2 className="font-bold text-primary dark:text-slate-100">{next ? "Last session, please renew" : "Subscription ended, please renew"}</h2>
+                <p className="text-sm text-gray-500 dark:text-slate-400">Renew to keep your place: {groups.map(groupLabel).join(" + ")}.</p>
               </div>
               <Link href="/swimmer/subscription" className={btnOutline}>Renew subscription</Link>
             </div>

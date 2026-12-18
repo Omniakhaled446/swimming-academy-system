@@ -10,7 +10,7 @@ import { Badge, PageHeader, Panel, StatCard, TableWrap, btnOutline, btnPrimary, 
 export default function MySessionsPage() {
   const { ready, subscription, responses, attendance, respond, clearResponse } = useSwimmerProfile();
 
-  if (!ready) return <SwimmerLayout><p className="text-gray-500">Loading...</p></SwimmerLayout>;
+  if (!ready) return <SwimmerLayout><p className="text-gray-500 dark:text-slate-400">Loading...</p></SwimmerLayout>;
 
   if (!subscription) {
     return (
@@ -18,7 +18,7 @@ export default function MySessionsPage() {
         <div className="space-y-6">
           <PageHeader title="My Sessions" description="Your booked sessions will appear here" />
           <Panel>
-            <p className="text-primary">You have no sessions yet.</p>
+            <p className="text-primary dark:text-slate-100">You have no sessions yet.</p>
             <Link href="/swimmer/subscription" className={`${btnPrimary} mt-4 inline-block`}>Choose a package</Link>
           </Panel>
         </div>
@@ -48,7 +48,7 @@ export default function MySessionsPage() {
           <StatCard icon="clock" label="Left" value={left} />
         </div>
 
-        <h2 className="font-bold text-primary">Upcoming</h2>
+        <h2 className="font-bold text-primary dark:text-slate-100">Upcoming</h2>
         <TableWrap>
           <thead><tr><th className={th}>Date</th><th className={th}>Time</th><th className={th}>Group</th><th className={th}>Status</th><th className={th} /></tr></thead>
           <tbody>
@@ -79,7 +79,7 @@ export default function MySessionsPage() {
           </tbody>
         </TableWrap>
 
-        <h2 className="font-bold text-primary">Past sessions</h2>
+        <h2 className="font-bold text-primary dark:text-slate-100">Past sessions</h2>
         <TableWrap>
           <thead><tr><th className={th}>Date</th><th className={th}>Time</th><th className={th}>Group</th><th className={th}>Attendance</th></tr></thead>
           <tbody>
@@ -101,7 +101,7 @@ export default function MySessionsPage() {
             })}
           </tbody>
         </TableWrap>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-gray-500 dark:text-slate-400">
           Attendance values: Attended / Absent / Not recorded. Missed a session? Ask for a makeup from the Makeup Request page.
         </p>
       </div>

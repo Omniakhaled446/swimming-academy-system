@@ -104,9 +104,9 @@ export default function SwimmersOverview() {
       header: t("swimmers.fullName"),
       render: (_v, row) => (
         <div>
-          <p className="font-semibold text-primary">{row.swimmer.fullName}</p>
+          <p className="font-semibold text-primary dark:text-slate-100">{row.swimmer.fullName}</p>
           {row.swimmer.phone && (
-            <p dir="ltr" className="text-start text-xs text-gray-400">{row.swimmer.phone}</p>
+            <p dir="ltr" className="text-start text-xs text-gray-400 dark:text-slate-400">{row.swimmer.phone}</p>
           )}
         </div>
       ),
@@ -127,10 +127,10 @@ export default function SwimmersOverview() {
         row.status ? (
           <div className="flex items-center gap-2">
             <StatusBadge status={row.status} />
-            <span className="text-xs text-gray-500">{row.used}/{row.total}</span>
+            <span className="text-xs text-gray-500 dark:text-slate-400">{row.used}/{row.total}</span>
           </div>
         ) : (
-          <span className="text-gray-400">{t("swimmers.noSubscription")}</span>
+          <span className="text-gray-400 dark:text-slate-500">{t("swimmers.noSubscription")}</span>
         ),
     },
     {
