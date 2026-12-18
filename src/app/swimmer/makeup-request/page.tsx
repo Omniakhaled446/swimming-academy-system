@@ -4,27 +4,37 @@ import Link from "next/link";
 import { useState } from "react";
 import SwimmerLayout from "@/components/swimmer/SwimmerLayout";
 import { useSwimmerProfile } from "@/components/swimmer/SwimmerProfileContext";
-import { GROUPS, fmtDate, fmtShort, parseISO, startOfToday, toISO } from "@/components/swimmer/swimmerData";
-import { fmtTimeRange, sessionDate, sessionsForSubscription } from "@/lib/academy/sessions";
+import { GROUPS, parseISO, startOfToday, toISO } from "@/components/swimmer/swimmerData";
+import { useSwimmerText } from "@/components/swimmer/useSwimmerText";
+import { sessionDate, sessionsForSubscription } from "@/lib/academy/sessions";
+import type { TranslationKey } from "@/lib/i18n";
 import { Badge, PageHeader, Panel, TableWrap, btnOutline, btnPrimary, inputCls, td, th } from "@/components/swimmer/ui";
 
 const tone = { pending: "amber", approved: "green", rejected: "red", cancelled: "gray" } as const;
-const statusLabel = { pending: "Pending", approved: "Approved", rejected: "Rejected", cancelled: "Cancelled" } as const;
+const statusKey: Record<keyof typeof tone, TranslationKey> = {
+  pending: "status.pending",
+  approved: "status.approved",
+  rejected: "status.rejected",
+  cancelled: "status.cancelled",
+};
 
 export default function MakeupRequestPage() {
   const { ready, subscription, responses, attendance, makeups, addMakeup } = useSwimmerProfile();
+  const x = useSwimmerText();
+  const { t } = x;
   const [selectedId, setSelectedId] = useState("");
-  const [notice, setNotice] = useState("");
+  // the date of the last request, not its text: the message is translated when it is shown
+  const [sentDate, setSentDate] = useState("");
 
-  if (!ready) return <SwimmerLayout><p className="text-gray-500 dark:text-slate-400">Loading...</p></SwimmerLayout>;
+  if (!ready) return <SwimmerLayout><p className="text-gray-500 dark:text-slate-400">{t("common.loading")}</p></SwimmerLayout>;
 
   if (!subscription) {
     return (
       <SwimmerLayout>
         <div className="space-y-6">
-          <PageHeader title="Request a makeup" description="You need a subscription before you can ask for a makeup" />
+          <PageHeader title={t("sp.mk.title")} description={t("sp.mk.needSub")} />
           <Panel>
-            <Link href="/swimmer/subscription" className={`${btnPrimary} inline-block`}>Choose a package</Link>
+            <Link href="/swimmer/subscription" className={`${btnPrimary} inline-block`}>{t("sp.chooseUpgrade")}</Link>
           </Panel>
         </div>
       </SwimmerLayout>
@@ -43,7 +53,13 @@ export default function MakeupRequestPage() {
   const missed = options.find((s) => s.id === selectedId) ?? options[0];
 
   const statusOf = (s: (typeof sessions)[number]) =>
-    attendance[s.id] === "absent" ? "Absent" : responses[s.id] === "declined" ? "Can't come" : sessionDate(s) < today ? "Missed" : "Upcoming";
+    attendance[s.id] === "absent"
+      ? t("status.absent")
+      : responses[s.id] === "declined"
+        ? t("sp.cantCome")
+        : sessionDate(s) < today
+          ? t("sp.mk.missed")
+          : t("sp.sess.upcoming");
 
   // every group, on every matching day of the same month as the chosen session (from today on)
   const slots: { group: (typeof GROUPS)[number]; date: Date }[] = [];
@@ -75,62 +91,59 @@ export default function MakeupRequestPage() {
       status: "pending",
     }); // TODO: POST to your API; Admin receives it as a notification
     setSelectedId("");
-    setNotice(`Request sent for ${fmtDate(slot.date)}. Admin will accept or reject it.`);
+    setSentDate(toISO(slot.date));
   };
 
   return (
     <SwimmerLayout>
       <div className="space-y-6">
-        <PageHeader
-          title="Request a makeup"
-          description="Choose another date and group in the same month as the session"
-        />
+        <PageHeader title={t("sp.mk.title")} description={t("sp.mk.desc")} />
 
-        {notice && (
+        {sentDate && (
           <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-1 dark:ring-emerald-900/60">
-            {notice}
+            {t("sp.mk.sent", { date: x.fmtDate(parseISO(sentDate)) })}
           </p>
         )}
 
         <label className="block text-sm font-semibold text-primary dark:text-slate-200">
-          1. Session to make up
+          {t("sp.mk.step1")}
           <select
             className={`${inputCls} mt-1 font-normal`}
             value={missed?.id ?? ""}
             disabled={options.length === 0}
-            onChange={(e) => { setNotice(""); setSelectedId(e.target.value); }}
+            onChange={(e) => { setSentDate(""); setSelectedId(e.target.value); }}
           >
-            {options.length === 0 && <option value="">No sessions available</option>}
+            {options.length === 0 && <option value="">{t("sp.mk.noneAvail")}</option>}
             {options.map((s) => (
               <option key={s.id} value={s.id}>
-                {fmtDate(sessionDate(s))} | {s.location} | {fmtTimeRange(s)} | {statusOf(s)}
+                {x.fmtDate(sessionDate(s))} | {x.location(s.location)} | {x.timeRange(s)} | {statusOf(s)}
               </option>
             ))}
           </select>
         </label>
 
         <div>
-          <h2 className="mb-2 font-bold text-primary dark:text-slate-100">2. Choose a new date and group</h2>
+          <h2 className="mb-2 font-bold text-primary dark:text-slate-100">{t("sp.mk.step2")}</h2>
           <TableWrap>
             <thead>
               <tr>
-                <th className={th}>Date</th><th className={th}>Location</th><th className={th}>Time</th><th className={th} />
+                <th className={th}>{t("sp.col.date")}</th><th className={th}>{t("sp.col.location")}</th><th className={th}>{t("sp.col.time")}</th><th className={th} />
               </tr>
             </thead>
             <tbody>
               {slots.length === 0 && (
                 <tr>
                   <td className={td} colSpan={4}>
-                    {missed ? "No dates left in this month. Try another session or ask Admin." : "Choose a session first."}
+                    {missed ? t("sp.mk.noDates") : t("sp.mk.chooseFirst")}
                   </td>
                 </tr>
               )}
               {slots.map((s) => (
                 <tr key={`${s.group.id}-${toISO(s.date)}`}>
-                  <td className={td}>{fmtDate(s.date)}</td>
-                  <td className={td}>{s.group.location}</td>
-                  <td className={td}>{s.group.start} - {s.group.end}</td>
-                  <td className={td}><button className={btnOutline} onClick={() => request(s)}>Request</button></td>
+                  <td className={td}>{x.fmtDate(s.date)}</td>
+                  <td className={td}>{x.location(s.group.location)}</td>
+                  <td className={td}>{x.time(s.group.start)} - {x.time(s.group.end)}</td>
+                  <td className={td}><button className={btnOutline} onClick={() => request(s)}>{t("sp.mk.request")}</button></td>
                 </tr>
               ))}
             </tbody>
@@ -138,24 +151,24 @@ export default function MakeupRequestPage() {
         </div>
 
         <div>
-          <h2 className="mb-2 font-bold text-primary dark:text-slate-100">My requests</h2>
+          <h2 className="mb-2 font-bold text-primary dark:text-slate-100">{t("sp.mk.myRequests")}</h2>
           <TableWrap>
             <thead>
-              <tr><th className={th}>Missed session</th><th className={th}>Makeup session</th><th className={th}>Sent on</th><th className={th}>Status</th></tr>
+              <tr><th className={th}>{t("sp.mk.missedSession")}</th><th className={th}>{t("sp.mk.makeupSession")}</th><th className={th}>{t("sp.mk.sentOn")}</th><th className={th}>{t("sp.col.status")}</th></tr>
             </thead>
             <tbody>
-              {makeups.length === 0 && <tr><td className={td} colSpan={4}>You haven&apos;t sent any requests yet.</td></tr>}
+              {makeups.length === 0 && <tr><td className={td} colSpan={4}>{t("sp.mk.noRequests")}</td></tr>}
               {makeups.map((m) => {
-                const g = GROUPS.find((x) => x.id === m.groupId);
+                const g = GROUPS.find((gr) => gr.id === m.groupId);
                 return (
                   <tr key={m.id}>
-                    <td className={td}>{fmtDate(parseISO(m.missedDate))}</td>
+                    <td className={td}>{x.fmtDate(parseISO(m.missedDate))}</td>
                     <td className={td}>
-                      {fmtDate(parseISO(m.date))}
-                      {g && <span className="block text-gray-500 dark:text-slate-400">{g.location} | {g.start} - {g.end}</span>}
+                      {x.fmtDate(parseISO(m.date))}
+                      {g && <span className="block text-gray-500 dark:text-slate-400">{x.location(g.location)} | {x.time(g.start)} - {x.time(g.end)}</span>}
                     </td>
-                    <td className={td}>{fmtShort(parseISO(m.sentOn))}</td>
-                    <td className={td}><Badge tone={tone[m.status]}>{statusLabel[m.status]}</Badge></td>
+                    <td className={td}>{x.fmtShort(parseISO(m.sentOn))}</td>
+                    <td className={td}><Badge tone={tone[m.status]}>{t(statusKey[m.status])}</Badge></td>
                   </tr>
                 );
               })}

@@ -4,7 +4,8 @@ import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import SwimmerLayout from "@/components/swimmer/SwimmerLayout";
 import { useSwimmerProfile } from "@/components/swimmer/SwimmerProfileContext";
-import { GROUPS, PACKAGES, daysPerWeek, fmtDate, fmtShort, groupLabel, toISO } from "@/components/swimmer/swimmerData";
+import { GROUPS, PACKAGES, daysPerWeek, toISO } from "@/components/swimmer/swimmerData";
+import { useSwimmerText } from "@/components/swimmer/useSwimmerText";
 import { sessionDate, sessionsForSubscription, validUntil } from "@/lib/academy/sessions";
 import { PageHeader, Panel, TableWrap, th, td, btnPrimary, btnOutline, inputCls } from "@/components/swimmer/ui";
 
@@ -17,6 +18,8 @@ export default function SubscriptionPage() {
   const router = useRouter();
   const { subscription, setSubscription } = useSwimmerProfile();
   const minDate = useSyncExternalStore(noSubscribe, getToday, getServerToday);
+  const x = useSwimmerText();
+  const { t } = x;
 
   // null = not changed by the user yet
   const [pickedPkg, setPickedPkg] = useState<number | null>(null);
@@ -39,7 +42,7 @@ export default function SubscriptionPage() {
   // any groups, any days, even two in the same day at different places
   const pickGroup = (id: number) => {
     if (need === 1) return setPickedGroupIds([id]);
-    if (groupIds.includes(id)) return setPickedGroupIds(groupIds.filter((x) => x !== id));
+    if (groupIds.includes(id)) return setPickedGroupIds(groupIds.filter((gid) => gid !== id));
     const next = [...groupIds, id];
     setPickedGroupIds(next.length > need ? next.slice(next.length - need) : next);
   };
@@ -57,12 +60,12 @@ export default function SubscriptionPage() {
   return (
     <SwimmerLayout>
       <div className="space-y-6">
-        <PageHeader title="Subscribe" description="Three quick choices, then confirm" />
+        <PageHeader title={t("sp.sub.title")} description={t("sp.sub.desc")} />
 
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
           <div className="space-y-6">
             <div>
-              <h2 className="mb-2 font-bold text-primary dark:text-slate-100">1. Choose your package</h2>
+              <h2 className="mb-2 font-bold text-primary dark:text-slate-100">{t("sp.sub.step1")}</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 {PACKAGES.map((p) => (
                   <button
@@ -75,9 +78,9 @@ export default function SubscriptionPage() {
                         : "border-sky-100 bg-white dark:border-slate-800 dark:bg-[#0f172a] dark:hover:border-slate-700"
                     }`}
                   >
-                    <p className="text-lg font-bold text-primary dark:text-slate-100">{p} sessions</p>
+                    <p className="text-lg font-bold text-primary dark:text-slate-100">{t("sp.sessionsN", { n: p })}</p>
                     <p className="text-sm text-gray-500 dark:text-slate-400">
-                      {daysPerWeek(p) === 2 ? "2 sessions a week" : "1 session a week"}{pkg === p && " | Selected"}
+                      {daysPerWeek(p) === 2 ? t("sp.sub.perWeek2") : t("sp.sub.perWeek1")}{pkg === p && ` | ${t("sp.selected")}`}
                     </p>
                   </button>
                 ))}
@@ -85,15 +88,15 @@ export default function SubscriptionPage() {
             </div>
 
             <div>
-              <h2 className="mb-1 font-bold text-primary dark:text-slate-100">2. Choose your group and time</h2>
+              <h2 className="mb-1 font-bold text-primary dark:text-slate-100">{t("sp.sub.step2")}</h2>
               <p className="mb-2 text-sm text-gray-500 dark:text-slate-400">
-                {need === 2 ? `Pick 2 groups (${groupIds.length} of 2 selected).` : "Pick 1 group."}
+                {need === 2 ? t("sp.sub.pick2", { n: groupIds.length }) : t("sp.sub.pick1")}
               </p>
               <TableWrap>
                 <thead>
                   <tr>
-                    <th className={th}>Location</th>
-                    <th className={th}>Day and time</th>
+                    <th className={th}>{t("sp.col.location")}</th>
+                    <th className={th}>{t("sp.col.dayTime")}</th>
                     <th className={th} />
                   </tr>
                 </thead>
@@ -102,11 +105,11 @@ export default function SubscriptionPage() {
                     const selected = groupIds.includes(g.id);
                     return (
                       <tr key={g.id}>
-                        <td className={td}>{g.location}</td>
-                        <td className={td}>{g.dayLabel} {g.start} - {g.end}</td>
+                        <td className={td}>{x.location(g.location)}</td>
+                        <td className={td}>{x.groupDay(g)} {x.time(g.start)} - {x.time(g.end)}</td>
                         <td className={td}>
                           <button onClick={() => pickGroup(g.id)} className={selected ? btnPrimary : btnOutline}>
-                            {selected ? "Selected" : "Select"}
+                            {selected ? t("sp.selected") : t("sp.select")}
                           </button>
                         </td>
                       </tr>
@@ -117,9 +120,9 @@ export default function SubscriptionPage() {
             </div>
           </div>
 
-          <Panel title="3. First session and summary" className="h-fit">
+          <Panel title={t("sp.sub.step3")} className="h-fit">
             <label className="text-sm font-semibold text-primary dark:text-slate-200">
-              Start from
+              {t("sp.sub.startFrom")}
               <input
                 type="date"
                 min={minDate || undefined}
@@ -129,30 +132,30 @@ export default function SubscriptionPage() {
               />
             </label>
             <dl className="mt-4 divide-y divide-sky-100 text-sm text-primary dark:divide-slate-800 dark:text-slate-100">
-              <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500 dark:text-slate-400">Package</dt><dd className="font-bold">{pkg} sessions</dd></div>
+              <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500 dark:text-slate-400">{t("sp.package")}</dt><dd className="font-bold">{t("sp.sessionsN", { n: pkg })}</dd></div>
               <div className="flex justify-between gap-3 py-2">
-                <dt className="text-gray-500 dark:text-slate-400">{need === 2 ? "Groups" : "Group"}</dt>
+                <dt className="text-gray-500 dark:text-slate-400">{need === 2 ? t("sp.groups") : t("sp.group")}</dt>
                 <dd className="text-end font-bold">
-                  {chosen.length ? chosen.map((g) => <span key={g.id} className="block">{groupLabel(g)}</span>) : "-"}
+                  {chosen.length ? chosen.map((g) => <span key={g.id} className="block">{x.groupLabel(g)}</span>) : "-"}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500 dark:text-slate-400">First session</dt><dd className="font-bold">{sessions.length ? fmtDate(sessionDate(sessions[0])) : "-"}</dd></div>
-              <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500 dark:text-slate-400">Last session</dt><dd className="font-bold">{sessions.length ? fmtDate(sessionDate(sessions[sessions.length - 1])) : "-"}</dd></div>
-              <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500 dark:text-slate-400">Valid until</dt><dd className="font-bold">{sessions.length ? fmtShort(validUntil(draft)) : "-"}</dd></div>
+              <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500 dark:text-slate-400">{t("sp.sub.firstSession")}</dt><dd className="font-bold">{sessions.length ? x.fmtDate(sessionDate(sessions[0])) : "-"}</dd></div>
+              <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500 dark:text-slate-400">{t("sp.lastSession")}</dt><dd className="font-bold">{sessions.length ? x.fmtDate(sessionDate(sessions[sessions.length - 1])) : "-"}</dd></div>
+              <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500 dark:text-slate-400">{t("sp.validUntil")}</dt><dd className="font-bold">{sessions.length ? x.fmtShort(validUntil(draft)) : "-"}</dd></div>
             </dl>
             <button className={`${btnPrimary} mt-4 w-full py-3`} disabled={!complete || !date} onClick={confirm}>
-              Confirm subscription
+              {t("sp.sub.confirmBtn")}
             </button>
             {!complete && (
               <p className="mt-2 text-sm text-amber-700 dark:text-amber-400">
-                Select {need === 2 ? "2 groups" : "1 group"} to continue.
+                {need === 2 ? t("sp.sub.selectN2") : t("sp.sub.selectN1")}
               </p>
             )}
           </Panel>
         </div>
 
         <p className="rounded-xl border border-dashed border-sky-300 p-3 text-sm text-gray-600 dark:border-slate-700 dark:bg-[#070d19] dark:text-slate-400">
-          4 sessions are one session a week. 8 sessions are two sessions a week. You can choose any groups, on any days.
+          {t("sp.sub.footer")}
         </p>
       </div>
     </SwimmerLayout>

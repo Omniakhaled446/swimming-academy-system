@@ -108,6 +108,9 @@ const en = {
   "profile.errEmail": "Please enter a valid email address.",
   "profile.errPhone": "Please enter a valid phone number (digits only).",
   "profile.errBirthday": "Please enter your birthday.",
+  "profile.errSave": "Could not save your information. Please try again.",
+  "profile.emailLocked": "The email is your login and can't be changed here.",
+  "profile.saving": "Saving...",
 
   // feedback and group message
   "fb.level": "Level",
@@ -249,6 +252,9 @@ const ar: Record<CoachKey, string> = {
   "profile.errEmail": "من فضلك اكتب بريداً إلكترونياً صحيحاً.",
   "profile.errPhone": "من فضلك اكتب رقم هاتف صحيح (أرقام فقط).",
   "profile.errBirthday": "من فضلك اكتب تاريخ ميلادك.",
+  "profile.errSave": "تعذّر حفظ بياناتك. حاول مرة أخرى.",
+  "profile.emailLocked": "البريد الإلكتروني هو حساب دخولك ولا يمكن تغييره من هنا.",
+  "profile.saving": "جارٍ الحفظ...",
 
   "fb.level": "المستوى",
   "fb.progressToward": "التقدم نحو {level}",

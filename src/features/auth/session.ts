@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { loginCoach, logoutCoach } from "@/lib/coach/session";
 import { getSupabase } from "@/lib/supabase/client";
 import type { UserRole } from "@/types";
 
@@ -165,8 +164,6 @@ export async function login(email: string, password: string): Promise<LoginResul
     return { ok: false, reason: "unsupported" };
   }
 
-  if (built.role === "coach") loginCoach(built.name);
-
   loadToken++;
   setState({ status: "authenticated", session: built });
   return { ok: true, role: built.role };
@@ -197,7 +194,6 @@ export async function registerSwimmer(
 }
 
 export async function logout() {
-  logoutCoach();
   await getSupabase().auth.signOut({ scope: "local" });
   loadToken++;
   setState(ANONYMOUS);

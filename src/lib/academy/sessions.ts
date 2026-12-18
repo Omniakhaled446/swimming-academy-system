@@ -5,8 +5,8 @@
 // changes (it will read from Supabase); the pages keep calling the same functions.
 
 import type { SessionEnrollment, TrainingSession } from "@/types";
-import { GROUPS, VALID_DAYS, addDays, parseISO, toISO } from "@/components/swimmer/swimmerData";
-import type { Group, Subscription as PortalSubscription } from "@/components/swimmer/swimmerData";
+import { GROUPS, VALID_DAYS, addDays, parseISO, timeLabel, toISO } from "@/components/swimmer/swimmerData";
+import type { Group, Lang, Subscription as PortalSubscription } from "@/components/swimmer/swimmerData";
 
 // TEMPORARY: the Admin will decide these. Change them here only.
 export const TEMP_CAPACITY = 10;
@@ -95,9 +95,10 @@ export function sessionDate(session: TrainingSession): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
 
-// "08:00 AM - 09:00 AM"
-export function fmtTimeRange(session: TrainingSession): string {
-  const f = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+// "08:00 AM - 09:00 AM" (or "08:00 ص - 09:00 ص" when the language is Arabic)
+export function fmtTimeRange(session: TrainingSession, lang: Lang = "en"): string {
+  const f = (iso: string) =>
+    timeLabel(new Date(iso).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }), lang);
   return `${f(session.startsAt)} - ${f(session.endsAt)}`;
 }
 

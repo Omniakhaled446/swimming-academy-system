@@ -32,14 +32,47 @@ export type Subscription = {
 // 4 sessions = 1 session a week, 8 sessions = 2 sessions a week
 export const daysPerWeek = (pkg: number) => (pkg >= 8 ? 2 : 1);
 
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const FULL_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// Display language for dates and labels. Stored data (ids, ISO dates, group names) never changes;
+// only what the swimmer reads is translated.
+export type Lang = "ar" | "en";
 
-export const fmtDate = (d: Date) => `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-export const fmtShort = (d: Date) => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-export const fmtLong = (d: Date) => `${FULL_DAYS[d.getDay()]} | ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-export const groupLabel = (g: Group) => `${g.location} | ${g.dayLabel} ${g.start}`;
+const DAYS: Record<Lang, string[]> = {
+  en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  ar: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
+};
+const FULL_DAYS: Record<Lang, string[]> = {
+  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  ar: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
+};
+const MONTHS: Record<Lang, string[]> = {
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  ar: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
+};
+
+// Club names as shown to an Arabic reader (the English names stay the stored values)
+const LOCATIONS_AR: Record<string, string> = {
+  Montaza: "المنتزه",
+  "Sidi Gaber Railway Club": "نادي السكة الحديد بسيدي جابر",
+  "Green Plaza Club": "نادي جرين بلازا",
+  "Smouha Youth Center": "مركز شباب سموحة",
+};
+
+export const locationName = (name: string, lang: Lang = "en") =>
+  lang === "ar" ? (LOCATIONS_AR[name] ?? name) : name;
+
+// "08:00 AM" -> "08:00 ص" for Arabic
+export const timeLabel = (label: string, lang: Lang = "en") =>
+  lang === "ar" ? label.replace(/\s*AM\b/i, " ص").replace(/\s*PM\b/i, " م") : label;
+
+export const fmtDate = (d: Date, lang: Lang = "en") =>
+  `${DAYS[lang][d.getDay()]} ${d.getDate()} ${MONTHS[lang][d.getMonth()]} ${d.getFullYear()}`;
+export const fmtShort = (d: Date, lang: Lang = "en") =>
+  `${d.getDate()} ${MONTHS[lang][d.getMonth()]} ${d.getFullYear()}`;
+export const fmtLong = (d: Date, lang: Lang = "en") =>
+  `${FULL_DAYS[lang][d.getDay()]} | ${d.getDate()} ${MONTHS[lang][d.getMonth()]} ${d.getFullYear()}`;
+export const groupDay = (g: Group, lang: Lang = "en") => DAYS[lang][g.weekday];
+export const groupLabel = (g: Group, lang: Lang = "en") =>
+  `${locationName(g.location, lang)} | ${groupDay(g, lang)} ${timeLabel(g.start, lang)}`;
 
 export function parseISO(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);

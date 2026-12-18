@@ -1,10 +1,10 @@
 "use client";
 
 import { Fragment, ReactNode, Suspense, useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { logout } from "@/features/auth/session";
-import { logoutCoach, useCurrentCoach } from "@/lib/coach/session";
+import { useCurrentCoach } from "@/lib/coach/session";
 import { useCoachT } from "@/lib/coach/i18n";
 
 const coachMenu = [
@@ -20,21 +20,14 @@ export default function CoachDashboardLayout({
 }: {
   children: ReactNode;
 }) {
-  const pathname = usePathname();
   const router = useRouter();
   const coach = useCurrentCoach();
   const { t } = useCoachT();
 
-  const isLoginPage = pathname === "/coach/login";
-  const mustLogin = !isLoginPage && coach === null;
-
+  // Not signed in as a coach: go to the shared sign-in. (The proxy already does this on the server.)
   useEffect(() => {
-    if (mustLogin) router.replace("/coach/login");
-  }, [mustLogin, router]);
-
-  if (isLoginPage) {
-    return <>{children}</>;
-  }
+    if (coach === null) router.replace("/login");
+  }, [coach, router]);
 
   return (
     <DashboardLayout
@@ -43,7 +36,6 @@ export default function CoachDashboardLayout({
       role={t("role.coach")}
       complaintsHref="/coach/complaints"
       onLogout={async () => {
-        logoutCoach();
         await logout();
         router.replace("/login");
       }}

@@ -3,40 +3,45 @@
 import { FormEvent, useState } from "react";
 import SwimmerLayout from "@/components/swimmer/SwimmerLayout";
 import { useSwimmerProfile } from "@/components/swimmer/SwimmerProfileContext";
-import { fmtShort, getGroups, groupLabel } from "@/components/swimmer/swimmerData";
+import { getGroups } from "@/components/swimmer/swimmerData";
+import { useSwimmerText } from "@/components/swimmer/useSwimmerText";
 import { validUntil } from "@/lib/academy/sessions";
 import { PageHeader, Panel, btnOutline, btnPrimary, inputCls } from "@/components/swimmer/ui";
 import { calculateAge, todayISO } from "@/lib/age";
+import type { TranslationKey } from "@/lib/i18n";
 
-const fields = [
-  { key: "name", label: "Full name", type: "text" },
-  { key: "dateOfBirth", label: "Date of birth", type: "date" },
-  { key: "email", label: "Email", type: "email" },
-  { key: "phone", label: "Phone (WhatsApp)", type: "tel" },
-] as const;
+const fields: { key: "name" | "dateOfBirth" | "email" | "phone"; label: TranslationKey; type: string }[] = [
+  { key: "name", label: "sp.prof.fullName", type: "text" },
+  { key: "dateOfBirth", label: "sp.prof.dob", type: "date" },
+  { key: "email", label: "sp.prof.email", type: "email" },
+  { key: "phone", label: "sp.prof.phone", type: "tel" },
+];
 
 const noPassword = { next: "", confirm: "" };
 
 export default function ProfilePage() {
   const { ready, profile, subscription, setProfile, notes } = useSwimmerProfile();
+  const x = useSwimmerText();
+  const { t } = x;
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState(profile);
   const [password, setPassword] = useState(noPassword);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  // keys, not texts: the message is translated when it is shown, so it follows the language switch
+  const [error, setError] = useState<TranslationKey | "">("");
+  const [notice, setNotice] = useState<TranslationKey | "">("");
 
-  if (!ready) return <SwimmerLayout><p className="text-gray-500 dark:text-slate-400">Loading...</p></SwimmerLayout>;
+  if (!ready) return <SwimmerLayout><p className="text-gray-500 dark:text-slate-400">{t("common.loading")}</p></SwimmerLayout>;
 
   const groups = subscription ? getGroups(subscription) : [];
-  const academy = [
-    ["Level", profile.level],
-    ["Group", groups.length ? groups.map(groupLabel).join(" + ") : "Not chosen yet"],
-    ["My captain", notes[0]?.captain ?? "Not assigned yet"],
+  const academy: [string, string][] = [
+    [t("sp.level"), x.level(profile.level)],
+    [t("sp.group"), groups.length ? groups.map((g) => x.groupLabel(g)).join(" + ") : t("sp.prof.notChosen")],
+    [t("sp.prof.myCaptain"), notes[0]?.captain ?? t("sp.notAssigned")],
     [
-      "Subscription",
+      t("sp.prof.subscription"),
       subscription
-        ? `${subscription.packageSessions} sessions | until ${fmtShort(validUntil(subscription))}`
-        : "No subscription yet",
+        ? t("sp.prof.subLine", { n: subscription.packageSessions, date: x.fmtShort(validUntil(subscription)) })
+        : t("sp.prof.noSub"),
     ],
   ];
 
@@ -50,25 +55,37 @@ export default function ProfilePage() {
 
   const save = (e: FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.phone) return setError("Name, email and phone can't be empty.");
+    if (!form.name || !form.email || !form.phone) return setError("sp.prof.errEmpty");
     const wantsPassword = password.next !== "" || password.confirm !== "";
-    if (wantsPassword && password.next.length < 8) return setError("The new password needs at least 8 characters.");
-    if (wantsPassword && password.next !== password.confirm) return setError("The two passwords don't match.");
+    if (wantsPassword && password.next.length < 8) return setError("sp.prof.errPwShort");
+    if (wantsPassword && password.next !== password.confirm) return setError("sp.prof.errPwMismatch");
 
+    setError("");
     setProfile(form); // TODO: PATCH to your API
     // TODO: send the new password to your API. Never keep it in localStorage.
-    setNotice(wantsPassword ? "Your details were saved. The password is not changed yet: it needs the server." : "Changes saved.");
+    setNotice(wantsPassword ? "sp.prof.savedPw" : "sp.prof.saved");
     setEditing(false);
   };
+
+  const accountRows: [string, string][] = [
+    [t("sp.prof.fullName"), profile.name],
+    [
+      t("sp.prof.dob"),
+      profile.dateOfBirth ? `${profile.dateOfBirth} (${t("sp.prof.years", { n: calculateAge(profile.dateOfBirth) ?? "-" })})` : "",
+    ],
+    [t("sp.prof.email"), profile.email],
+    [t("sp.prof.phone"), profile.phone],
+    [t("sp.prof.password"), "••••••••"],
+  ];
 
   return (
     <SwimmerLayout>
       <div className="space-y-6">
-        <PageHeader title="My Profile" description="Manage your personal information" />
+        <PageHeader title={t("sp.prof.title")} description={t("sp.prof.desc")} />
 
         {notice && (
           <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-1 dark:ring-emerald-900/60">
-            {notice}
+            {t(notice)}
           </p>
         )}
 
@@ -80,17 +97,17 @@ export default function ProfilePage() {
             <p className="mt-4 text-lg font-bold text-primary dark:text-slate-100">{profile.name}</p>
             <p className="break-all text-sm text-gray-500 dark:text-slate-400">{profile.email}</p>
             {!editing && (
-              <button className={`${btnPrimary} mt-4`} onClick={startEditing}>Edit Profile</button>
+              <button className={`${btnPrimary} mt-4`} onClick={startEditing}>{t("sp.prof.editBtn")}</button>
             )}
           </Panel>
 
           {editing ? (
-            <Panel title="Edit profile">
+            <Panel title={t("sp.prof.editTitle")}>
               <form onSubmit={save} className="space-y-4" noValidate>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {fields.map(({ key, label, type }) => (
                     <label key={key} className="text-sm font-semibold text-primary dark:text-slate-200">
-                      {label}
+                      {t(label)}
                       <input
                         type={type}
                         max={type === "date" ? todayISO() : undefined}
@@ -101,18 +118,18 @@ export default function ProfilePage() {
                     </label>
                   ))}
                   <label className="text-sm font-semibold text-primary dark:text-slate-200">
-                    New password
+                    {t("sp.prof.newPassword")}
                     <input
                       type="password"
                       autoComplete="new-password"
-                      placeholder="Leave empty to keep it"
+                      placeholder={t("sp.prof.keepEmpty")}
                       className={`${inputCls} mt-1 font-normal`}
                       value={password.next}
                       onChange={(e) => setPassword({ ...password, next: e.target.value })}
                     />
                   </label>
                   <label className="text-sm font-semibold text-primary dark:text-slate-200">
-                    Confirm new password
+                    {t("sp.prof.confirmPassword")}
                     <input
                       type="password"
                       autoComplete="new-password"
@@ -124,25 +141,19 @@ export default function ProfilePage() {
                 </div>
                 {error && (
                   <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/60 dark:text-red-300 dark:ring-1 dark:ring-red-900/60">
-                    {error}
+                    {t(error)}
                   </p>
                 )}
                 <div className="flex flex-wrap gap-3">
-                  <button type="submit" className={btnPrimary}>Save changes</button>
-                  <button type="button" className={btnOutline} onClick={() => setEditing(false)}>Cancel</button>
+                  <button type="submit" className={btnPrimary}>{t("common.saveChanges")}</button>
+                  <button type="button" className={btnOutline} onClick={() => setEditing(false)}>{t("common.cancel")}</button>
                 </div>
               </form>
             </Panel>
           ) : (
-            <Panel title="Account details">
+            <Panel title={t("sp.prof.accountDetails")}>
               <dl className="space-y-3 rounded-xl bg-sky-50/70 p-4 text-sm text-primary dark:bg-[#070d19] dark:text-slate-100 dark:ring-1 dark:ring-slate-800">
-                {[
-                  ["Full name", profile.name],
-                  ["Date of birth", profile.dateOfBirth ? `${profile.dateOfBirth} (${calculateAge(profile.dateOfBirth) ?? "-"} years)` : ""],
-                  ["Email", profile.email],
-                  ["Phone (WhatsApp)", profile.phone],
-                  ["Password", "••••••••"],
-                ].map(([k, v]) => (
+                {accountRows.map(([k, v]) => (
                   <div key={k}>
                     <dt className="font-bold">{k}</dt>
                     <dd className="break-all text-gray-500 dark:text-slate-400">{v || "-"}</dd>
@@ -153,7 +164,7 @@ export default function ProfilePage() {
           )}
         </div>
 
-        <Panel title="Academy details">
+        <Panel title={t("sp.prof.academyDetails")}>
           <dl className="divide-y divide-sky-100 text-sm text-primary dark:divide-slate-800 dark:text-slate-100">
             {academy.map(([k, v]) => (
               <div key={k} className="flex justify-between gap-3 py-2.5">
@@ -162,7 +173,7 @@ export default function ProfilePage() {
               </div>
             ))}
           </dl>
-          <p className="mt-3 text-xs text-gray-400 dark:text-slate-500">These details are read-only. Changes are made by your captain or Admin.</p>
+          <p className="mt-3 text-xs text-gray-400 dark:text-slate-500">{t("sp.prof.readOnly")}</p>
         </Panel>
       </div>
     </SwimmerLayout>

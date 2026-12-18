@@ -6,15 +6,14 @@ import { PageHeader, Panel, btnOutline, btnPrimary, inputCls } from "@/component
 import { useAttendance } from "@/lib/coach/attendance";
 import { toISO } from "@/components/swimmer/swimmerData";
 import {
-  saveProfile,
+  saveCoachProfile,
   useCurrentCoach,
-  StoredCoach,
+  type CurrentCoach,
 } from "@/lib/coach/session";
 import { useCoachT } from "@/lib/coach/i18n";
 
 const fields = [
   { key: "fullName", label: "profile.fullName", type: "text", placeholder: "Ahmed Mohamed" },
-  { key: "email", label: "profile.email", type: "email", placeholder: "coach@example.com" },
   { key: "phone", label: "profile.phone", type: "tel", placeholder: "01000000000" },
   { key: "birthday", label: "profile.birthday", type: "date", placeholder: "" },
 ] as const;
@@ -65,17 +64,17 @@ function CommitmentCard({ coachKey }: { coachKey: string }) {
   );
 }
 
-function ProfileForm({ coach }: { coach: StoredCoach }) {
+function ProfileForm({ coach }: { coach: CurrentCoach }) {
   const router = useRouter();
   const { t } = useCoachT();
   const [form, setForm] = useState({
     fullName: coach.fullName,
-    email: coach.email,
     phone: coach.phone,
     birthday: coach.birthday,
   });
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   // a new coach starts in the form
   const [editing, setEditing] = useState(!coach.completed);
 
@@ -84,23 +83,17 @@ function ProfileForm({ coach }: { coach: StoredCoach }) {
     setSaved(false);
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     const profile = {
       fullName: form.fullName.trim().replace(/\s+/g, " "),
-      email: form.email.trim(),
       phone: form.phone.trim(),
       birthday: form.birthday,
     };
 
     if (!/^[A-Za-z]+( [A-Za-z]+)+$/.test(profile.fullName)) {
       setError(t("profile.errName"));
-      return;
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) {
-      setError(t("profile.errEmail"));
       return;
     }
 
@@ -117,7 +110,14 @@ function ProfileForm({ coach }: { coach: StoredCoach }) {
     const firstTime = !coach.completed;
 
     setError("");
-    saveProfile(coach.key, profile);
+    setSaving(true);
+    const result = await saveCoachProfile(profile);
+    setSaving(false);
+
+    if (!result.ok) {
+      setError(t("profile.errSave"));
+      return;
+    }
 
     if (firstTime) {
       router.push("/coach");
@@ -192,12 +192,28 @@ function ProfileForm({ coach }: { coach: StoredCoach }) {
                     />
                   </label>
                 ))}
+                <label className="text-sm font-semibold text-primary dark:text-slate-200 sm:col-span-2">
+                  {t("profile.email")}
+                  <input
+                    name="email"
+                    type="email"
+                    readOnly
+                    disabled
+                    className={`${inputCls} mt-1 font-normal opacity-70`}
+                    value={coach.email}
+                  />
+                  <span className="mt-1 block text-xs font-normal text-gray-400 dark:text-slate-500">
+                    {t("profile.emailLocked")}
+                  </span>
+                </label>
               </div>
 
               {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/60 dark:text-red-300 dark:ring-1 dark:ring-red-900/60">{error}</p>}
 
               <div className="flex flex-wrap gap-3">
-                <button type="submit" className={btnPrimary}>{t("profile.save")}</button>
+                <button type="submit" className={btnPrimary} disabled={saving}>
+                  {saving ? t("profile.saving") : t("profile.save")}
+                </button>
                 {coach.completed && (
                   <button type="button" className={btnOutline} onClick={() => setEditing(false)}>
                     {t("profile.cancel")}
