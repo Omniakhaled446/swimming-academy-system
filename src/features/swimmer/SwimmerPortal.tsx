@@ -1,0 +1,89 @@
+"use client";
+
+import Card from "@/components/ui/Card";
+import StatCard from "@/components/shared/StatCard";
+import StatusBadge from "@/components/ui/statusBadge";
+import { daysLeft, getEffectiveStatus, getSubscriptionUsage } from "@/features/academy/rules";
+import { useAcademy, useToday } from "@/features/academy/store";
+import { useAuth } from "@/features/auth/session";
+import { datePart, timePart } from "@/lib/dates";
+import { formatDate, formatTime } from "@/lib/format";
+import { useTranslation } from "@/lib/i18n";
+
+export default function SwimmerPortal() {
+  const { t, language } = useTranslation();
+  const data = useAcademy();
+  const today = useToday();
+  const auth = useAuth();
+
+  const swimmerId = auth.status === "authenticated" ? auth.session.linkedId : undefined;
+  const swimmer = data.swimmers.find((s) => s.id === swimmerId);
+
+  if (!swimmer) {
+    return <p className="rounded-xl bg-orange-50 p-4 text-sm text-orange-700">{t("portal.noRecord")}</p>;
+  }
+
+  const coach = data.coaches.find((c) => c.id === swimmer.coachId);
+  const subscription = data.subscriptions
+    .filter((s) => s.swimmerId === swimmer.id)
+    .sort((a, b) => b.startDate.localeCompare(a.startDate))[0];
+  const usage = subscription ? getSubscriptionUsage(data, subscription) : null;
+  const status = subscription ? getEffectiveStatus(data, subscription, today) : null;
+
+  const upcoming = data.enrollments
+    .filter((e) => e.swimmerId === swimmer.id && (e.status === "booked" || e.status === "makeup_booked"))
+    .map((e) => data.trainingSessions.find((s) => s.id === e.trainingSessionId))
+    .filter((s): s is NonNullable<typeof s> => Boolean(s) && datePart(s!.startsAt) >= today)
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-primary">{t("portal.greeting", { name: swimmer.fullName })}</h1>
+        <p className="mt-1 text-sm text-gray-500">{t("portal.swimmerSubtitle")}</p>
+      </div>
+
+      {subscription && usage && status ? (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard title={t("common.status")} value={<StatusBadge status={status} />} icon="📋" />
+            <StatCard title={t("subs.used")} value={`${usage.used}/${usage.total}`} icon="✅" />
+            <StatCard title={t("subs.remaining")} value={usage.remaining} icon="🏊" />
+            <StatCard
+              title={t("subs.expiryDate")}
+              value={formatDate(subscription.endDate, language)}
+              description={status === "active" ? t("subs.daysLeft", { count: daysLeft(subscription, today) }) : undefined}
+              icon="⏰"
+            />
+          </div>
+        </>
+      ) : (
+        <p className="rounded-xl bg-surface p-4 text-sm text-primary">{t("swimmers.noSubscription")}</p>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card title={t("swimmers.coach")}>
+          <p className="text-sm font-semibold text-gray-700">{coach?.fullName ?? "—"}</p>
+          {coach && <p dir="ltr" className="mt-1 text-start text-sm text-gray-500">{coach.phone}</p>}
+        </Card>
+
+        <Card title={t("portal.upcomingSessions")}>
+          {upcoming.length === 0 ? (
+            <p className="text-sm text-gray-400">{t("coaches.noUpcoming")}</p>
+          ) : (
+            <ul className="space-y-2">
+              {upcoming.map((s) => (
+                <li key={s.id} className="flex justify-between gap-2 rounded-xl border border-gray-100 px-3 py-2 text-sm">
+                  <span className="font-medium text-gray-700">{s.title}</span>
+                  <span className="text-gray-500">
+                    {formatDate(datePart(s.startsAt), language)} · {formatTime(timePart(s.startsAt), language)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+}

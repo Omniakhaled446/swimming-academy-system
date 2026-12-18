@@ -1,0 +1,48 @@
+import type { Subscription } from "../types/subscription";
+
+export const subscriptions: Subscription[] = [
+  {
+    id: 1,
+    swimmerName: "Ahmed Mohamed",
+    subscriptionNumber: "SUB-001",
+    startDate: "2026-12-01",
+    endDate: "2027-01-05",
+    totalSessions: 4,
+    usedSessions: 2,
+    remainingSessions: 2,
+    status: "active",
+  },
+  {
+    id: 2,
+    swimmerName: "Sara Ali",
+    subscriptionNumber: "SUB-002",
+    startDate: "2026-10-20",
+    endDate: "2026-11-24",
+    totalSessions: 4,
+    usedSessions: 4,
+    remainingSessions: 0,
+    status: "expired",
+  },
+  {
+    id: 3,
+    swimmerName: "Omar Hassan",
+    subscriptionNumber: "SUB-003",
+    startDate: "2026-12-10",
+    endDate: "2027-01-14",
+    totalSessions: 4,
+    usedSessions: 1,
+    remainingSessions: 3,
+    status: "active",
+  },
+  {
+    id: 4,
+    swimmerName: "Mariam Ahmed",
+    subscriptionNumber: "SUB-004",
+    startDate: "2026-12-14",
+    endDate: "2027-01-18",
+    totalSessions: 4,
+    usedSessions: 0,
+    remainingSessions: 4,
+    status: "pending",
+  },
+];

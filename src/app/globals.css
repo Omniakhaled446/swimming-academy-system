@@ -1,26 +1,63 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Academy Brand Colors */
+  --primary: #0b3556;
+  --secondary: #137c9c;
+  --accent: #20b8b0;
+  --light-accent: #75d5e5;
+
+  /* Backgrounds */
+  --surface: #dff1f8;
+  --background: #eef7fc;
+  --foreground: #0b3556;
+
+  /* Status Colors */
+  --success: #16a36a;
+  --warning: #e9a23b;
+  --danger: #dc5555;
 }
 
+/* stylelint-disable at-rule-no-unknown */
+/* css-lint-disable unknownAtRules */
 @theme inline {
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-light-accent: var(--light-accent);
+
+  --color-surface: var(--surface);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-cairo);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html[lang="en"] body {
+  font-family: var(--font-inter), var(--font-cairo), Arial, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-cairo), Arial, sans-serif;
+  margin: 0;
 }

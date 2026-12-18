@@ -1,0 +1,71 @@
+"use client";
+
+import { useState } from "react";
+import { PageHeader, Panel, btnPrimary, inputCls } from "@/components/swimmer/ui";
+import { useCoachT } from "@/lib/coach/i18n";
+
+// Design only for now: nothing is saved or sent until the database is connected.
+export default function ComplaintForm() {
+  const { t } = useCoachT();
+  const [subject, setSubject] = useState("");
+  const [details, setDetails] = useState("");
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+
+    if (!subject.trim() || !details.trim()) {
+      setError(t("cp.error"));
+      return;
+    }
+
+    // TODO: POST to your API
+    setError("");
+    setNotice(t("cp.notice"));
+  }
+
+  const edit = (set: (value: string) => void) => (value: string) => {
+    set(value);
+    setNotice("");
+    setError("");
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-2xl space-y-5">
+      <PageHeader title={t("cp.title")} description={t("cp.desc")} />
+
+      <Panel>
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <label className="block text-sm font-semibold text-primary">
+            {t("cp.subject")}
+            <input
+              className={`${inputCls} mt-1 font-normal`}
+              placeholder={t("cp.subjectPh")}
+              value={subject}
+              onChange={(e) => edit(setSubject)(e.target.value)}
+            />
+          </label>
+
+          <label className="block text-sm font-semibold text-primary">
+            {t("cp.details")}
+            <textarea
+              rows={7}
+              className={`${inputCls} mt-1 resize-y font-normal`}
+              placeholder={t("cp.detailsPh")}
+              value={details}
+              onChange={(e) => edit(setDetails)(e.target.value)}
+            />
+          </label>
+
+          {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+          {notice && <p role="status" className="rounded-lg bg-sky-50 p-3 text-sm text-primary">{notice}</p>}
+
+          <button type="submit" className={`${btnPrimary} w-full py-3 sm:w-auto`}>
+            {t("cp.send")}
+          </button>
+        </form>
+      </Panel>
+    </div>
+  );
+}

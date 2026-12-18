@@ -1,0 +1,228 @@
+"use client";
+
+import { useState, type FormEvent, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
+import { Badge } from "@/components/ui/statusBadge";
+import { useToast } from "@/components/shared/Toast";
+import { updateAdminProfile } from "@/features/academy/actions";
+import { useAcademy } from "@/features/academy/store";
+import { changePassword, logout, updateSessionName, useAuth } from "@/features/auth/session";
+import { formatDate, formatDateTime } from "@/lib/format";
+import { useTranslation, type Language } from "@/lib/i18n";
+import { hasErrors, validateName, validatePhone, type FieldError } from "@/lib/validation";
+
+function Card({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+  return (
+    <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
+      <h2 className="text-lg font-bold text-primary">{title}</h2>
+      {description && <p className="mt-1 text-sm text-gray-500">{description}</p>}
+      <div className="mt-5">{children}</div>
+    </section>
+  );
+}
+
+function PersonalInfo() {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const { adminProfile } = useAcademy();
+
+  const [fullName, setFullName] = useState(adminProfile.fullName);
+  const [phone, setPhone] = useState(adminProfile.phone ?? "");
+  const [errors, setErrors] = useState<Record<string, FieldError>>({});
+  const err = (key: string) => (errors[key] ? t(errors[key]!) : undefined);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const next = { fullName: validateName(fullName), phone: validatePhone(phone) };
+    setErrors(next);
+    if (hasErrors(next)) return;
+
+    updateAdminProfile({ fullName, phone });
+    updateSessionName(fullName.trim());
+    toast.success(t("profile.saved"));
+  };
+
+  return (
+    <form onSubmit={submit} noValidate className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Input
+          name="fullName"
+          label={t("profile.fullName")}
+          required
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          error={err("fullName")}
+        />
+        <Input
+          name="phone"
+          type="tel"
+          label={t("common.phone")}
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          error={err("phone")}
+        />
+        <Input
+          name="email"
+          type="email"
+          label={t("common.email")}
+          value={adminProfile.email}
+          disabled
+          helperText={t("profile.emailLocked")}
+          readOnly
+        />
+      </div>
+      <div className="flex justify-end">
+        <Button type="submit">{t("common.saveChanges")}</Button>
+      </div>
+    </form>
+  );
+}
+
+function PasswordForm({ userId }: { userId: string }) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const [values, setValues] = useState({ current: "", next: "", confirm: "" });
+  const [errors, setErrors] = useState<Record<string, FieldError>>({});
+  const err = (key: string) => (errors[key] ? t(errors[key]!) : undefined);
+
+  const set = (key: keyof typeof values) => (value: string) =>
+    setValues((current) => ({ ...current, [key]: value }));
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const strong = values.next.length >= 8 && /[A-Za-z\u0600-\u06FF]/.test(values.next) && /\d/.test(values.next);
+    const next: Record<string, FieldError> = {
+      current: values.current ? undefined : "v.required",
+      next: !values.next ? "v.required" : !strong ? "v.passwordWeak" : values.next === values.current ? "v.passwordSame" : undefined,
+      confirm: values.confirm === values.next ? undefined : "v.passwordMismatch",
+    };
+    setErrors(next);
+    if (hasErrors(next)) return;
+
+    const result = changePassword(userId, values.current, values.next);
+    if (!result.ok) {
+      setErrors({ current: result.reason === "wrongCurrent" ? "v.passwordWrong" : "v.required" });
+      return;
+    }
+    setValues({ current: "", next: "", confirm: "" });
+    toast.success(t("profile.passwordChanged"));
+  };
+
+  return (
+    <form onSubmit={submit} noValidate className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="sm:col-span-2 sm:max-w-sm">
+          <Input
+            name="current"
+            type="password"
+            autoComplete="current-password"
+            label={t("profile.currentPassword")}
+            value={values.current}
+            onChange={(e) => set("current")(e.target.value)}
+            error={err("current")}
+          />
+        </div>
+        <Input
+          name="next"
+          type="password"
+          autoComplete="new-password"
+          label={t("profile.newPassword")}
+          helperText={t("profile.passwordHelp")}
+          value={values.next}
+          onChange={(e) => set("next")(e.target.value)}
+          error={err("next")}
+        />
+        <Input
+          name="confirm"
+          type="password"
+          autoComplete="new-password"
+          label={t("profile.confirmPassword")}
+          value={values.confirm}
+          onChange={(e) => set("confirm")(e.target.value)}
+          error={err("confirm")}
+        />
+      </div>
+      <div className="flex justify-end">
+        <Button type="submit">{t("profile.changePassword")}</Button>
+      </div>
+    </form>
+  );
+}
+
+export default function ProfileOverview() {
+  const { t, language, setLanguage } = useTranslation();
+  const router = useRouter();
+  const { adminProfile } = useAcademy();
+  const auth = useAuth();
+  const session = auth.status === "authenticated" ? auth.session : null;
+
+  const handleLogout = () => {
+    logout();
+    router.replace("/login");
+  };
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-3">
+      <div className="space-y-6 lg:col-span-1">
+        <section className="rounded-2xl border border-gray-100 bg-white p-6 text-center shadow-sm">
+          <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-primary text-4xl font-bold text-white">
+            {adminProfile.fullName.charAt(0).toUpperCase()}
+          </div>
+          <h2 className="mt-4 break-words text-xl font-bold text-primary">{adminProfile.fullName}</h2>
+          <p dir="ltr" className="mt-1 break-all text-sm text-gray-500">{adminProfile.email}</p>
+          <div className="mt-3 flex justify-center gap-2">
+            <Badge tone="info">{t("role.admin")}</Badge>
+            <Badge tone={adminProfile.isActive ? "success" : "neutral"}>
+              {t(adminProfile.isActive ? "status.active" : "status.inactive")}
+            </Badge>
+          </div>
+
+          <dl className="mt-6 space-y-3 border-t border-gray-100 pt-5 text-start text-sm">
+            <div className="flex justify-between gap-3">
+              <dt className="text-gray-500">{t("profile.memberSince")}</dt>
+              <dd className="font-semibold text-primary">{formatDate(adminProfile.createdAt, language)}</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-gray-500">{t("profile.lastLogin")}</dt>
+              <dd className="font-semibold text-primary">
+                {session?.loggedInAt ? formatDateTime(session.loggedInAt, language) : "—"}
+              </dd>
+            </div>
+          </dl>
+
+          <Button variant="danger" className="mt-6 w-full" onClick={handleLogout}>
+            {t("nav.logout")}
+          </Button>
+        </section>
+      </div>
+
+      <div className="space-y-6 lg:col-span-2">
+        <Card title={t("profile.personal")} description={t("profile.personalDescription")}>
+          <PersonalInfo key={adminProfile.updatedAt} />
+        </Card>
+
+        <Card title={t("profile.security")} description={t("profile.securityDescription")}>
+          <PasswordForm userId={session?.id ?? adminProfile.id} />
+        </Card>
+
+        <Card title={t("profile.preferences")}>
+          <div className="max-w-sm">
+            <Select
+              label={t("settings.languageLabel")}
+              placeholder={null}
+              value={language}
+              onChange={(e) => setLanguage(e.target.value as Language)}
+              options={[
+                { value: "ar", label: "العربية" },
+                { value: "en", label: "English" },
+              ]}
+            />
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}
