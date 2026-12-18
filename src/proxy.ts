@@ -1,57 +1,92 @@
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-
-/**
- * Server-side route protection (Next.js 16 "proxy", formerly middleware).
- *
- * Redirects visitors without a role cookie to /login and keeps each role in
- * its own area. The cookie is set by the demo login and is not tamper-proof:
- * replace it with Supabase Auth session checks before going to production.
- */
-const ROLE_COOKIE = "swimming-academy-role";
 
 type Role = "admin" | "coach" | "swimmer";
 
 const home: Record<Role, string> = {
   admin: "/",
   coach: "/coach",
-  swimmer: "/swimmer",
+  swimmer: "/swimmer/dashboard",
 };
 
-const isRole = (value: string | undefined): value is Role =>
+const isRole = (value: unknown): value is Role =>
   value === "admin" || value === "coach" || value === "swimmer";
 
 const inArea = (pathname: string, area: string) =>
   pathname === area || pathname.startsWith(`${area}/`);
 
-export function proxy(request: NextRequest) {
+const publicPaths = ["/login", "/register"];
+
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const cookie = request.cookies.get(ROLE_COOKIE)?.value;
-  const role = isRole(cookie) ? cookie : null;
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) {
+    throw new Error(
+      "Missing Supabase settings: set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.local, then restart the dev server."
+    );
+  }
+
+  let response = NextResponse.next({ request });
+
+  const supabase = createServerClient(url, key, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet, headers) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) =>
+          response.cookies.set(name, value, options)
+        );
+        Object.entries(headers ?? {}).forEach(([header, value]) =>
+          response.headers.set(header, value)
+        );
+      },
+    },
+  });
+
+  const redirectTo = (path: string) => {
+    const redirect = NextResponse.redirect(new URL(path, request.url));
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    return redirect;
+  };
+
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+
+  let role: Role | null = null;
+  if (userId) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role, is_active")
+      .eq("id", userId)
+      .maybeSingle();
+    if (profile?.is_active && isRole(profile.role)) role = profile.role;
+  }
 
   if (!role) {
-    if (pathname === "/login") return NextResponse.next();
-    return NextResponse.redirect(new URL("/login", request.url));
+    if (publicPaths.includes(pathname)) return response;
+    return redirectTo("/login");
   }
 
-  if (pathname === "/login") {
-    return NextResponse.redirect(new URL(home[role], request.url));
-  }
+  if (publicPaths.includes(pathname)) return redirectTo(home[role]);
 
-  // "/coaches" and "/swimmers" belong to the admin area, so match exact segments.
   const area: Role = inArea(pathname, "/coach")
     ? "coach"
     : inArea(pathname, "/swimmer")
       ? "swimmer"
       : "admin";
 
-  if (area !== role) {
-    return NextResponse.redirect(new URL(home[role], request.url));
-  }
+  if (area !== role) return redirectTo(home[role]);
 
-  return NextResponse.next();
+  return response;
 }
 
 export const config = {
-  // Skip Next internals and any file with an extension (images, fonts, ...).
   matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)"],
 };

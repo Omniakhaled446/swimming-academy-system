@@ -1,15 +1,34 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Logo } from "@/components/layout/Icons";
 import LanguageToggle from "@/components/layout/LanguageToggle";
 import { useTranslation } from "@/lib/i18n";
-import { login, roleHome, setRoleCookie, useAuth } from "../session";
+import { login, roleHome, useAuth } from "../session";
+
+const authCopy = {
+  ar: {
+    pending: "حسابك قيد المراجعة، في انتظار موافقة الإدارة.",
+    noAccount: "ليس لديك حساب؟",
+    register: "سجّل كسباح جديد",
+  },
+  en: {
+    pending: "Your account is under review and awaiting admin approval.",
+    noAccount: "Don't have an account?",
+    register: "Register as a swimmer",
+  },
+} as const;
 
 export default function LoginForm() {
   const router = useRouter();
   const { t } = useTranslation();
+  const lang =
+    typeof document !== "undefined" && document.documentElement.lang.toLowerCase().startsWith("en")
+      ? "en"
+      : "ar";
+  const text = lang === "en" ? authCopy.en : authCopy.ar;
   const auth = useAuth();
 
   const [email, setEmail] = useState("");
@@ -18,16 +37,15 @@ export default function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // Already signed in: go straight to the role's home page.
   const sessionRole = auth.status === "authenticated" ? auth.session.role : null;
   useEffect(() => {
     if (sessionRole) {
-      setRoleCookie(sessionRole);
       router.replace(roleHome[sessionRole]);
+      router.refresh();
     }
   }, [sessionRole, router]);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
 
@@ -37,15 +55,16 @@ export default function LoginForm() {
     }
 
     setIsLoading(true);
-    const result = login(email, password);
+    const result = await login(email, password);
 
     if (!result.ok) {
-      setError(t("login.invalid"));
+      setError(result.reason === "pending" ? text.pending : t("login.invalid"));
       setIsLoading(false);
       return;
     }
 
     router.replace(roleHome[result.role]);
+    router.refresh();
   };
 
   const inputClass =
@@ -125,6 +144,13 @@ export default function LoginForm() {
           {isLoading ? t("login.signingIn") : t("login.submit")}
         </button>
       </form>
+
+      <div className="mt-5 text-center text-sm text-gray-500">
+        {text.noAccount}{" "}
+        <Link href="/register" className="font-semibold text-secondary hover:text-primary">
+          {text.register}
+        </Link>
+      </div>
 
       <p className="mt-6 text-center text-xs leading-5 text-gray-400">
         {t("app.fullName")}

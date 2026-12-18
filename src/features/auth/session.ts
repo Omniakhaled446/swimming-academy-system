@@ -1,45 +1,28 @@
 "use client";
 
-/**
- * Demo authentication (browser only).
- *
- * - The session lives in localStorage and is what the UI reads.
- * - A small role cookie lets `src/proxy.ts` redirect on the server before a
- *   page renders. It can be forged from the browser, so this is NOT real
- *   security. Production must use Supabase Auth + Row Level Security
- *   (see docs/Data-model.md §5).
- */
 import { useSyncExternalStore } from "react";
-import { nowTimestamp } from "@/lib/dates";
-import { sha256 } from "@/lib/sha256";
+import type { Session } from "@supabase/supabase-js";
+import { loginCoach, logoutCoach } from "@/lib/coach/session";
+import { getSupabase } from "@/lib/supabase/client";
 import type { UserRole } from "@/types";
-import { mockUsers } from "./data/mock-users";
-import type { AuthSession } from "./types/auth";
 
-export const SESSION_KEY = "swimming-academy-user";
-export const ROLE_COOKIE = "swimming-academy-role";
-const PASSWORD_KEY = "swimming-academy-passwords";
+type AuthSession = {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  linkedId?: string;
+  loggedInAt: string;
+};
 
 export const roleHome: Record<UserRole, string> = {
   admin: "/",
   coach: "/coach",
-  swimmer: "/swimmer",
+  swimmer: "/swimmer/dashboard",
 };
 
 const isRole = (value: unknown): value is UserRole =>
   value === "admin" || value === "coach" || value === "swimmer";
-
-/* ---------- role cookie (read by proxy.ts) ---------- */
-
-export function setRoleCookie(role: UserRole) {
-  document.cookie = `${ROLE_COOKIE}=${role}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
-}
-
-export function clearRoleCookie() {
-  document.cookie = `${ROLE_COOKIE}=; path=/; max-age=0; SameSite=Lax`;
-}
-
-/* ---------- session store ---------- */
 
 export type AuthState =
   | { status: "loading" }
@@ -49,155 +32,202 @@ export type AuthState =
 const LOADING: AuthState = { status: "loading" };
 const ANONYMOUS: AuthState = { status: "anonymous" };
 
+let state: AuthState = LOADING;
+let started = false;
+let loadToken = 0;
 const listeners = new Set<() => void>();
-let cachedRaw: string | null | undefined;
-let cachedState: AuthState = LOADING;
 
-function parse(raw: string | null): AuthState {
-  if (!raw) return ANONYMOUS;
-  try {
-    const value = JSON.parse(raw) as Partial<AuthSession>;
-    if (
-      typeof value.id === "string" &&
-      typeof value.name === "string" &&
-      typeof value.email === "string" &&
-      isRole(value.role)
-    ) {
-      return {
-        status: "authenticated",
-        session: {
-          id: value.id,
-          name: value.name,
-          email: value.email,
-          role: value.role,
-          linkedId: value.linkedId,
-          loggedInAt: value.loggedInAt ?? "",
-        },
-      };
-    }
-  } catch {
-    /* fall through */
-  }
-  return ANONYMOUS;
+const sameState = (a: AuthState, b: AuthState) =>
+  a.status === b.status &&
+  (a.status !== "authenticated" ||
+    (b.status === "authenticated" &&
+      a.session.id === b.session.id &&
+      a.session.role === b.session.role &&
+      a.session.name === b.session.name &&
+      a.session.email === b.session.email &&
+      a.session.linkedId === b.session.linkedId));
+
+function setState(next: AuthState) {
+  if (sameState(state, next)) return;
+  state = next;
+  listeners.forEach((listener) => listener());
 }
 
-function getSnapshot(): AuthState {
-  let raw: string | null = null;
-  try {
-    raw = window.localStorage.getItem(SESSION_KEY);
-  } catch {
-    /* storage blocked: treat as signed out */
+async function buildSession(userId: string, email: string): Promise<AuthSession | null> {
+  const supabase = getSupabase();
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("full_name, role, is_active")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (!profile || !profile.is_active || !isRole(profile.role)) return null;
+
+  let linkedId: string | undefined;
+  if (profile.role === "coach") {
+    const { data } = await supabase
+      .from("coaches")
+      .select("id")
+      .eq("profile_id", userId)
+      .maybeSingle();
+    linkedId = data?.id ?? undefined;
+  } else if (profile.role === "swimmer") {
+    const { data } = await supabase
+      .from("swimmers")
+      .select("id")
+      .eq("profile_id", userId)
+      .maybeSingle();
+    linkedId = data?.id ?? undefined;
   }
-  if (raw !== cachedRaw) {
-    cachedRaw = raw;
-    cachedState = parse(raw);
+
+  return {
+    id: userId,
+    name: String(profile.full_name ?? ""),
+    email,
+    role: profile.role,
+    linkedId,
+    loggedInAt: new Date().toISOString(),
+  };
+}
+
+async function syncFrom(session: Session | null) {
+  const token = ++loadToken;
+
+  if (!session) {
+    setState(ANONYMOUS);
+    return;
   }
-  return cachedState;
+
+  const built = await buildSession(session.user.id, session.user.email ?? "");
+  if (token !== loadToken) return;
+
+  if (!built) {
+    await getSupabase().auth.signOut({ scope: "local" });
+    setState(ANONYMOUS);
+    return;
+  }
+  setState({ status: "authenticated", session: built });
+}
+
+function start() {
+  if (started || typeof window === "undefined") return;
+  started = true;
+  getSupabase().auth.onAuthStateChange((_event, session) => {
+    setTimeout(() => void syncFrom(session), 0);
+  });
 }
 
 function subscribe(listener: () => void) {
+  start();
   listeners.add(listener);
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === SESSION_KEY) listener();
-  };
-  window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
   };
 }
 
-const notify = () => listeners.forEach((listener) => listener());
-
 export function useAuth(): AuthState {
-  return useSyncExternalStore(subscribe, getSnapshot, () => LOADING);
+  return useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => LOADING
+  );
 }
-
-/* ---------- password handling (demo) ---------- */
-
-type PasswordMap = Record<string, string>;
-
-function readPasswords(): PasswordMap {
-  try {
-    return JSON.parse(window.localStorage.getItem(PASSWORD_KEY) ?? "{}") as PasswordMap;
-  } catch {
-    return {};
-  }
-}
-
-const hashPassword = (userId: string, password: string) =>
-  sha256(`${userId}:${password}`);
-
-function passwordMatches(userId: string, fallback: string, input: string): boolean {
-  const stored = readPasswords()[userId];
-  return stored ? stored === hashPassword(userId, input) : fallback === input;
-}
-
-/* ---------- actions ---------- */
 
 export type LoginResult =
   | { ok: true; role: UserRole }
-  | { ok: false };
+  | { ok: false; reason: "invalid" | "pending" | "unsupported" };
 
-export function login(email: string, password: string): LoginResult {
-  const user = mockUsers.find(
-    (item) =>
-      item.email.toLowerCase() === email.trim().toLowerCase() &&
-      passwordMatches(item.id, item.password, password)
-  );
-  if (!user) return { ok: false };
+export async function login(email: string, password: string): Promise<LoginResult> {
+  const supabase = getSupabase();
+  const cleanEmail = email.trim();
 
-  const session: AuthSession = {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    linkedId: user.linkedId,
-    loggedInAt: nowTimestamp(),
-  };
-  window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  setRoleCookie(user.role);
-  notify();
-  return { ok: true, role: user.role };
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: cleanEmail,
+    password,
+  });
+  if (error || !data.user) return { ok: false, reason: "invalid" };
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role, is_active")
+    .eq("id", data.user.id)
+    .maybeSingle();
+
+  if (profile && !profile.is_active) {
+    await supabase.auth.signOut({ scope: "local" });
+    return { ok: false, reason: "pending" };
+  }
+
+  const built = await buildSession(data.user.id, data.user.email ?? cleanEmail);
+  if (!built) {
+    await supabase.auth.signOut({ scope: "local" });
+    return { ok: false, reason: "unsupported" };
+  }
+
+  if (built.role === "coach") loginCoach(built.name);
+
+  loadToken++;
+  setState({ status: "authenticated", session: built });
+  return { ok: true, role: built.role };
 }
 
-export function logout() {
-  try {
-    window.localStorage.removeItem(SESSION_KEY);
-  } catch {
-    /* ignore */
-  }
-  clearRoleCookie();
-  notify();
+export type RegisterResult =
+  | { ok: true }
+  | { ok: false; message: string };
+
+export async function registerSwimmer(
+  fullName: string,
+  email: string,
+  password: string
+): Promise<RegisterResult> {
+  const supabase = getSupabase();
+  const { error } = await supabase.auth.signUp({
+    email: email.trim(),
+    password,
+    options: {
+      data: { full_name: fullName.trim() },
+    },
+  });
+
+  if (error) return { ok: false, message: error.message };
+
+  await supabase.auth.signOut({ scope: "local" });
+  return { ok: true };
+}
+
+export async function logout() {
+  logoutCoach();
+  await getSupabase().auth.signOut({ scope: "local" });
+  loadToken++;
+  setState(ANONYMOUS);
 }
 
 export type ChangePasswordResult =
   | { ok: true }
-  | { ok: false; reason: "wrongCurrent" | "notFound" };
+  | { ok: false; reason: "wrongCurrent" | "notFound" | "failed" };
 
-export function changePassword(
-  userId: string,
+export async function changePassword(
+  _userId: string,
   currentPassword: string,
   nextPassword: string
-): ChangePasswordResult {
-  const user = mockUsers.find((item) => item.id === userId);
-  if (!user) return { ok: false, reason: "notFound" };
-  if (!passwordMatches(user.id, user.password, currentPassword)) {
-    return { ok: false, reason: "wrongCurrent" };
-  }
-  const passwords = readPasswords();
-  passwords[user.id] = hashPassword(user.id, nextPassword);
-  window.localStorage.setItem(PASSWORD_KEY, JSON.stringify(passwords));
-  return { ok: true };
+): Promise<ChangePasswordResult> {
+  if (state.status !== "authenticated") return { ok: false, reason: "notFound" };
+  const supabase = getSupabase();
+
+  const { error: wrong } = await supabase.auth.signInWithPassword({
+    email: state.session.email,
+    password: currentPassword,
+  });
+  if (wrong) return { ok: false, reason: "wrongCurrent" };
+
+  const { error } = await supabase.auth.updateUser({ password: nextPassword });
+  return error ? { ok: false, reason: "failed" } : { ok: true };
 }
 
-/** Keep the stored display name in step with profile edits. */
-export function updateSessionName(name: string) {
-  const state = getSnapshot();
+export async function updateSessionName(name: string) {
   if (state.status !== "authenticated") return;
-  window.localStorage.setItem(
-    SESSION_KEY,
-    JSON.stringify({ ...state.session, name })
-  );
-  notify();
+  const { id } = state.session;
+  setState({ status: "authenticated", session: { ...state.session, name } });
+  await getSupabase().from("profiles").update({ full_name: name }).eq("id", id);
 }
