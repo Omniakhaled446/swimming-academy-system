@@ -37,20 +37,29 @@ type CoachSwimmerState = {
   error: boolean;
 };
 
+type SwimmerRelation = {
+  id: string;
+  full_name: string;
+  date_of_birth: string | null;
+  phone: string | null;
+  level: string | null;
+};
+
+type SessionRelation = {
+  title: string | null;
+  starts_at: string;
+  ends_at: string;
+  location: string | null;
+};
+
 type EnrollmentRow = {
-  swimmer: {
-    id: string;
-    full_name: string;
-    date_of_birth: string | null;
-    phone: string | null;
-    level: string | null;
-  } | null;
-  session: {
-    title: string | null;
-    starts_at: string;
-    ends_at: string;
-    location: string | null;
-  } | null;
+  swimmer: SwimmerRelation | null;
+  session: SessionRelation | null;
+};
+
+type RawEnrollmentRow = {
+  swimmer: SwimmerRelation | SwimmerRelation[] | null;
+  session: SessionRelation | SessionRelation[] | null;
 };
 
 type AssignedSwimmerRow = {
@@ -60,6 +69,11 @@ type AssignedSwimmerRow = {
   phone: string | null;
   level: string | null;
 };
+
+function firstOrNull<T>(value: T | T[] | null | undefined): T | null {
+  if (!value) return null;
+  return Array.isArray(value) ? (value[0] ?? null) : value;
+}
 
 function sessionTime(value: string) {
   return new Date(value).toLocaleTimeString("en-US", {
@@ -88,16 +102,16 @@ export function useCoachSwimmers(coachKey: string | undefined) {
         const supabase = getSupabase();
         const [{ data, error }, { data: assigned, error: assignedError }] = await Promise.all([
           supabase
-          .from("session_enrollments")
-          .select(`
-            swimmer:swimmers!session_enrollments_swimmer_id_fkey(
-              id, full_name, date_of_birth, phone, level
-            ),
-            session:training_sessions!session_enrollments_training_session_id_fkey(
-              title, starts_at, ends_at, location
-            )
-          `)
-          .neq("status", "cancelled"),
+            .from("session_enrollments")
+            .select(`
+              swimmer:swimmers!session_enrollments_swimmer_id_fkey(
+                id, full_name, date_of_birth, phone, level
+              ),
+              session:training_sessions!session_enrollments_training_session_id_fkey(
+                title, starts_at, ends_at, location
+              )
+            `)
+            .neq("status", "cancelled"),
           supabase
             .from("swimmers")
             .select("id, full_name, date_of_birth, phone, level")
@@ -108,7 +122,12 @@ export function useCoachSwimmers(coachKey: string | undefined) {
         if (assignedError) throw assignedError;
 
         const groups = new Map<string, CoachSwimmerGroup>();
-        const rows: EnrollmentRow[] = data ?? [];
+        const rawRows = (data ?? []) as RawEnrollmentRow[];
+        const rows: EnrollmentRow[] = rawRows.map((row) => ({
+          swimmer: firstOrNull(row.swimmer),
+          session: firstOrNull(row.session),
+        }));
+
         for (const row of rows) {
           if (!row.swimmer || !row.session) continue;
 

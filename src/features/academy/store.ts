@@ -15,6 +15,49 @@ export const academyStore = createPersistedStore<AcademyState>(
   DATA_VERSION
 );
 
+export type SyncPhase = "idle" | "loading" | "ready" | "synced" | "error";
+
+export interface SyncStatus {
+  phase: SyncPhase;
+  error?: string | null;
+}
+
+export const emptyState: AcademyState = seedState;
+
+const INITIAL_SYNC_STATUS: SyncStatus = { phase: "idle", error: null };
+let currentSyncStatus: SyncStatus = INITIAL_SYNC_STATUS;
+const syncListeners = new Set<() => void>();
+
+function emitSyncChange() {
+  for (const listener of syncListeners) {
+    listener();
+  }
+}
+
+export function getSyncStatus(): SyncStatus {
+  return currentSyncStatus;
+}
+
+export function setSyncStatus(next: SyncStatus | ((prev: SyncStatus) => SyncStatus)) {
+  const resolved = typeof next === "function" ? next(currentSyncStatus) : next;
+  currentSyncStatus = {
+    phase: resolved.phase,
+    error: resolved.error ?? null,
+  };
+  emitSyncChange();
+}
+
+export function useSyncStatus(): SyncStatus {
+  return useSyncExternalStore(
+    (listener) => {
+      syncListeners.add(listener);
+      return () => syncListeners.delete(listener);
+    },
+    getSyncStatus,
+    () => INITIAL_SYNC_STATUS
+  );
+}
+
 export function useAcademy(): AcademyState {
   return useSyncExternalStore(
     academyStore.subscribe,

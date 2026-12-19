@@ -52,7 +52,7 @@ async function run() {
       const current: AcademyUser | null = user;
       if (!current) break;
       const next = await fetchAcademyState(current, readNotificationSettings());
-      if (user?.id === current.id) academyStore.replace(next);
+      if (user?.id === current.id) academyStore.setState(() => next);
     } while (again);
     setSyncStatus({ phase: "ready", error: getSyncStatus().error });
   } catch (error) {
@@ -69,7 +69,7 @@ async function run() {
 export function loadAcademy(loggedIn: AcademyUser) {
   if (user?.id === loggedIn.id && getSyncStatus().phase !== "error") return;
   user = loggedIn;
-  setSyncStatus({ phase: "loading" });
+  setSyncStatus({ phase: "loading", error: null });
   void run();
 }
 
@@ -82,7 +82,7 @@ export function refreshAcademy() {
 export function clearAcademy() {
   user = null;
   academyStore.reset();
-  setSyncStatus({ phase: "idle" });
+  setSyncStatus({ phase: "idle", error: null });
 }
 
 export function reportSyncError(message: string) {
@@ -90,7 +90,7 @@ export function reportSyncError(message: string) {
 }
 
 export function dismissSyncError() {
-  setSyncStatus({ phase: getSyncStatus().phase });
+  setSyncStatus({ phase: getSyncStatus().phase, error: null });
 }
 
 /** Fire a write in the background, then reload from the database. */
