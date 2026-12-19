@@ -24,6 +24,7 @@ import {
 } from "@/lib/validation";
 import { useToast } from "@/components/shared/Toast";
 import type { Swimmer } from "@/types";
+import { getSupabase } from "@/lib/supabase/client";
 
 interface Props {
   swimmer?: Swimmer;
@@ -83,37 +84,95 @@ export default function SwimmerForm({ swimmer, onDone }: Props) {
     setErrors(next);
     if (hasErrors(next)) return;
 
-    let result: ActionResult;
-    if (swimmer) {
-      result = updateSwimmer(swimmer.id, values);
-    } else {
-      setSaving(true);
-      try {
+    setSaving(true);
+    try {
+      let result: ActionResult;
+      if (swimmer) {
+        let profileId = swimmer.profileId;
+        if (!profileId && swimmer.phone) {
+          const { data: matches, error } = await getSupabase()
+            .from("swimmers")
+            .select("profile_id")
+            .eq("full_name", swimmer.fullName)
+            .eq("phone", swimmer.phone)
+            .not("profile_id", "is", null);
+          if (error) throw error;
+          if (matches?.length === 1) profileId = matches[0].profile_id ?? undefined;
+        }
+
+        if (profileId) {
+          let primaryCoachId: string | null = null;
+          if (values.coachId) {
+            const selectedCoach = coaches.find((coach) => coach.id === values.coachId);
+            if (!selectedCoach) {
+              toast.error(t("account.coachLinkFailed"));
+              return;
+            }
+            const { data, error } = await getSupabase()
+              .from("coaches")
+              .select("id")
+              .eq("full_name", selectedCoach.fullName)
+              .eq("phone", selectedCoach.phone);
+            if (error) throw error;
+            if (data?.length !== 1) {
+              toast.error(t("account.coachLinkFailed"));
+              return;
+            }
+            primaryCoachId = data[0].id;
+          }
+
+          const { data, error } = await getSupabase()
+            .from("swimmers")
+            .update({
+              full_name: values.fullName.trim(),
+              phone: values.phone?.trim() || null,
+              date_of_birth: values.dateOfBirth || null,
+              level: values.level || null,
+              primary_coach_id: primaryCoachId,
+            })
+            .eq("profile_id", profileId)
+            .select("id")
+            .maybeSingle();
+          if (error) throw error;
+          if (!data) throw new Error("No database swimmer matched the profile.");
+        } else if (values.coachId) {
+          toast.error(t("account.coachLinkFailed"));
+          return;
+        }
+        result = updateSwimmer(swimmer.id, { ...values, profileId });
+      } else {
+        const selectedCoach = coaches.find((coach) => coach.id === values.coachId);
         const response = await fetch("/api/admin/create-swimmer", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...values, email: email.trim(), password }),
+          body: JSON.stringify({
+            ...values,
+            coachName: selectedCoach?.fullName ?? "",
+            coachPhone: selectedCoach?.phone ?? "",
+            email: email.trim(),
+            password,
+          }),
         });
-        const body = (await response.json()) as { error?: string };
+        const body = (await response.json()) as { error?: string; profileId?: string };
         if (!response.ok) {
           toast.error(body.error ?? t("account.createFailed"));
           return;
         }
-      } catch {
-        toast.error(t("account.createFailed"));
-        return;
-      } finally {
-        setSaving(false);
+        result = addSwimmer({ ...values, profileId: body.profileId });
       }
-      result = addSwimmer(values);
-    }
 
-    if (!result.ok) {
-      toast.error(t(result.error));
-      return;
+      if (!result.ok) {
+        toast.error(t(result.error));
+        return;
+      }
+      toast.success(t(swimmer ? "swimmers.updated" : "swimmers.added"));
+      onDone();
+    } catch (error) {
+      console.error("Could not save swimmer", error);
+      toast.error(t(swimmer ? "account.coachLinkFailed" : "account.createFailed"));
+    } finally {
+      setSaving(false);
     }
-    toast.success(t(swimmer ? "swimmers.updated" : "swimmers.added"));
-    onDone();
   };
 
   // Offer active coaches, plus the current one so editing never drops it silently.

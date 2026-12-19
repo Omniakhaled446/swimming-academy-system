@@ -22,6 +22,9 @@ export default function NotificationPanel() {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [pendingExcuses, setPendingExcuses] = useState(0);
+  const [pendingMakeupRequests, setPendingMakeupRequests] = useState(0);
+  const [pendingSubscriptionRequests, setPendingSubscriptionRequests] = useState(0);
+  const [pendingRegistrationRequests, setPendingRegistrationRequests] = useState(0);
 
   // coach excuses waiting for the Admin's decision
   useEffect(() => {
@@ -46,6 +49,81 @@ export default function NotificationPanel() {
       active = false;
       window.clearInterval(timer);
       window.removeEventListener("focus", loadPendingExcuses);
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const loadPendingRegistrationRequests = async () => {
+      try {
+        const { count, error } = await getSupabase()
+          .from("swimmer_registration_requests")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "pending");
+        if (error) throw error;
+        if (active) setPendingRegistrationRequests(count ?? 0);
+      } catch (error) {
+        console.error("Could not load pending swimmer registrations", error);
+      }
+    };
+
+    void loadPendingRegistrationRequests();
+    const timer = window.setInterval(() => void loadPendingRegistrationRequests(), 15_000);
+    window.addEventListener("focus", loadPendingRegistrationRequests);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", loadPendingRegistrationRequests);
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const loadPendingSubscriptionRequests = async () => {
+      try {
+        const { count, error } = await getSupabase()
+          .from("subscriptions")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "pending_payment");
+        if (error) throw error;
+        if (active) setPendingSubscriptionRequests(count ?? 0);
+      } catch (error) {
+        console.error("Could not load pending subscription requests", error);
+      }
+    };
+
+    void loadPendingSubscriptionRequests();
+    const timer = window.setInterval(() => void loadPendingSubscriptionRequests(), 15_000);
+    window.addEventListener("focus", loadPendingSubscriptionRequests);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", loadPendingSubscriptionRequests);
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const loadPendingMakeupRequests = async () => {
+      try {
+        const { count, error } = await getSupabase()
+          .from("portal_makeup_requests")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "pending");
+        if (error) throw error;
+        if (active) setPendingMakeupRequests(count ?? 0);
+      } catch (error) {
+        console.error("Could not load pending makeup requests", error);
+      }
+    };
+
+    void loadPendingMakeupRequests();
+    const timer = window.setInterval(() => void loadPendingMakeupRequests(), 15_000);
+    window.addEventListener("focus", loadPendingMakeupRequests);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", loadPendingMakeupRequests);
     };
   }, []);
 
@@ -103,8 +181,35 @@ export default function NotificationPanel() {
       });
     }
 
+    if (pendingMakeupRequests > 0) {
+      list.push({
+        id: "makeup-requests",
+        href: "/makeup-requests",
+        icon: "🏊",
+        text: t("notif.makeupRequests", { count: pendingMakeupRequests }),
+      });
+    }
+
+    if (pendingSubscriptionRequests > 0) {
+      list.push({
+        id: "subscription-requests",
+        href: "/subscriptions",
+        icon: "📋",
+        text: t("notif.subscriptionRequests", { count: pendingSubscriptionRequests }),
+      });
+    }
+
+    if (pendingRegistrationRequests > 0) {
+      list.push({
+        id: "registration-requests",
+        href: "/swimmers",
+        icon: "👤",
+        text: t("notif.registrationRequests", { count: pendingRegistrationRequests }),
+      });
+    }
+
     return list;
-  }, [data, today, t, pendingExcuses]);
+  }, [data, today, t, pendingExcuses, pendingMakeupRequests, pendingSubscriptionRequests, pendingRegistrationRequests]);
 
   useEffect(() => {
     if (!open) return;

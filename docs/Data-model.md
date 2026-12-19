@@ -26,6 +26,7 @@
 export type UserRole = "admin" | "coach" | "swimmer";
 
 export type SubscriptionStatus =
+  | "pending_payment"
   | "active"
   | "expired"
   | "completed"
@@ -112,7 +113,7 @@ One row per academy database.
 | `guardian_name` | `text` | No | Parent/guardian name when relevant |
 | `guardian_phone` | `text` | No | Parent/guardian phone when relevant |
 | `level` | `text` | No | Current swimming level |
-| `coach_id` | `uuid` | No | FK to `coaches.id` |
+| `primary_coach_id` | `uuid` | No | FK to `coaches.id`; drives the assigned-swimmer roster in the Coach portal |
 | `notes` | `text` | No | Admin-only notes; protect access |
 | `is_active` | `boolean` | Yes | Defaults to true |
 | `created_at` | `timestamptz` | Yes | Defaults to now |
@@ -145,7 +146,7 @@ One swimmer can have multiple subscriptions over time.
 | `start_date` | `date` | Yes | First day of subscription |
 | `end_date` | `date` | Yes | 35-day validity window; confirm inclusive date convention |
 | `total_sessions` | `integer` | Yes | Defaults to 8 |
-| `status` | `subscription_status` | Yes | Derived/maintained from dates and lifecycle |
+| `status` | `subscription_status` | Yes | Pending payment, active, or lifecycle status |
 | `price` | `numeric(12,2)` | No | Subscription price |
 | `created_at` | `timestamptz` | Yes | Defaults to now |
 | `updated_at` | `timestamptz` | Yes | Updated on changes |
@@ -184,6 +185,8 @@ Connects a swimmer and subscription to a scheduled training session. Also record
 | `created_at` | `timestamptz` | Yes | Defaults to now |
 
 A makeup must reference the original enrollment and reuse its session entitlement. Database/application logic must prevent one original entitlement from being consumed more than once.
+
+The current swimmer portal still uses generated weekly group slots rather than database `training_sessions`. Its `portal_makeup_requests` table temporarily stores those requests (missed/requested dates and group IDs) so they can be reviewed by Admin. It does not create an enrollment; migrate this flow to `makeup_requests` and `session_enrollments` when the portal uses database-backed sessions.
 
 ### 3.8 `attendance`
 
@@ -242,6 +245,23 @@ Keep the hourly rate snapshot so historical payments do not change if the academ
 | `created_by` | `uuid` | No | FK to `profiles.id` |
 | `created_at` | `timestamptz` | Yes | Defaults to now |
 
+### 3.12 `swimmer_registration_requests`
+
+Public swimmer sign-ups create a pending request and an inactive profile. Admin approval activates the profile and creates the linked `swimmers` row; rejection leaves the account inactive.
+
+| Field | Type | Required | Notes |
+|---|---|---:|---|
+| `id` | `uuid` | Yes | Primary key |
+| `profile_id` | `uuid` | Yes | Unique FK to `profiles.id`; cascades when an account is removed |
+| `full_name` | `text` | Yes | Name submitted at registration |
+| `email` | `text` | Yes | Sign-in email from Supabase Auth |
+| `phone` | `text` | No | Optional phone from sign-up metadata |
+| `status` | `text` | Yes | Pending/approved/rejected |
+| `reviewed_by` | `uuid` | No | Admin profile that reviewed the request |
+| `reviewed_at` | `timestamptz` | No | Review time |
+| `review_notes` | `text` | No | Optional Admin notes |
+| `created_at` | `timestamptz` | Yes | Defaults to now |
+
 ---
 
 ## 4. Relationships
@@ -250,13 +270,14 @@ Keep the hourly rate snapshot so historical payments do not change if the academ
 - `profiles` 1 — 0..1 `coaches`
 - `swimmers` 1 — many `subscriptions`
 - `coaches` 1 — many `training_sessions`
-- `coaches` 1 — many `swimmers` (via `swimmers.coach_id`, if one primary coach is assigned)
+- `coaches` 1 — many `swimmers` (via `swimmers.primary_coach_id`, if one primary coach is assigned)
 - `training_sessions` 1 — many `session_enrollments`
 - `swimmers` 1 — many `session_enrollments`
 - `subscriptions` 1 — many `session_enrollments`
 - `session_enrollments` 1 — 0..1 `attendance`
 - `session_enrollments` 1 — 0..many makeup enrollments through `original_enrollment_id`
 - `profiles` 1 — many `complaints`
+- `profiles` 1 — 0..1 `swimmer_registration_requests`
 - `coaches` 1 — many `coach_payments`
 - `swimmers` 1 — many `follow_ups`
 

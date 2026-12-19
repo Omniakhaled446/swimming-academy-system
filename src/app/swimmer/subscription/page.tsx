@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { useRouter } from "next/navigation";
 import SwimmerLayout from "@/components/swimmer/SwimmerLayout";
 import { useSwimmerProfile } from "@/components/swimmer/SwimmerProfileContext";
 import { GROUPS, PACKAGES, daysPerWeek, toISO } from "@/components/swimmer/swimmerData";
 import { useSwimmerText } from "@/components/swimmer/useSwimmerText";
 import { sessionDate, sessionsForSubscription, validUntil } from "@/lib/academy/sessions";
 import { PageHeader, Panel, TableWrap, th, td, btnPrimary, btnOutline, inputCls } from "@/components/swimmer/ui";
+import { useAuth } from "@/features/auth/session";
+import { getSupabase } from "@/lib/supabase/client";
 
 // today's date is read in the browser, not while the page is prerendered
 const noSubscribe = () => () => {};
@@ -15,8 +16,8 @@ const getToday = () => toISO(new Date());
 const getServerToday = () => "";
 
 export default function SubscriptionPage() {
-  const router = useRouter();
-  const { subscription, setSubscription } = useSwimmerProfile();
+  const { subscription } = useSwimmerProfile();
+  const auth = useAuth();
   const minDate = useSyncExternalStore(noSubscribe, getToday, getServerToday);
   const x = useSwimmerText();
   const { t } = x;
@@ -25,6 +26,9 @@ export default function SubscriptionPage() {
   const [pickedPkg, setPickedPkg] = useState<number | null>(null);
   const [pickedGroupIds, setPickedGroupIds] = useState<number[] | null>(null);
   const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const [requestSent, setRequestSent] = useState(false);
+  const [requestError, setRequestError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   // when renewing, start from the current choices
   const pkg = pickedPkg ?? subscription?.packageSessions ?? 4;
@@ -51,16 +55,50 @@ export default function SubscriptionPage() {
   const sessions = complete && date ? sessionsForSubscription(draft) : [];
   const chosen = groupIds.map((id) => GROUPS.find((g) => g.id === id)!).filter(Boolean);
 
-  const confirm = () => {
+  const confirm = async () => {
     if (!complete || !date) return;
-    setSubscription(draft); // TODO: POST to your API
-    router.push("/swimmer/dashboard");
+    if (
+      auth.status !== "authenticated" ||
+      auth.session.role !== "swimmer" ||
+      !auth.session.linkedId
+    ) {
+      setRequestError(t("subs.requestError"));
+      return;
+    }
+
+    setSubmitting(true);
+    setRequestError("");
+    try {
+      const { error } = await getSupabase().rpc("request_subscription", {
+        p_swimmer_id: auth.session.linkedId,
+        p_total_sessions: pkg,
+        p_price: null,
+      });
+      if (error) throw error;
+      setRequestSent(true);
+    } catch (error) {
+      console.error("Could not submit swimmer subscription request", error);
+      setRequestError(error instanceof Error ? error.message : t("subs.requestError"));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <SwimmerLayout>
       <div className="space-y-6">
         <PageHeader title={t("sp.sub.title")} description={t("sp.sub.desc")} />
+
+        {requestSent && (
+          <p role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+            {t("subs.requestSent")}
+          </p>
+        )}
+        {requestError && (
+          <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/50 dark:text-red-300">
+            {requestError}
+          </p>
+        )}
 
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
           <div className="space-y-6">
@@ -143,8 +181,8 @@ export default function SubscriptionPage() {
               <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500 dark:text-slate-400">{t("sp.lastSession")}</dt><dd className="font-bold">{sessions.length ? x.fmtDate(sessionDate(sessions[sessions.length - 1])) : "-"}</dd></div>
               <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500 dark:text-slate-400">{t("sp.validUntil")}</dt><dd className="font-bold">{sessions.length ? x.fmtShort(validUntil(draft)) : "-"}</dd></div>
             </dl>
-            <button className={`${btnPrimary} mt-4 w-full py-3`} disabled={!complete || !date} onClick={confirm}>
-              {t("sp.sub.confirmBtn")}
+            <button className={`${btnPrimary} mt-4 w-full py-3`} disabled={!complete || !date || submitting || requestSent} onClick={() => void confirm()}>
+              {submitting ? t("subs.requestSending") : requestSent ? t("subs.requestSentShort") : t("subs.sendRequest")}
             </button>
             {!complete && (
               <p className="mt-2 text-sm text-amber-700 dark:text-amber-400">

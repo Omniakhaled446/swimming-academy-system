@@ -11,11 +11,13 @@ import { login, roleHome, useAuth } from "../session";
 const authCopy = {
   ar: {
     pending: "حسابك قيد المراجعة، في انتظار موافقة الإدارة.",
+    setup: "تعذّر تجهيز حساب السباح. تأكد من إعداد قاعدة البيانات وحاول مرة أخرى.",
     noAccount: "ليس لديك حساب؟",
     register: "سجّل كسباح جديد",
   },
   en: {
     pending: "Your account is under review and awaiting admin approval.",
+    setup: "Your swimmer account could not be set up. Please try again later.",
     noAccount: "Don't have an account?",
     register: "Register as a swimmer",
   },
@@ -58,7 +60,13 @@ export default function LoginForm() {
     const result = await login(email, password);
 
     if (!result.ok) {
-      setError(result.reason === "pending" ? text.pending : t("login.invalid"));
+      setError(
+        result.reason === "pending"
+          ? text.pending
+          : result.reason === "setup"
+            ? text.setup
+            : t("login.invalid")
+      );
       setIsLoading(false);
       return;
     }

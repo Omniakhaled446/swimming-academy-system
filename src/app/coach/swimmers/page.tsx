@@ -5,27 +5,17 @@ import FeedbackForm from "@/components/coach/FeedbackForm";
 import GroupMessageForm from "@/components/coach/GroupMessageForm";
 import { Badge, PageHeader, Panel, StatCard, btnOutline, btnPrimary } from "@/components/swimmer/ui";
 import { calculateAge } from "@/lib/age";
-import { useMyGroups } from "@/lib/coach/admin";
 import { useCurrentCoach } from "@/lib/coach/session";
-import { useSwimmers } from "@/lib/coach/swimmers";
+import { useCoachSwimmers } from "@/lib/coach/swimmers";
 import { useCoachT } from "@/lib/coach/i18n";
 
 export default function CoachSwimmersPage() {
   const coach = useCurrentCoach();
-  const { t, weekday, range, level } = useCoachT();
-  const myGroups = useMyGroups(coach?.key);
-  const swimmers = useSwimmers();
+  const { t, level } = useCoachT();
+  const { groups, loading, error } = useCoachSwimmers(coach?.linkedId);
   const [open, setOpen] = useState("");
-  const [openGroup, setOpenGroup] = useState(0);
-
-  const groups = myGroups
-    .map((group) => ({
-      group,
-      swimmers: swimmers.filter((s) => s.groupIds.includes(group.id)),
-    }))
-    .filter((item) => item.swimmers.length > 0);
-
-  const mine = swimmers.filter((s) => myGroups.some((g) => s.groupIds.includes(g.id)));
+  const [openGroup, setOpenGroup] = useState("");
+  const mine = [...new Map(groups.flatMap((group) => group.swimmers).map((swimmer) => [swimmer.id, swimmer])).values()];
 
   return (
     <div className="space-y-6">
@@ -37,24 +27,37 @@ export default function CoachSwimmersPage() {
         <StatCard icon="chart" label={t("sw.beginners")} value={mine.filter((s) => s.level === "Beginner").length} />
       </div>
 
-      {groups.length === 0 && (
+      {error && (
+        <Panel>
+          <p role="alert" className="text-sm text-red-700 dark:text-red-300">{t("sw.loadError")}</p>
+        </Panel>
+      )}
+
+      {loading && (
+        <Panel>
+          <p className="text-sm text-gray-400 dark:text-slate-500">{t("loading")}</p>
+        </Panel>
+      )}
+
+      {!loading && !error && groups.length === 0 && (
         <Panel>
           <p className="text-sm text-gray-400 dark:text-slate-500">{t("sw.none")}</p>
         </Panel>
       )}
 
-      {groups.map(({ group, swimmers }) => (
+      {groups.map((group) => (
         <Panel key={group.id}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-bold text-primary dark:text-slate-100">
-              {weekday(group.weekday)} {range(group.start, group.end)} | <bdi>{group.location}</bdi>{" "}
-              ({swimmers.length})
+              {group.id.startsWith("assigned-") ? t("sw.assigned") : group.label}
+              {group.timeRange && <> | {group.timeRange}</>}
+              {group.location && group.label !== group.location && <> | <bdi>{group.location}</bdi></>} ({group.swimmers.length})
             </h2>
 
             <button
               type="button"
               className={btnPrimary}
-              onClick={() => setOpenGroup(openGroup === group.id ? 0 : group.id)}
+              onClick={() => setOpenGroup(openGroup === group.id ? "" : group.id)}
             >
               {openGroup === group.id ? t("sw.close") : t("sw.messageGroup")}
             </button>
@@ -62,13 +65,13 @@ export default function CoachSwimmersPage() {
 
           {openGroup === group.id && coach && (
             <div className="mb-3">
-              <GroupMessageForm groupId={group.id} swimmers={swimmers} coachName={coach.fullName} />
+              <GroupMessageForm groupId={group.id} swimmers={group.swimmers} coachName={coach.fullName} />
             </div>
           )}
 
           <ul className="divide-y divide-sky-100 dark:divide-slate-800">
-            {swimmers.map((swimmer) => {
-              const id = `${group.id}-${swimmer.name}`;
+            {group.swimmers.map((swimmer) => {
+              const id = `${group.id}-${swimmer.id}`;
               const age = calculateAge(swimmer.dateOfBirth);
 
               return (

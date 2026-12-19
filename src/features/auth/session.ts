@@ -72,12 +72,30 @@ async function buildSession(userId: string, email: string): Promise<AuthSession 
       .maybeSingle();
     linkedId = data?.id ?? undefined;
   } else if (profile.role === "swimmer") {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("swimmers")
       .select("id")
       .eq("profile_id", userId)
       .maybeSingle();
-    linkedId = data?.id ?? undefined;
+    if (error) throw error;
+    if (data?.id) {
+      linkedId = data.id;
+    } else {
+      const { data: createdId, error: createError } = await supabase.rpc(
+        "register_my_swimmer",
+        {
+          p_full_name: String(profile.full_name ?? ""),
+          p_date_of_birth: null,
+          p_phone: null,
+          p_level: null,
+        }
+      );
+      if (createError) throw createError;
+      if (typeof createdId !== "string") {
+        throw new Error("Swimmer profile setup did not return an ID.");
+      }
+      linkedId = createdId;
+    }
   }
 
   return {
@@ -98,7 +116,17 @@ async function syncFrom(session: Session | null) {
     return;
   }
 
-  const built = await buildSession(session.user.id, session.user.email ?? "");
+  let built: AuthSession | null;
+  try {
+    built = await buildSession(session.user.id, session.user.email ?? "");
+  } catch (error) {
+    console.error("Could not initialize the signed-in account", error);
+    if (token === loadToken) {
+      await getSupabase().auth.signOut({ scope: "local" });
+      setState(ANONYMOUS);
+    }
+    return;
+  }
   if (token !== loadToken) return;
 
   if (!built) {
@@ -135,7 +163,7 @@ export function useAuth(): AuthState {
 
 export type LoginResult =
   | { ok: true; role: UserRole }
-  | { ok: false; reason: "invalid" | "pending" | "unsupported" };
+  | { ok: false; reason: "invalid" | "pending" | "unsupported" | "setup" };
 
 export async function login(email: string, password: string): Promise<LoginResult> {
   const supabase = getSupabase();
@@ -158,7 +186,14 @@ export async function login(email: string, password: string): Promise<LoginResul
     return { ok: false, reason: "pending" };
   }
 
-  const built = await buildSession(data.user.id, data.user.email ?? cleanEmail);
+  let built: AuthSession | null;
+  try {
+    built = await buildSession(data.user.id, data.user.email ?? cleanEmail);
+  } catch (error) {
+    console.error("Could not initialize the signed-in account", error);
+    await supabase.auth.signOut({ scope: "local" });
+    return { ok: false, reason: "setup" };
+  }
   if (!built) {
     await supabase.auth.signOut({ scope: "local" });
     return { ok: false, reason: "unsupported" };
@@ -178,19 +213,30 @@ export async function registerSwimmer(
   email: string,
   password: string
 ): Promise<RegisterResult> {
-  const supabase = getSupabase();
-  const { error } = await supabase.auth.signUp({
-    email: email.trim(),
-    password,
-    options: {
-      data: { full_name: fullName.trim() },
-    },
-  });
+  try {
+    const supabase = getSupabase();
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        data: { full_name: fullName.trim() },
+      },
+    });
 
-  if (error) return { ok: false, message: error.message };
+    if (error) return { ok: false, message: error.message };
+    if (!data.user) {
+      return { ok: false, message: "The account was not created. Please try again." };
+    }
 
-  await supabase.auth.signOut({ scope: "local" });
-  return { ok: true };
+    await supabase.auth.signOut({ scope: "local" });
+    return { ok: true };
+  } catch (error) {
+    console.error("Could not register swimmer", error);
+    return {
+      ok: false,
+      message: error instanceof Error ? error.message : "Could not register. Please try again.",
+    };
+  }
 }
 
 export async function logout() {

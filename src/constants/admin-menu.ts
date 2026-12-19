@@ -14,6 +14,7 @@ export const adminMenu: MenuItem[] = [
   { labelKey: "nav.coaches", href: "/coaches", icon: "coaches" },
   { labelKey: "nav.subscriptions", href: "/subscriptions", icon: "card" },
   { labelKey: "nav.schedule", href: "/schedule", icon: "calendar" },
+  { labelKey: "nav.makeupRequests", href: "/makeup-requests", icon: "calendar" },
   { labelKey: "nav.attendance", href: "/attendance", icon: "check" },
   { labelKey: "nav.complaints", href: "/complaints", icon: "message" },
   { labelKey: "nav.payments", href: "/payments", icon: "card" },

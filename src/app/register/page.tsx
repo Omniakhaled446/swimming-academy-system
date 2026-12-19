@@ -65,15 +65,16 @@ export default function RegisterPage() {
     }
 
     setIsLoading(true);
-    const result = await registerSwimmer(fullName, email, password);
-    setIsLoading(false);
-
-    if (!result.ok) {
-      setError(result.message);
-      return;
+    try {
+      const result = await registerSwimmer(fullName, email, password);
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
+      setSuccess(true);
+    } finally {
+      setIsLoading(false);
     }
-
-    setSuccess(true);
   };
 
   const inputClass =

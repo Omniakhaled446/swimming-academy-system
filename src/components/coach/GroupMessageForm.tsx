@@ -12,7 +12,7 @@ export default function GroupMessageForm({
   swimmers,
   coachName,
 }: {
-  groupId: number;
+  groupId: string;
   swimmers: Swimmer[];
   coachName: string;
 }) {

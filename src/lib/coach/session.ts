@@ -23,6 +23,8 @@ export interface CoachProfile {
 export interface CurrentCoach extends CoachProfile {
   /** The auth user id. Stable and unique, so it is safe to key per-coach data by it. */
   key: string;
+  /** The coaches table id used for swimmer assignments. */
+  linkedId?: string;
   /** Login email from the auth account. It cannot be edited here. */
   email: string;
   /** True once the coach has filled in phone and birthday. */
@@ -99,6 +101,7 @@ export function useCurrentCoach(): CurrentCoach | null | undefined {
 
     return {
       key: session.id,
+      linkedId: session.linkedId,
       fullName: session.name,
       email: session.email,
       phone: loaded.phone,

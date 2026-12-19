@@ -10,12 +10,12 @@ import { useToast } from "@/components/shared/Toast";
 import { recordCoachPayment } from "@/features/academy/actions";
 import { calcEarnings, getCoachMonthHours } from "@/features/academy/rules";
 import { useAcademy, useToday } from "@/features/academy/store";
-import { datePart, durationHours, isValidISODate, isValidMonthKey, monthRange, timePart } from "@/lib/dates";
+import { datePart, durationHours, isValidISODate, isValidMonthKey, monthRange, timePart, round2 } from "@/lib/dates";
 import { formatDate, formatMonth, formatNumber, formatTime } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
-import { round2 } from "@/lib/dates";
 import type { TrainingSession } from "@/types";
 import PaymentsTable, { type PayrollRow } from "./PaymentsTable";
+import PortalPayrollPanel from "./PortalPayrollPanel";
 
 type Dialog = { type: "details"; row: PayrollRow } | { type: "pay"; row: PayrollRow } | null;
 
@@ -98,7 +98,6 @@ export default function PaymentsOverview() {
         (p) => p.coachId === coach.id && p.periodStart === start && p.status === "paid"
       );
       if (paid) {
-        // Paid periods use the stored snapshot, so later rate changes never alter them.
         result.push({
           coachId: coach.id,
           coachName: coach.fullName,
@@ -124,66 +123,66 @@ export default function PaymentsOverview() {
     return result;
   }, [data, month, start, rate]);
 
-  const totalEarnings = round2(rows.reduce((s, r) => s + r.total, 0));
-  const paidAmount = round2(rows.filter((r) => r.status === "paid").reduce((s, r) => s + r.total, 0));
-  const pendingAmount = round2(rows.filter((r) => r.status === "pending").reduce((s, r) => s + r.total, 0));
-  const totalHours = round2(rows.reduce((s, r) => s + r.hours, 0));
+  const totalEarnings = round2(rows.reduce((sum, row) => sum + row.total, 0));
+  const paidAmount = round2(rows.filter((row) => row.status === "paid").reduce((sum, row) => sum + row.total, 0));
+  const pendingAmount = round2(rows.filter((row) => row.status === "pending").reduce((sum, row) => sum + row.total, 0));
+  const totalHours = round2(rows.reduce((sum, row) => sum + row.hours, 0));
 
   const sessionColumns: Column<TrainingSession>[] = [
-    { key: "date", header: t("common.date"), render: (_v, s) => formatDate(datePart(s.startsAt), language) },
+    { key: "date", header: t("common.date"), render: (_value, session) => formatDate(datePart(session.startsAt), language) },
     {
       key: "time",
       header: t("schedule.time"),
-      render: (_v, s) => `${formatTime(timePart(s.startsAt), language)} – ${formatTime(timePart(s.endsAt), language)}`,
+      render: (_value, session) => `${formatTime(timePart(session.startsAt), language)} – ${formatTime(timePart(session.endsAt), language)}`,
     },
     { key: "title", header: t("schedule.sessionTitle") },
     {
       key: "hours",
       header: t("payments.hours"),
-      render: (_v, s) => durationHours(s.startsAt, s.endsAt),
+      render: (_value, session) => durationHours(session.startsAt, session.endsAt),
     },
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <div className="sm:w-56">
-          <Input
-            type="month"
-            label={t("payments.month")}
-            value={month}
-            onChange={(e) => setMonthInput(e.target.value)}
+    <div className="space-y-8">
+      <PortalPayrollPanel />
+
+      <section className="space-y-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="sm:w-56">
+            <Input
+              type="month"
+              label={t("payments.month")}
+              value={month}
+              onChange={(e) => setMonthInput(e.target.value)}
+            />
+          </div>
+          <p className="rounded-xl bg-surface px-4 py-3 text-sm text-primary dark:bg-[#0f172a] dark:text-slate-200 dark:ring-1 dark:ring-slate-800">
+            {t("payments.currentRate", { rate: formatNumber(rate, language), currency })}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard title={t("payments.totalEarnings")} value={money(totalEarnings)} icon="💰" />
+          <StatCard title={t("payments.paidAmount")} value={money(paidAmount)} tone="success" icon="✅" />
+          <StatCard title={t("payments.pendingAmount")} value={money(pendingAmount)} tone="warning" icon="⏳" />
+          <StatCard title={t("payments.totalHours")} value={`${formatNumber(totalHours, language)} ${t("common.hoursShort")}`} icon="⏱️" />
+        </div>
+
+        <div className="space-y-4">
+          <div>
+            <h2 className="text-lg font-semibold text-primary dark:text-slate-100">
+              {t("payments.monthly")} · {formatMonth(month, language)}
+            </h2>
+            <p className="text-sm text-gray-500 dark:text-slate-400">{t("payments.monthlyDescription")}</p>
+          </div>
+          <PaymentsTable
+            rows={rows}
+            currency={currency}
+            onDetails={(row) => setDialog({ type: "details", row })}
+            onPay={(row) => setDialog({ type: "pay", row })}
           />
         </div>
-        <p className="rounded-xl bg-surface px-4 py-3 text-sm text-primary dark:bg-[#0f172a] dark:text-slate-200 dark:ring-1 dark:ring-slate-800">
-          {t("payments.currentRate", { rate: formatNumber(rate, language), currency })}
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard title={t("payments.totalEarnings")} value={money(totalEarnings)} icon="💰" />
-        <StatCard title={t("payments.paidAmount")} value={money(paidAmount)} tone="success" icon="✅" />
-        <StatCard title={t("payments.pendingAmount")} value={money(pendingAmount)} tone="warning" icon="⏳" />
-        <StatCard
-          title={t("payments.totalHours")}
-          value={`${formatNumber(totalHours, language)} ${t("common.hoursShort")}`}
-          icon="⏱️"
-        />
-      </div>
-
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-lg font-semibold text-primary dark:text-slate-100">
-            {t("payments.monthly")} · {formatMonth(month, language)}
-          </h2>
-          <p className="text-sm text-gray-500 dark:text-slate-400">{t("payments.monthlyDescription")}</p>
-        </div>
-        <PaymentsTable
-          rows={rows}
-          currency={currency}
-          onDetails={(row) => setDialog({ type: "details", row })}
-          onPay={(row) => setDialog({ type: "pay", row })}
-        />
       </section>
 
       <Modal
@@ -198,7 +197,7 @@ export default function PaymentsOverview() {
             <DataTable
               columns={sessionColumns}
               data={getCoachMonthHours(data, dialog.row.coachId, month).sessions}
-              rowKey={(s) => s.id}
+              rowKey={(session) => session.id}
               emptyMessage={t("payments.noSessions")}
               minWidth={480}
             />

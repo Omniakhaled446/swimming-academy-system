@@ -31,8 +31,14 @@ export async function POST(req: Request) {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!url || !publicKey || !serviceKey) {
+      const missing = [
+        !url && "NEXT_PUBLIC_SUPABASE_URL",
+        !publicKey &&
+          "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or NEXT_PUBLIC_SUPABASE_ANON_KEY)",
+        !serviceKey && "SUPABASE_SERVICE_ROLE_KEY",
+      ].filter(Boolean);
       return NextResponse.json(
-        { error: "Server is missing Supabase settings" },
+        { error: `Server is missing Supabase settings: ${missing.join(", ")}` },
         { status: 500 }
       );
     }
@@ -128,6 +134,18 @@ export async function POST(req: Request) {
       await rollback();
       return NextResponse.json(
         { error: `Could not create the coach record: ${coachError?.message ?? "unknown"}` },
+        { status: 500 }
+      );
+    }
+
+    const { error: registrationError } = await admin
+      .from("swimmer_registration_requests")
+      .delete()
+      .eq("profile_id", userId);
+    if (registrationError) {
+      await rollback();
+      return NextResponse.json(
+        { error: `Could not finalize the coach account: ${registrationError.message}` },
         { status: 500 }
       );
     }

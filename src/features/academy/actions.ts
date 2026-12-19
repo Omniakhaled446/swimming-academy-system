@@ -63,6 +63,7 @@ const clean = (value?: string) => {
 
 export interface SwimmerInput {
   fullName: string;
+  profileId?: string;
   phone?: string;
   dateOfBirth?: string;
   guardianName?: string;
@@ -74,6 +75,7 @@ export interface SwimmerInput {
 
 const swimmerFields = (input: SwimmerInput) => ({
   fullName: input.fullName.trim(),
+  profileId: clean(input.profileId),
   phone: clean(input.phone),
   dateOfBirth: clean(input.dateOfBirth),
   guardianName: clean(input.guardianName),
