@@ -528,7 +528,6 @@ export const ar: Record<TranslationKey, string> = {
   "sp.dash.nextSession": "الحصة القادمة",
   "sp.dash.awaiting": "بانتظار تأكيدك",
   "sp.dash.captainNone": "لم يتم تعيين كابتن بعد",
-  "sp.dash.confirmNote": "يفتح التأكيد قبل الحصة بـ 24 ساعة. وتصلك رسالة واتساب في الليلة السابقة تسألك نفس السؤال.",
   "sp.dash.noUpcoming": "لا توجد حصص قادمة. جدّد اشتراكك لتواصل التدريب.",
   "sp.dash.lastRenew": "آخر حصة، من فضلك جدّد",
   "sp.dash.endedRenew": "انتهى الاشتراك، من فضلك جدّد",

@@ -526,7 +526,6 @@ export const en = {
   "sp.dash.nextSession": "Next session",
   "sp.dash.awaiting": "Awaiting your confirmation",
   "sp.dash.captainNone": "Captain not assigned yet",
-  "sp.dash.confirmNote": "Confirmation opens 24 hours before the session. A WhatsApp reminder asks the same question the night before.",
   "sp.dash.noUpcoming": "No upcoming sessions. Renew your subscription to keep training.",
   "sp.dash.lastRenew": "Last session, please renew",
   "sp.dash.endedRenew": "Subscription ended, please renew",

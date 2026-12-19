@@ -90,7 +90,6 @@ export default function SwimmerDashboardPage() {
                   <button className={btnOutline} onClick={() => respond(next.id, "declined")}>{t("sp.iCantCome")}</button>
                   <button className={btnPrimary} onClick={() => respond(next.id, "confirmed")}>{t("sp.imComing")}</button>
                 </div>
-                <p className="mt-3 text-sm text-gray-500 dark:text-slate-400">{t("sp.dash.confirmNote")}</p>
               </div>
             ) : (
               <p className="text-gray-500 dark:text-slate-400">{t("sp.dash.noUpcoming")}</p>
