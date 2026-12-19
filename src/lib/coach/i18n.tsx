@@ -156,6 +156,15 @@ const en = {
   "cp.send": "Send complaint",
   "cp.back": "Back",
 
+  // notifications bell
+  "notif.title": "Notifications",
+  "notif.empty": "You're all caught up.",
+  "notif.confirm": "Confirm your attendance for {date}.",
+  "notif.excuseApproved": "The Admin approved your excuse for {date}.",
+  "notif.excuseRejected": "The Admin rejected your excuse for {date}. {hours} hours will be deducted from your pay.",
+  "notif.excusePending": "Your excuse for {date} is waiting for the Admin.",
+  "notif.completeProfile": "Please complete your profile information.",
+
   // levels (display only)
   "level.Beginner": "Beginner",
   "level.Intermediate": "Intermediate",
@@ -297,6 +306,14 @@ const ar: Record<CoachKey, string> = {
   "cp.notice": "لا يمكن إرسال الشكاوى الآن. الإرسال سيعمل بعد ربط قاعدة البيانات.",
   "cp.send": "إرسال الشكوى",
   "cp.back": "رجوع",
+
+  "notif.title": "الإشعارات",
+  "notif.empty": "مفيش إشعارات جديدة.",
+  "notif.confirm": "أكّد حضورك لحصة {date}.",
+  "notif.excuseApproved": "الأدمن وافق على عذرك لحصة {date}.",
+  "notif.excuseRejected": "الأدمن رفض عذرك لحصة {date}. سيتم خصم {hours} ساعة من مرتبك.",
+  "notif.excusePending": "عذرك لحصة {date} في انتظار رد الأدمن.",
+  "notif.completeProfile": "من فضلك أكمل بيانات ملفك الشخصي.",
 
   "level.Beginner": "مبتدئ",
   "level.Intermediate": "متوسط",

@@ -1,20 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+// Must match the key read by the inline script in app/layout.tsx
+const THEME_KEY = "academy-theme";
+
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  return () => observer.disconnect();
+}
 
 export default function ThemeToggle() {
-  const [isDark, setIsDark] = useState(false);
-
-  useEffect(() => {
-    setIsDark(document.documentElement.classList.contains("dark"));
-  }, []);
+  const isDark = useSyncExternalStore(
+    subscribe,
+    () => document.documentElement.classList.contains("dark"),
+    () => false
+  );
 
   const toggleTheme = () => {
     const nextDark = !isDark;
-    setIsDark(nextDark);
-    document.documentElement.classList.toggle("dark", nextDark);
+    const root = document.documentElement;
+    root.classList.toggle("dark", nextDark);
+    root.style.colorScheme = nextDark ? "dark" : "light";
     try {
-      localStorage.setItem("theme", nextDark ? "dark" : "light");
+      localStorage.setItem(THEME_KEY, nextDark ? "dark" : "light");
     } catch {
       // Ignore storage errors in restricted contexts.
     }

@@ -12,9 +12,12 @@ interface AccountMenuProps {
   userName: string;
   email?: string;
   role: UserRole;
+  /** Where "Profile" goes. Defaults to /profile for the admin; coach and swimmer pass their own. */
+  profileHref?: string;
 }
 
-export default function AccountMenu({ userName, email, role }: AccountMenuProps) {
+export default function AccountMenu({ userName, email, role, profileHref }: AccountMenuProps) {
+  const profileLink = profileHref ?? (role === "admin" ? "/profile" : undefined);
   const { t } = useTranslation();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -73,9 +76,9 @@ export default function AccountMenu({ userName, email, role }: AccountMenuProps)
             )}
           </div>
 
-          {role === "admin" && (
+          {profileLink && (
             <Link
-              href="/profile"
+              href={profileLink}
               onClick={() => setOpen(false)}
               className="mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-gray-700 transition-colors hover:bg-surface dark:text-slate-200 dark:hover:bg-slate-800"
             >

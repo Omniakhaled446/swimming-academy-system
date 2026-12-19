@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
@@ -24,6 +24,8 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(", ");
 
+const noopSubscribe = () => () => {};
+
 export default function Modal({
   open,
   title,
@@ -35,13 +37,18 @@ export default function Modal({
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const pathname = usePathname();
-  const [mounted, setMounted] = useState(false);
+  // false on the server and during hydration, true in the browser (needed for the portal)
+  const mounted = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false
+  );
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
 
+  // keep the latest onClose without writing to the ref during render
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return;

@@ -637,6 +637,7 @@ export const en = {
   "sp.nt.markRead": "Mark as read",
   "sp.nt.read": "Read",
   "sp.nt.caughtUp": "You're all caught up.",
+  "sp.nt.viewAll": "View all notifications",
   "sp.nt.empty": "No notifications yet. They appear here when you subscribe, book sessions or your captain writes to you.",
   "sp.login.portal": "Swimmer Portal",
   "sp.login.welcome": "Welcome Back",

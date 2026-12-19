@@ -4,6 +4,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 import { Waves } from "./Icons";
+import type { UserRole } from "@/types";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -14,7 +15,12 @@ interface DashboardLayoutProps {
   }[];
   userName: string;
   role: string;
+  userRole: UserRole;
+  email?: string;
   complaintsHref?: string;
+  profileHref?: string;
+  notificationsHref?: string;
+  notificationSlot?: ReactNode;
   onLogout?: () => void;
 }
 
@@ -23,7 +29,12 @@ export default function DashboardLayout({
   menuItems,
   userName,
   role,
+  userRole,
+  email,
   complaintsHref,
+  profileHref,
+  notificationsHref,
+  notificationSlot,
   onLogout,
 }: DashboardLayoutProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -51,7 +62,12 @@ export default function DashboardLayout({
         <Navbar
           userName={userName}
           role={role}
+          userRole={userRole}
+          email={email}
           complaintsHref={complaintsHref}
+          profileHref={profileHref}
+          notificationsHref={notificationsHref}
+          notificationSlot={notificationSlot}
           onMenuClick={openSidebar}
         />
         <div className="flex-1 p-4 md:px-8">{children}</div>

@@ -50,24 +50,25 @@ export default function PendingSwimmersPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
 
-  const loadPending = async () => {
-    setLoading(true);
-    const supabase = getSupabase();
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("id, full_name, created_at")
-      .eq("role", "swimmer")
-      .eq("is_active", false)
-      .order("created_at", { ascending: false });
-
-    if (!error && data) {
-      setRequests(data);
-    }
-    setLoading(false);
-  };
-
   useEffect(() => {
-    void loadPending();
+    let cancelled = false;
+
+    (async () => {
+      const { data, error } = await getSupabase()
+        .from("profiles")
+        .select("id, full_name, created_at")
+        .eq("role", "swimmer")
+        .eq("is_active", false)
+        .order("created_at", { ascending: false });
+
+      if (cancelled) return;
+      if (!error && data) setRequests(data);
+      setLoading(false);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleApprove = async (item: PendingProfile) => {

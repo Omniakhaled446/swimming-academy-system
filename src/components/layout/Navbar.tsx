@@ -1,26 +1,47 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { useTranslation } from "@/lib/i18n";
+import type { UserRole } from "@/types";
+import AccountMenu from "./AccountMenu";
 import { Icon } from "./Icons";
 import LanguageToggle from "./LanguageToggle";
 
 interface NavbarProps {
   userName: string;
+  /** Translated role label (kept for the sidebar; not used here any more). */
   role: string;
+  /** The account's real role, used by the account menu. */
+  userRole: UserRole;
+  email?: string;
   onMenuClick: () => void;
   complaintsHref?: string;
+  profileHref?: string;
+  /** When set, the bell links here. Leave it out and no bell is shown (nothing to open). */
+  notificationsHref?: string;
+  /** A ready-made bell (e.g. the coach's dropdown). Wins over notificationsHref. */
+  notificationSlot?: ReactNode;
 }
 
 /**
  * Header for the coach and swimmer portals. Page titles live in each page's
  * own header, so this bar only holds the menu button and the quick actions.
  */
-export default function Navbar({ userName, role, onMenuClick, complaintsHref = "/complaints" }: NavbarProps) {
+export default function Navbar({
+  userName,
+  userRole,
+  email,
+  onMenuClick,
+  complaintsHref = "/complaints",
+  profileHref,
+  notificationsHref,
+  notificationSlot,
+}: NavbarProps) {
   const { t } = useTranslation();
 
   return (
-    <header className="flex items-center justify-between gap-3 px-4 pt-4 md:px-8">
+    <header className="relative z-20 flex items-center justify-between gap-3 px-4 pt-4 md:px-8">
       {/* Mobile menu button */}
       <button
         type="button"
@@ -43,14 +64,19 @@ export default function Navbar({ userName, role, onMenuClick, complaintsHref = "
 
         <LanguageToggle />
 
-        <button type="button" aria-label={t("notif.title")} className="relative rounded-full bg-white p-2 text-primary shadow-sm hover:bg-surface">
-          <Icon name="bell" />
-          <span className="absolute end-1.5 top-1.5 h-2 w-2 rounded-full bg-danger" />
-        </button>
+        {notificationSlot}
 
-        <div title={`${userName} | ${role}`} className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary font-bold text-white">
-          {userName.charAt(0).toUpperCase()}
-        </div>
+        {!notificationSlot && notificationsHref && (
+          <Link
+            href={notificationsHref}
+            aria-label={t("notif.title")}
+            className="relative rounded-full bg-white p-2 text-primary shadow-sm hover:bg-surface"
+          >
+            <Icon name="bell" />
+          </Link>
+        )}
+
+        <AccountMenu userName={userName} email={email} role={userRole} profileHref={profileHref} />
       </div>
     </header>
   );

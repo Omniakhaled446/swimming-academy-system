@@ -3,6 +3,7 @@
 import { Fragment, ReactNode, Suspense, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import CoachNotificationPanel from "./CoachNotificationPanel";
 import { logout } from "@/features/auth/session";
 import { useCurrentCoach } from "@/lib/coach/session";
 import { useCoachT } from "@/lib/coach/i18n";
@@ -34,6 +35,10 @@ export default function CoachDashboardLayout({
       menuItems={coachMenu.map((item) => ({ label: t(item.key), href: item.href, icon: item.icon }))}
       userName={coach?.fullName ?? t("role.coach")}
       role={t("role.coach")}
+      userRole="coach"
+      email={coach?.email}
+      profileHref="/coach/profile"
+      notificationSlot={<CoachNotificationPanel />}
       complaintsHref="/coach/complaints"
       onLogout={async () => {
         await logout();

@@ -639,6 +639,7 @@ export const ar: Record<TranslationKey, string> = {
   "sp.nt.markRead": "تعليم كمقروء",
   "sp.nt.read": "مقروء",
   "sp.nt.caughtUp": "لا توجد إشعارات جديدة.",
+  "sp.nt.viewAll": "عرض كل الإشعارات",
   "sp.nt.empty": "لا توجد إشعارات بعد. تظهر هنا عند اشتراكك أو حجز حصص أو عندما يكتب لك الكابتن.",
   "sp.login.portal": "بوابة السباح",
   "sp.login.welcome": "أهلاً بعودتك",
