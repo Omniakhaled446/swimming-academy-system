@@ -83,10 +83,19 @@ export default function PortalSubscriptionRequestsOverview({
       const supabase = getSupabase();
 
       if (decision === "approve") {
-        // لو عندك RPC مخصص للموافقة (مثل approve_subscription_request) بدّلي الـ update بيه
+        const start = new Date();
+        const end = new Date(start);
+        end.setDate(end.getDate() + 34);
+        const startDate = start.toISOString().slice(0, 10);
+        const endDate = end.toISOString().slice(0, 10);
+
         const { error: updateError } = await supabase
           .from("subscriptions")
-          .update({ status: "active" })
+          .update({
+            status: "active",
+            start_date: startDate,
+            end_date: endDate,
+          })
           .eq("id", row.id)
           .eq("status", "pending_payment");
         if (updateError) throw updateError;
