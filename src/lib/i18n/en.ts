@@ -101,9 +101,15 @@ export const en = {
   "v.endAfterStart": "End time must be after the start time.",
   "v.reminderDays": "Enter a number of days from 1 to 30.",
   "v.passwordWeak": "Use at least 8 characters with letters and numbers.",
+  "v.passwordMin6": "Use at least 6 characters.",
   "v.passwordSame": "The new password must be different from the current one.",
   "v.passwordMismatch": "Passwords do not match.",
   "v.passwordWrong": "The current password is incorrect.",
+
+  // account creation
+  "account.initialPassword": "Initial password",
+  "account.passwordHelp": "At least 6 characters. Share it securely with the account holder.",
+  "account.createFailed": "Could not create the account. Please try again.",
 
   // business-rule errors
   "err.notFound": "The record could not be found.",
@@ -453,6 +459,7 @@ export const en = {
   "profile.personalDescription": "Your name and contact details.",
   "profile.emailLocked": "The email is your login and cannot be changed here.",
   "profile.saved": "Profile updated.",
+  "profile.saveFailed": "Could not save the profile. Please try again.",
   "profile.security": "Security",
   "profile.securityDescription": "Change the password you use to sign in.",
   "profile.currentPassword": "Current password",
@@ -461,6 +468,7 @@ export const en = {
   "profile.passwordHelp": "At least 8 characters, with letters and numbers.",
   "profile.changePassword": "Change password",
   "profile.passwordChanged": "Password changed.",
+  "profile.passwordUpdateFailed": "Could not change the password. Please try again.",
   "profile.preferences": "Preferences",
   "profile.memberSince": "Member since",
   "profile.lastLogin": "Last sign-in",

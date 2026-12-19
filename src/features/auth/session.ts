@@ -221,9 +221,24 @@ export async function changePassword(
   return error ? { ok: false, reason: "failed" } : { ok: true };
 }
 
-export async function updateSessionName(name: string) {
-  if (state.status !== "authenticated") return;
+export async function updateSessionName(
+  name: string,
+  phone?: string
+): Promise<{ ok: true } | { ok: false }> {
+  if (state.status !== "authenticated") return { ok: false };
   const { id } = state.session;
+  const cleanedPhone = phone?.trim() || null;
+  const { error } = await getSupabase()
+    .from("profiles")
+    .update({
+      full_name: name,
+      phone: cleanedPhone,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+
+  if (error) return { ok: false };
+
   setState({ status: "authenticated", session: { ...state.session, name } });
-  await getSupabase().from("profiles").update({ full_name: name }).eq("id", id);
+  return { ok: true };
 }

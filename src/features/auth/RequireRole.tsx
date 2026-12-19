@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, type ReactNode } from "react";
@@ -6,10 +7,6 @@ import Loading from "@/components/shared/Loading";
 import type { UserRole } from "@/types";
 import { roleHome, useAuth } from "./session";
 
-/**
- * Client-side guard. The proxy already redirects on the server; this covers
- * the case where the browser session is gone or belongs to another role.
- */
 export default function RequireRole({
   role,
   children,
@@ -21,7 +18,8 @@ export default function RequireRole({
   const router = useRouter();
 
   const status = auth.status;
-  const sessionRole = auth.status === "authenticated" ? auth.session.role : null;
+  const sessionRole =
+    auth.status === "authenticated" ? auth.session.role : null;
 
   useEffect(() => {
     if (status === "anonymous") {
@@ -31,6 +29,9 @@ export default function RequireRole({
     }
   }, [status, sessionRole, role, router]);
 
-  if (sessionRole !== role) return <Loading fullPage />;
+  if (status !== "authenticated" || sessionRole !== role) {
+    return <Loading fullPage />;
+  }
+
   return <>{children}</>;
 }

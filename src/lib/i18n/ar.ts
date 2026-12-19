@@ -103,9 +103,15 @@ export const ar: Record<TranslationKey, string> = {
   "v.endAfterStart": "وقت النهاية يجب أن يكون بعد وقت البداية.",
   "v.reminderDays": "أدخل عدد أيام من 1 إلى 30.",
   "v.passwordWeak": "استخدم 8 أحرف على الأقل تحتوي على حروف وأرقام.",
+  "v.passwordMin6": "استخدم 6 أحرف على الأقل.",
   "v.passwordSame": "كلمة المرور الجديدة يجب أن تختلف عن الحالية.",
   "v.passwordMismatch": "كلمتا المرور غير متطابقتين.",
   "v.passwordWrong": "كلمة المرور الحالية غير صحيحة.",
+
+  // account creation
+  "account.initialPassword": "كلمة المرور المبدئية",
+  "account.passwordHelp": "6 أحرف على الأقل. شاركها مع صاحب الحساب بطريقة آمنة.",
+  "account.createFailed": "تعذّر إنشاء الحساب. حاول مرة أخرى.",
 
   // business-rule errors
   "err.notFound": "لم يتم العثور على السجل.",
@@ -455,6 +461,7 @@ export const ar: Record<TranslationKey, string> = {
   "profile.personalDescription": "الاسم وبيانات التواصل.",
   "profile.emailLocked": "البريد الإلكتروني هو بيانات الدخول ولا يمكن تغييره من هنا.",
   "profile.saved": "تم تحديث الملف الشخصي.",
+  "profile.saveFailed": "تعذّر حفظ الملف الشخصي. حاول مرة أخرى.",
   "profile.security": "الأمان",
   "profile.securityDescription": "تغيير كلمة المرور المستخدمة لتسجيل الدخول.",
   "profile.currentPassword": "كلمة المرور الحالية",
@@ -463,6 +470,7 @@ export const ar: Record<TranslationKey, string> = {
   "profile.passwordHelp": "8 أحرف على الأقل تشمل حروفًا وأرقامًا.",
   "profile.changePassword": "تغيير كلمة المرور",
   "profile.passwordChanged": "تم تغيير كلمة المرور.",
+  "profile.passwordUpdateFailed": "تعذّر تغيير كلمة المرور. حاول مرة أخرى.",
   "profile.preferences": "التفضيلات",
   "profile.memberSince": "عضو منذ",
   "profile.lastLogin": "آخر تسجيل دخول",

@@ -15,6 +15,7 @@ const copy = {
     title: "طلبات انضمام السباحين",
     subtitle: "راجع الحسابات الجديدة ووافق عليها لتفعيل دخولهم إلى النظام",
     loading: "جاري تحميل الطلبات...",
+    loadError: "تعذّر تحميل الطلبات. حاول تحديث الصفحة.",
     empty: "لا توجد طلبات انضمام معلّقة حالياً.",
     unnamed: "بدون اسم",
     approve: "موافقة",
@@ -29,6 +30,7 @@ const copy = {
     title: "Pending Swimmer Requests",
     subtitle: "Review new accounts and approve them to enable system access",
     loading: "Loading requests...",
+    loadError: "Could not load requests. Please refresh the page.",
     empty: "No pending registration requests right now.",
     unnamed: "Unnamed",
     approve: "Approve",
@@ -62,14 +64,18 @@ export default function PendingSwimmersPage() {
         .order("created_at", { ascending: false });
 
       if (cancelled) return;
-      if (!error && data) setRequests(data);
+      if (error) {
+        setMessage(text.loadError);
+      } else {
+        setRequests(data ?? []);
+      }
       setLoading(false);
     })();
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [text.loadError]);
 
   const handleApprove = async (item: PendingProfile) => {
     setBusyId(item.id);

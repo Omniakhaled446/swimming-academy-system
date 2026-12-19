@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -9,12 +10,30 @@ import { Badge } from "@/components/ui/statusBadge";
 import { useToast } from "@/components/shared/Toast";
 import { updateAdminProfile } from "@/features/academy/actions";
 import { useAcademy } from "@/features/academy/store";
-import { changePassword, logout, updateSessionName, useAuth } from "@/features/auth/session";
+import {
+  changePassword,
+  logout,
+  updateSessionName,
+  useAuth,
+} from "@/features/auth/session";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { useTranslation, type Language } from "@/lib/i18n";
-import { hasErrors, validateName, validatePhone, type FieldError } from "@/lib/validation";
+import {
+  hasErrors,
+  validateName,
+  validatePhone,
+  type FieldError,
+} from "@/lib/validation";
 
-function Card({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+function Card({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: string;
+  children: ReactNode;
+}) {
   return (
     <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-[#0f172a] dark:shadow-none dark:ring-1 dark:ring-slate-800">
       <h2 className="text-lg font-bold text-primary dark:text-slate-100">{title}</h2>
@@ -32,16 +51,39 @@ function PersonalInfo() {
   const [fullName, setFullName] = useState(adminProfile.fullName);
   const [phone, setPhone] = useState(adminProfile.phone ?? "");
   const [errors, setErrors] = useState<Record<string, FieldError>>({});
-  const err = (key: string) => (errors[key] ? t(errors[key]!) : undefined);
+  const [saving, setSaving] = useState(false);
 
-  const submit = (event: FormEvent) => {
+  const err = (key: string) =>
+    errors[key] ? t(errors[key]!) : undefined;
+
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const next = { fullName: validateName(fullName), phone: validatePhone(phone) };
+
+    const next = {
+      fullName: validateName(fullName),
+      phone: validatePhone(phone),
+    };
+
     setErrors(next);
+
     if (hasErrors(next)) return;
 
+    setSaving(true);
+    let result: Awaited<ReturnType<typeof updateSessionName>>;
+    try {
+      result = await updateSessionName(fullName.trim(), phone);
+    } catch {
+      result = { ok: false };
+    } finally {
+      setSaving(false);
+    }
+
+    if (!result.ok) {
+      toast.error(t("profile.saveFailed"));
+      return;
+    }
+
     updateAdminProfile({ fullName, phone });
-    void updateSessionName(fullName.trim());
     toast.success(t("profile.saved"));
   };
 
@@ -56,6 +98,7 @@ function PersonalInfo() {
           onChange={(e) => setFullName(e.target.value)}
           error={err("fullName")}
         />
+
         <Input
           name="phone"
           type="tel"
@@ -64,6 +107,7 @@ function PersonalInfo() {
           onChange={(e) => setPhone(e.target.value)}
           error={err("phone")}
         />
+
         <Input
           name="email"
           type="email"
@@ -74,8 +118,11 @@ function PersonalInfo() {
           readOnly
         />
       </div>
+
       <div className="flex justify-end">
-        <Button type="submit">{t("common.saveChanges")}</Button>
+        <Button type="submit" loading={saving}>
+          {t("common.saveChanges")}
+        </Button>
       </div>
     </form>
   );
@@ -84,34 +131,82 @@ function PersonalInfo() {
 function PasswordForm({ userId }: { userId: string }) {
   const { t } = useTranslation();
   const toast = useToast();
-  const [values, setValues] = useState({ current: "", next: "", confirm: "" });
+
+  const [values, setValues] = useState({
+    current: "",
+    next: "",
+    confirm: "",
+  });
+
   const [errors, setErrors] = useState<Record<string, FieldError>>({});
-  const err = (key: string) => (errors[key] ? t(errors[key]!) : undefined);
+  const [changing, setChanging] = useState(false);
+
+  const err = (key: string) =>
+    errors[key] ? t(errors[key]!) : undefined;
 
   const set = (key: keyof typeof values) => (value: string) =>
     setValues((current) => ({ ...current, [key]: value }));
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const strong = values.next.length >= 8 && /[A-Za-z\u0600-\u06FF]/.test(values.next) && /\d/.test(values.next);
+
+    const strong =
+      values.next.length >= 8 &&
+      /[A-Za-z\u0600-\u06FF]/.test(values.next) &&
+      /\d/.test(values.next);
+
     const next: Record<string, FieldError> = {
       current: values.current ? undefined : "v.required",
-      next: !values.next ? "v.required" : !strong ? "v.passwordWeak" : values.next === values.current ? "v.passwordSame" : undefined,
-      confirm: values.confirm === values.next ? undefined : "v.passwordMismatch",
+      next: !values.next
+        ? "v.required"
+        : !strong
+          ? "v.passwordWeak"
+          : values.next === values.current
+            ? "v.passwordSame"
+            : undefined,
+      confirm:
+        values.confirm === values.next
+          ? undefined
+          : "v.passwordMismatch",
     };
+
     setErrors(next);
+
     if (hasErrors(next)) return;
 
-    const result = await changePassword(userId, values.current, values.next);
-    if (!result.ok) {
-      setErrors(
-        result.reason === "failed"
-          ? { next: "v.passwordWeak" }
-          : { current: result.reason === "wrongCurrent" ? "v.passwordWrong" : "v.required" }
+    setChanging(true);
+    let result: Awaited<ReturnType<typeof changePassword>>;
+    try {
+      result = await changePassword(
+        userId,
+        values.current,
+        values.next
       );
+    } catch {
+      result = { ok: false, reason: "failed" };
+    } finally {
+      setChanging(false);
+    }
+
+    if (!result.ok) {
+      setErrors({
+        current:
+          result.reason === "wrongCurrent"
+            ? "v.passwordWrong"
+            : undefined,
+      });
+      if (result.reason !== "wrongCurrent") {
+        toast.error(t("profile.passwordUpdateFailed"));
+      }
       return;
     }
-    setValues({ current: "", next: "", confirm: "" });
+
+    setValues({
+      current: "",
+      next: "",
+      confirm: "",
+    });
+
     toast.success(t("profile.passwordChanged"));
   };
 
@@ -129,6 +224,7 @@ function PasswordForm({ userId }: { userId: string }) {
             error={err("current")}
           />
         </div>
+
         <Input
           name="next"
           type="password"
@@ -139,6 +235,7 @@ function PasswordForm({ userId }: { userId: string }) {
           onChange={(e) => set("next")(e.target.value)}
           error={err("next")}
         />
+
         <Input
           name="confirm"
           type="password"
@@ -149,8 +246,11 @@ function PasswordForm({ userId }: { userId: string }) {
           error={err("confirm")}
         />
       </div>
+
       <div className="flex justify-end">
-        <Button type="submit">{t("profile.changePassword")}</Button>
+        <Button type="submit" loading={changing}>
+          {t("profile.changePassword")}
+        </Button>
       </div>
     </form>
   );
@@ -161,7 +261,9 @@ export default function ProfileOverview() {
   const router = useRouter();
   const { adminProfile } = useAcademy();
   const auth = useAuth();
-  const session = auth.status === "authenticated" ? auth.session : null;
+
+  const session =
+    auth.status === "authenticated" ? auth.session : null;
 
   const handleLogout = async () => {
     await logout();
@@ -175,12 +277,17 @@ export default function ProfileOverview() {
           <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-primary text-4xl font-bold text-white dark:bg-[#070d19] dark:text-slate-100 dark:ring-1 dark:ring-slate-700">
             {adminProfile.fullName.charAt(0).toUpperCase()}
           </div>
-          <h2 className="mt-4 break-words text-xl font-bold text-primary dark:text-slate-100">{adminProfile.fullName}</h2>
+          <h2 className="mt-4 wrap-break-word text-xl font-bold text-primary dark:text-slate-100">{adminProfile.fullName}</h2>
           <p dir="ltr" className="mt-1 break-all text-sm text-gray-500 dark:text-slate-400">{adminProfile.email}</p>
           <div className="mt-3 flex justify-center gap-2">
             <Badge tone="info">{t("role.admin")}</Badge>
+
             <Badge tone={adminProfile.isActive ? "success" : "neutral"}>
-              {t(adminProfile.isActive ? "status.active" : "status.inactive")}
+              {t(
+                adminProfile.isActive
+                  ? "status.active"
+                  : "status.inactive"
+              )}
             </Badge>
           </div>
 
@@ -197,18 +304,28 @@ export default function ProfileOverview() {
             </div>
           </dl>
 
-          <Button variant="danger" className="mt-6 w-full" onClick={handleLogout}>
+          <Button
+            variant="danger"
+            className="mt-6 w-full"
+            onClick={handleLogout}
+          >
             {t("nav.logout")}
           </Button>
         </section>
       </div>
 
       <div className="space-y-6 lg:col-span-2">
-        <Card title={t("profile.personal")} description={t("profile.personalDescription")}>
+        <Card
+          title={t("profile.personal")}
+          description={t("profile.personalDescription")}
+        >
           <PersonalInfo key={adminProfile.updatedAt} />
         </Card>
 
-        <Card title={t("profile.security")} description={t("profile.securityDescription")}>
+        <Card
+          title={t("profile.security")}
+          description={t("profile.securityDescription")}
+        >
           <PasswordForm userId={session?.id ?? adminProfile.id} />
         </Card>
 
@@ -218,7 +335,9 @@ export default function ProfileOverview() {
               label={t("settings.languageLabel")}
               placeholder={null}
               value={language}
-              onChange={(e) => setLanguage(e.target.value as Language)}
+              onChange={(e) =>
+                setLanguage(e.target.value as Language)
+              }
               options={[
                 { value: "ar", label: "العربية" },
                 { value: "en", label: "English" },

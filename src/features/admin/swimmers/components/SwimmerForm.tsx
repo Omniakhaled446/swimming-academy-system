@@ -5,12 +5,18 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
-import { addSwimmer, updateSwimmer, type SwimmerInput } from "@/features/academy/actions";
+import {
+  addSwimmer,
+  updateSwimmer,
+  type ActionResult,
+  type SwimmerInput,
+} from "@/features/academy/actions";
 import { LEVELS, levelKey } from "@/features/academy/constants";
 import { useAcademy, useToday } from "@/features/academy/store";
 import { useTranslation } from "@/lib/i18n";
 import {
   hasErrors,
+  isEmail,
   validateBirthDate,
   validateName,
   validatePhone,
@@ -24,7 +30,7 @@ interface Props {
   onDone: () => void;
 }
 
-type Errors = Partial<Record<keyof SwimmerInput, FieldError>>;
+type Errors = Partial<Record<keyof SwimmerInput | "email" | "password", FieldError>>;
 
 export default function SwimmerForm({ swimmer, onDone }: Props) {
   const { t } = useTranslation();
@@ -42,25 +48,66 @@ export default function SwimmerForm({ swimmer, onDone }: Props) {
     coachId: swimmer?.coachId ?? "",
     notes: swimmer?.notes ?? "",
   });
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
 
   const set = (key: keyof typeof values) => (value: string) =>
     setValues((current) => ({ ...current, [key]: value }));
 
-  const err = (key: keyof Errors) => (errors[key] ? t(errors[key]) : undefined);
+  const err = (key: keyof Errors) => (errors[key] ? t(errors[key]!) : undefined);
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     const next: Errors = {
       fullName: validateName(values.fullName),
       phone: validatePhone(values.phone),
       dateOfBirth: validateBirthDate(values.dateOfBirth, today),
       guardianPhone: validatePhone(values.guardianPhone),
+      ...(swimmer
+        ? {}
+        : {
+            email: !email.trim()
+              ? "v.required"
+              : isEmail(email)
+                ? undefined
+                : "v.email",
+            password: !password
+              ? "v.required"
+              : password.length < 6
+                ? "v.passwordMin6"
+                : undefined,
+          }),
     };
     setErrors(next);
     if (hasErrors(next)) return;
 
-    const result = swimmer ? updateSwimmer(swimmer.id, values) : addSwimmer(values);
+    let result: ActionResult;
+    if (swimmer) {
+      result = updateSwimmer(swimmer.id, values);
+    } else {
+      setSaving(true);
+      try {
+        const response = await fetch("/api/admin/create-swimmer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...values, email: email.trim(), password }),
+        });
+        const body = (await response.json()) as { error?: string };
+        if (!response.ok) {
+          toast.error(body.error ?? t("account.createFailed"));
+          return;
+        }
+      } catch {
+        toast.error(t("account.createFailed"));
+        return;
+      } finally {
+        setSaving(false);
+      }
+      result = addSwimmer(values);
+    }
+
     if (!result.ok) {
       toast.error(t(result.error));
       return;
@@ -93,6 +140,32 @@ export default function SwimmerForm({ swimmer, onDone }: Props) {
           onChange={(e) => set("fullName")(e.target.value)}
           error={err("fullName")}
         />
+        {!swimmer && (
+          <>
+            <Input
+              name="email"
+              type="email"
+              autoComplete="email"
+              label={t("common.email")}
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              error={err("email")}
+            />
+            <Input
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              label={t("account.initialPassword")}
+              helperText={t("account.passwordHelp")}
+              minLength={6}
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              error={err("password")}
+            />
+          </>
+        )}
         <Input
           name="phone"
           type="tel"
@@ -150,10 +223,12 @@ export default function SwimmerForm({ swimmer, onDone }: Props) {
       />
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Button variant="outline" onClick={onDone}>
+        <Button variant="outline" disabled={saving} onClick={onDone}>
           {t("common.cancel")}
         </Button>
-        <Button type="submit">{t(swimmer ? "common.saveChanges" : "swimmers.add")}</Button>
+        <Button type="submit" loading={saving}>
+          {t(swimmer ? "common.saveChanges" : "swimmers.add")}
+        </Button>
       </div>
     </form>
   );
