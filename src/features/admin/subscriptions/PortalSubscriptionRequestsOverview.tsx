@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Button from "@/components/ui/Button";
+import { useToast } from "@/components/shared/Toast";
 import { formatDate } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase/client";
 import { useTranslation } from "@/lib/i18n";
@@ -14,11 +16,19 @@ type SubscriptionRequest = {
   swimmerName: string;
 };
 
-export default function PortalSubscriptionRequestsOverview() {
+interface PortalSubscriptionRequestsOverviewProps {
+  onUpdated?: () => void;
+}
+
+export default function PortalSubscriptionRequestsOverview({
+  onUpdated,
+}: PortalSubscriptionRequestsOverviewProps) {
   const { t, language } = useTranslation();
+  const toast = useToast();
   const [rows, setRows] = useState<SubscriptionRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [reviewingId, setReviewingId] = useState("");
 
   const loadRequests = useCallback(async () => {
     setError(false);
@@ -41,10 +51,12 @@ export default function PortalSubscriptionRequestsOverview() {
         names = new Map((swimmers ?? []).map((swimmer) => [swimmer.id, swimmer.full_name]));
       }
 
-      setRows((requests ?? []).map((request) => ({
-        ...request,
-        swimmerName: names.get(request.swimmer_id) ?? "—",
-      })));
+      setRows(
+        (requests ?? []).map((request) => ({
+          ...request,
+          swimmerName: names.get(request.swimmer_id) ?? "—",
+        }))
+      );
     } catch (loadError) {
       console.error("Could not load swimmer subscription requests", loadError);
       setRows([]);
@@ -64,6 +76,40 @@ export default function PortalSubscriptionRequestsOverview() {
       window.removeEventListener("focus", refresh);
     };
   }, [loadRequests]);
+
+  const reviewRequest = async (row: SubscriptionRequest, decision: "approve" | "reject") => {
+    setReviewingId(row.id);
+    try {
+      const supabase = getSupabase();
+
+      if (decision === "approve") {
+        // لو عندك RPC مخصص للموافقة (مثل approve_subscription_request) بدّلي الـ update بيه
+        const { error: updateError } = await supabase
+          .from("subscriptions")
+          .update({ status: "active" })
+          .eq("id", row.id)
+          .eq("status", "pending_payment");
+        if (updateError) throw updateError;
+        toast.success(t("registration.approve"));
+      } else {
+        const { error: updateError } = await supabase
+          .from("subscriptions")
+          .update({ status: "cancelled" })
+          .eq("id", row.id)
+          .eq("status", "pending_payment");
+        if (updateError) throw updateError;
+        toast.success(t("registration.reject"));
+      }
+
+      await loadRequests();
+      onUpdated?.();
+    } catch (reviewError) {
+      console.error("Could not review subscription request", reviewError);
+      toast.error(t("subs.loadRequestsError"));
+    } finally {
+      setReviewingId("");
+    }
+  };
 
   const money = (amount: number) =>
     new Intl.NumberFormat(language === "ar" ? "ar-EG" : "en-EG", {
@@ -86,7 +132,7 @@ export default function PortalSubscriptionRequestsOverview() {
         <p className="text-sm text-gray-500 dark:text-slate-400">{t("subs.noRequests")}</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] border-collapse text-start text-sm">
+          <table className="w-full min-w-[760px] border-collapse text-start text-sm">
             <thead>
               <tr className="border-b border-amber-200 dark:border-amber-900/60">
                 <th className="px-3 py-2 font-semibold">{t("subs.requestSwimmer")}</th>
@@ -94,18 +140,44 @@ export default function PortalSubscriptionRequestsOverview() {
                 <th className="px-3 py-2 font-semibold">{t("subs.requestPrice")}</th>
                 <th className="px-3 py-2 font-semibold">{t("subs.requestDate")}</th>
                 <th className="px-3 py-2 font-semibold">{t("common.status")}</th>
+                <th className="px-3 py-2 font-semibold">{t("common.actions")}</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => (
-                <tr key={row.id} className="border-b border-amber-100 last:border-0 dark:border-amber-900/40">
-                  <td className="px-3 py-3 font-semibold">{row.swimmerName}</td>
-                  <td className="px-3 py-3">{t("sp.sessionsN", { n: row.total_sessions })}</td>
-                  <td className="px-3 py-3">{money(row.price)}</td>
-                  <td className="px-3 py-3">{formatDate(row.created_at.slice(0, 10), language)}</td>
-                  <td className="px-3 py-3">{t("status.pending")}</td>
-                </tr>
-              ))}
+              {rows.map((row) => {
+                const isBusy = reviewingId === row.id;
+                const isOtherBusy = Boolean(reviewingId && reviewingId !== row.id);
+                return (
+                  <tr key={row.id} className="border-b border-amber-100 last:border-0 dark:border-amber-900/40">
+                    <td className="px-3 py-3 font-semibold">{row.swimmerName}</td>
+                    <td className="px-3 py-3">{t("sp.sessionsN", { n: row.total_sessions })}</td>
+                    <td className="px-3 py-3">{money(row.price)}</td>
+                    <td className="px-3 py-3">{formatDate(row.created_at.slice(0, 10), language)}</td>
+                    <td className="px-3 py-3">{t("status.pending")}</td>
+                    <td className="px-3 py-3 whitespace-nowrap">
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          loading={isBusy}
+                          disabled={isOtherBusy}
+                          onClick={() => void reviewRequest(row, "approve")}
+                        >
+                          {t("registration.approve")}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="danger"
+                          loading={isBusy}
+                          disabled={isOtherBusy}
+                          onClick={() => void reviewRequest(row, "reject")}
+                        >
+                          {t("registration.reject")}
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
