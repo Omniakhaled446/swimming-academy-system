@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import ThemeToggle from "@/components/shared/ThemeToggle";
 import { useTranslation } from "@/lib/i18n";
 import type { UserRole } from "@/types";
 import AccountMenu from "./AccountMenu";
@@ -48,16 +49,19 @@ export default function Navbar({
         onClick={onMenuClick}
         aria-label={t("nav.openMenu")}
         aria-controls="dashboard-sidebar"
-        className="rounded-full bg-white px-3 py-1.5 text-primary shadow-sm hover:bg-surface md:hidden"
+        className="rounded-full bg-white px-3 py-1.5 text-primary shadow-sm hover:bg-surface dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 md:hidden"
       >
         ☰
       </button>
 
       <div className="ms-auto flex shrink-0 items-center gap-2 sm:gap-3">
+        {/* Dark / light mode switch: shown in the header of every page */}
+        <ThemeToggle />
+
         {/* Complaints: shown in the header of every page */}
         <Link
           href={complaintsHref}
-          className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-primary shadow-sm hover:bg-surface"
+          className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-primary shadow-sm hover:bg-surface dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
         >
           {t("nav.complaints")}
         </Link>
@@ -70,7 +74,7 @@ export default function Navbar({
           <Link
             href={notificationsHref}
             aria-label={t("notif.title")}
-            className="relative rounded-full bg-white p-2 text-primary shadow-sm hover:bg-surface"
+            className="relative rounded-full bg-white p-2 text-primary shadow-sm hover:bg-surface dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
           >
             <Icon name="bell" />
           </Link>
