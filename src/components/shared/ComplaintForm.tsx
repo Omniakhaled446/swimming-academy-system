@@ -1,61 +1,57 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { PageHeader, Panel, btnPrimary, inputCls } from "@/components/swimmer/ui";
 import { useCoachT } from "@/lib/coach/i18n";
 import { getSupabase } from "@/lib/supabase/client";
 
 export default function ComplaintForm() {
   const { t } = useCoachT();
+  const supabase = getSupabase();
   const [subject, setSubject] = useState("");
   const [details, setDetails] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [sending, setSending] = useState(false);
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setNotice("");
 
-    const cleanSubject = subject.trim();
-    const cleanDetails = details.trim();
-    if (!cleanSubject || !cleanDetails) {
+    if (!subject.trim() || !details.trim()) {
       setError(t("cp.error"));
       return;
     }
 
+    setSending(true);
     setError("");
-    setSubmitting(true);
-    try {
-      const supabase = getSupabase();
-      const {
-        data: { user },
-        error: authError,
-      } = await supabase.auth.getUser();
+    setNotice("");
 
-      if (authError) throw authError;
-      if (!user) {
-        setError(t("cp.signInRequired"));
-        return;
-      }
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-      const { error: insertError } = await supabase.rpc("submit_complaint", {
-        p_swimmer_id: null,
-        p_subject: cleanSubject,
-        p_description: cleanDetails,
-      });
-
-      if (insertError) throw insertError;
-
-      setSubject("");
-      setDetails("");
-      setNotice(t("cp.sent"));
-    } catch (submitError) {
-      console.error("Could not submit complaint", submitError);
-      setError(t("cp.sendFailed"));
-    } finally {
-      setSubmitting(false);
+    if (!user) {
+      setSending(false);
+      setError("You are not signed in.");
+      return;
     }
+
+    const { error: insertError } = await supabase.from("complaints").insert({
+      submitted_by: user.id,
+      subject: subject.trim(),
+      description: details.trim(),
+    });
+
+    setSending(false);
+
+    if (insertError) {
+      setError(insertError.message);
+      return;
+    }
+
+    setSubject("");
+    setDetails("");
+    setNotice(t("cp.sent"));
   }
 
   const edit = (set: (value: string) => void) => (value: string) => {
@@ -77,8 +73,6 @@ export default function ComplaintForm() {
               placeholder={t("cp.subjectPh")}
               value={subject}
               onChange={(e) => edit(setSubject)(e.target.value)}
-              maxLength={200}
-              disabled={submitting}
             />
           </label>
 
@@ -90,8 +84,6 @@ export default function ComplaintForm() {
               placeholder={t("cp.detailsPh")}
               value={details}
               onChange={(e) => edit(setDetails)(e.target.value)}
-              maxLength={10000}
-              disabled={submitting}
             />
           </label>
 
@@ -114,10 +106,10 @@ export default function ComplaintForm() {
 
           <button
             type="submit"
+            disabled={sending}
             className={`${btnPrimary} w-full py-3 sm:w-auto`}
-            disabled={submitting}
           >
-            {submitting ? t("loading") : t("cp.send")}
+            {t("cp.send")}
           </button>
         </form>
       </Panel>
