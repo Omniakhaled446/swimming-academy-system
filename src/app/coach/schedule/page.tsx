@@ -9,6 +9,7 @@ import { canSendExcuse, EXCUSE_NOTICE_HOURS, PENALTY_HOURS, submitExcuse, useExc
 import { useCurrentCoach } from "@/lib/coach/session";
 import { DatedSession, monthSessions } from "@/lib/coach/sessions";
 import { useCoachT } from "@/lib/coach/i18n";
+import { pushCoachAnswer, pushCoachExcuse } from "@/lib/coach/sync";
 
 const choices = [
   { answer: "yes", key: "sessions.attending" },
@@ -80,7 +81,11 @@ export default function CoachSchedulePage() {
           type="button"
           className={btnPrimary}
           disabled={!reason.trim()}
-          onClick={() => coach && submitExcuse(coach.key, s.id, reason.trim())}
+          onClick={() => {
+            if (!coach) return;
+            submitExcuse(coach.key, s.id, reason.trim());
+            void pushCoachExcuse(s.id, reason.trim());
+          }}
         >
           {t("ex.send")}
         </button>
@@ -109,7 +114,11 @@ export default function CoachSchedulePage() {
                     key={c.answer}
                     type="button"
                     aria-pressed={answers[s.id] === c.answer}
-                    onClick={() => coach && setAttendance(coach.key, s.id, c.answer)}
+                    onClick={() => {
+                      if (!coach) return;
+                      setAttendance(coach.key, s.id, c.answer);
+                      void pushCoachAnswer(s.id, c.answer);
+                    }}
                     className={answers[s.id] === c.answer ? btnPrimary : btnOutline}
                   >
                     {t(c.key)}

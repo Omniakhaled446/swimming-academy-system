@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/layout/Icons";
 import { addDays, startOfToday, toISO } from "@/components/swimmer/swimmerData";
+import { getSupabase } from "@/lib/supabase/client";
 import { useMyGroups } from "@/lib/coach/admin";
 import { useAttendance } from "@/lib/coach/attendance";
 import { PENALTY_HOURS, useExcuses } from "@/lib/coach/excuses";
@@ -16,7 +17,16 @@ interface NotificationItem {
   href: string;
   icon: string;
   text: string;
+  unread?: boolean;
 }
+
+interface ComplaintResponseNotification {
+  id: string;
+  body: string;
+  read_at: string | null;
+}
+
+const COMPLAINT_NOTIFICATIONS_REFRESH_MS = 15_000;
 
 // Session ids look like "2026-12-19-3": the date, then the group id.
 const dateOfSessionId = (id: string) => new Date(`${id.slice(0, 10)}T00:00:00`);
@@ -26,8 +36,6 @@ const dateOfSessionId = (id: string) => new Date(`${id.slice(0, 10)}T00:00:00`);
  * already knows: sessions still to confirm, the Admin's answer to an excuse,
  * and an incomplete profile.
  *
- * Messages from the Admin: there is no table for them yet. When there is one,
- * push one more item into `items` below (href: "/coach", icon: "💬").
  */
 export default function CoachNotificationPanel() {
   const { t, date } = useCoachT();
@@ -36,7 +44,54 @@ export default function CoachNotificationPanel() {
   const answers = useAttendance(coach?.key);
   const excuses = useExcuses(coach?.key);
   const [open, setOpen] = useState(false);
+  const [complaintResponses, setComplaintResponses] = useState<{
+    userId: string;
+    items: ComplaintResponseNotification[];
+  } | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!coach?.key) return;
+
+    let active = true;
+    const loadComplaintResponses = async () => {
+      try {
+        const { data, error } = await getSupabase()
+          .from("notifications")
+          .select("id, body, read_at")
+          .eq("recipient_profile_id", coach.key)
+          .eq("type", "complaint_response")
+          .order("created_at", { ascending: false })
+          .limit(5);
+        if (error) throw error;
+        if (active) {
+          setComplaintResponses({
+            userId: coach.key,
+            items: (data ?? []).map((item) => ({
+              id: item.id,
+              body: item.body ?? "",
+              read_at: item.read_at,
+            })),
+          });
+        }
+      } catch (error) {
+        console.error("Could not load complaint response notifications", error);
+      }
+    };
+
+    void loadComplaintResponses();
+    const timer = window.setInterval(
+      () => void loadComplaintResponses(),
+      COMPLAINT_NOTIFICATIONS_REFRESH_MS
+    );
+    window.addEventListener("focus", loadComplaintResponses);
+
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", loadComplaintResponses);
+    };
+  }, [coach?.key]);
 
   const items = useMemo<NotificationItem[]>(() => {
     if (!coach) return [];
@@ -70,8 +125,20 @@ export default function CoachNotificationPanel() {
       list.push({ id: "profile", href: "/coach/profile", icon: "👤", text: t("notif.completeProfile") });
     }
 
+    const coachComplaintResponses =
+      complaintResponses?.userId === coach.key ? complaintResponses.items : [];
+    for (const notification of coachComplaintResponses) {
+      list.unshift({
+        id: `complaint-${notification.id}`,
+        href: "/coach/complaints",
+        icon: "💬",
+        text: `${t("notif.complaintResponse")}: ${notification.body}`,
+        unread: notification.read_at === null,
+      });
+    }
+
     return list;
-  }, [coach, excuses, answers, myGroups, t, date]);
+  }, [coach, excuses, answers, myGroups, complaintResponses, t, date]);
 
   useEffect(() => {
     if (!open) return;
@@ -102,7 +169,7 @@ export default function CoachNotificationPanel() {
         <Icon name="bell" />
         {items.length > 0 && (
           <span className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold leading-none text-white">
-            {items.length}
+            {items.filter((item) => item.unread !== false).length}
           </span>
         )}
       </button>
@@ -119,7 +186,34 @@ export default function CoachNotificationPanel() {
                 <li key={item.id}>
                   <Link
                     href={item.href}
-                    onClick={() => setOpen(false)}
+                    onClick={() => {
+                      setOpen(false);
+                      if (item.id.startsWith("complaint-") && item.unread) {
+                        const notificationId = item.id.slice("complaint-".length);
+                        void (async () => {
+                          try {
+                            const { error } = await getSupabase().rpc(
+                              "mark_notification_read",
+                              { p_id: notificationId }
+                            );
+                            if (error) throw error;
+                            setComplaintResponses((current) => {
+                              if (!current || current.userId !== coach?.key) return current;
+                              return {
+                                userId: current.userId,
+                                items: current.items.map((notification) =>
+                                  notification.id === notificationId
+                                    ? { ...notification, read_at: new Date().toISOString() }
+                                    : notification
+                                ),
+                              };
+                            });
+                          } catch (error) {
+                            console.error("Could not mark complaint notification as read", error);
+                          }
+                        })();
+                      }
+                    }}
                     className="flex items-start gap-3 rounded-xl px-3 py-3 text-sm text-gray-700 transition-colors hover:bg-surface dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     <span aria-hidden="true">{item.icon}</span>

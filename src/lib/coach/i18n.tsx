@@ -152,7 +152,9 @@ const en = {
   "cp.details": "Your complaint",
   "cp.detailsPh": "Write your complaint here...",
   "cp.error": "Please write a subject and your complaint.",
-  "cp.notice": "Complaints can't be sent yet. Sending will work once the database is connected.",
+  "cp.signInRequired": "Please sign in again before sending your complaint.",
+  "cp.sendFailed": "Could not send your complaint. Please try again.",
+  "cp.sent": "Your complaint was sent to the academy administration.",
   "cp.send": "Send complaint",
   "cp.back": "Back",
 
@@ -163,6 +165,7 @@ const en = {
   "notif.excuseApproved": "The Admin approved your excuse for {date}.",
   "notif.excuseRejected": "The Admin rejected your excuse for {date}. {hours} hours will be deducted from your pay.",
   "notif.excusePending": "Your excuse for {date} is waiting for the Admin.",
+  "notif.complaintResponse": "The Admin replied to your complaint",
   "notif.completeProfile": "Please complete your profile information.",
 
   // levels (display only)
@@ -303,7 +306,9 @@ const ar: Record<CoachKey, string> = {
   "cp.details": "شكواك",
   "cp.detailsPh": "اكتب شكواك هنا...",
   "cp.error": "من فضلك اكتب الموضوع ونص الشكوى.",
-  "cp.notice": "لا يمكن إرسال الشكاوى الآن. الإرسال سيعمل بعد ربط قاعدة البيانات.",
+  "cp.signInRequired": "سجّل الدخول مرة أخرى قبل إرسال الشكوى.",
+  "cp.sendFailed": "تعذّر إرسال الشكوى. حاول مرة أخرى.",
+  "cp.sent": "تم إرسال شكواك إلى إدارة الأكاديمية.",
   "cp.send": "إرسال الشكوى",
   "cp.back": "رجوع",
 
@@ -313,6 +318,7 @@ const ar: Record<CoachKey, string> = {
   "notif.excuseApproved": "الأدمن وافق على عذرك لحصة {date}.",
   "notif.excuseRejected": "الأدمن رفض عذرك لحصة {date}. سيتم خصم {hours} ساعة من مرتبك.",
   "notif.excusePending": "عذرك لحصة {date} في انتظار رد الأدمن.",
+  "notif.complaintResponse": "الأدمن رد على شكواك",
   "notif.completeProfile": "من فضلك أكمل بيانات ملفك الشخصي.",
 
   "level.Beginner": "مبتدئ",

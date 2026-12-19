@@ -7,6 +7,7 @@ import CoachNotificationPanel from "./CoachNotificationPanel";
 import { logout } from "@/features/auth/session";
 import { useCurrentCoach } from "@/lib/coach/session";
 import { useCoachT } from "@/lib/coach/i18n";
+import { useCoachSync } from "@/lib/coach/sync";
 
 const coachMenu = [
   { key: "menu.dashboard", href: "/coach", icon: "🏠" },
@@ -24,6 +25,9 @@ export default function CoachDashboardLayout({
   const router = useRouter();
   const coach = useCurrentCoach();
   const { t } = useCoachT();
+
+  // saves the coach's answers and excuses for the Admin, and brings the Admin's decisions back
+  useCoachSync(coach?.key);
 
   // Not signed in as a coach: go to the shared sign-in. (The proxy already does this on the server.)
   useEffect(() => {

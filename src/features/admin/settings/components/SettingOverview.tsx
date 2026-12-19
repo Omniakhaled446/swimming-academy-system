@@ -16,6 +16,7 @@ import { useAcademy } from "@/features/academy/store";
 import { formatNumber } from "@/lib/format";
 import { useTranslation, type Language } from "@/lib/i18n";
 import { hasErrors, isEmail, validatePhone, validateRequired, type FieldError } from "@/lib/validation";
+import { getSupabase } from "@/lib/supabase/client";
 
 function Section({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return (
@@ -47,6 +48,7 @@ export default function SettingOverview() {
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState<Record<string, FieldError>>({});
   const [confirmReset, setConfirmReset] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const set = <K extends keyof ReturnType<typeof initial>>(key: K, value: ReturnType<typeof initial>[K]) =>
     setValues((current) => ({ ...current, [key]: value }));
@@ -55,7 +57,7 @@ export default function SettingOverview() {
   const rate = Number(values.hourlyRate);
   const example = Number.isFinite(rate) ? 10 * rate : 0;
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     const days = Number(values.expiryReminderDays);
 
@@ -72,20 +74,54 @@ export default function SettingOverview() {
     setErrors(next);
     if (hasErrors(next)) return;
 
-    updateSettings({
-      academyName: values.academyName,
-      email: values.email,
-      phone: values.phone,
-      address: values.address,
-      defaultHourlyRate: Math.round(rate * 100) / 100,
-    });
-    updateNotificationSettings({
-      expiryReminders: values.expiryReminders,
-      newComplaintsAlerts: values.newComplaintsAlerts,
-      scheduleRequestsAlerts: values.scheduleRequestsAlerts,
-      expiryReminderDays: days,
-    });
-    toast.success(t("settings.saved"));
+    setSaving(true);
+    try {
+      const supabase = getSupabase();
+      const { data: row, error: readError } = await supabase
+        .from("academy_settings")
+        .select("id")
+        .limit(1)
+        .maybeSingle();
+      if (readError) throw readError;
+
+      const defaultSessionRate = Math.round(rate * 100) / 100;
+      const saveResult = row
+        ? await supabase
+            .from("academy_settings")
+            .update({ default_session_rate: defaultSessionRate })
+            .eq("id", row.id)
+            .select("id")
+            .single()
+        : await supabase
+            .from("academy_settings")
+            .insert({
+              academy_name: values.academyName.trim(),
+              default_session_rate: defaultSessionRate,
+            })
+            .select("id")
+            .single();
+      if (saveResult.error) throw saveResult.error;
+
+      updateSettings({
+        academyName: values.academyName,
+        email: values.email,
+        phone: values.phone,
+        address: values.address,
+        defaultHourlyRate: defaultSessionRate,
+      });
+      updateNotificationSettings({
+        expiryReminders: values.expiryReminders,
+        newComplaintsAlerts: values.newComplaintsAlerts,
+        scheduleRequestsAlerts: values.scheduleRequestsAlerts,
+        expiryReminderDays: days,
+      });
+      toast.success(t("settings.saved"));
+    } catch (error) {
+      console.error("Could not save academy settings", error);
+      toast.error(t("settings.saveFailed"));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleReset = () => {
@@ -220,7 +256,9 @@ export default function SettingOverview() {
         <Button variant="outline" onClick={handleReset}>
           {t("settings.reset")}
         </Button>
-        <Button type="submit">{t("common.saveChanges")}</Button>
+        <Button type="submit" loading={saving}>
+          {t("common.saveChanges")}
+        </Button>
       </div>
 
       <Section title={t("settings.demo")} description={t("settings.demoDescription")}>

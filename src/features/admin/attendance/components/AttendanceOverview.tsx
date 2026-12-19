@@ -8,8 +8,9 @@ import { useTranslation } from "@/lib/i18n";
 import AttendanceSessions from "./AttendanceSessions";
 import BalancesPanel from "./BalancesPanel";
 import MakeupsPanel from "./MakeupsPanel";
+import PortalAttendancePanel from "./PortalAttendancePanel";
 
-type TabId = "record" | "makeups" | "balances";
+type TabId = "record" | "portal" | "makeups" | "balances";
 
 export default function AttendanceOverview() {
   const { t } = useTranslation();
@@ -27,11 +28,13 @@ export default function AttendanceOverview() {
         onChange={setTab}
         tabs={[
           { id: "record", label: t("attendance.tabRecord") },
+          { id: "portal", label: t("portalAtt.tab") },
           { id: "makeups", label: t("attendance.tabMakeups"), count: missed },
           { id: "balances", label: t("attendance.tabBalances") },
         ]}
       />
       {tab === "record" && <AttendanceSessions />}
+      {tab === "portal" && <PortalAttendancePanel />}
       {tab === "makeups" && <MakeupsPanel />}
       {tab === "balances" && <BalancesPanel />}
     </div>

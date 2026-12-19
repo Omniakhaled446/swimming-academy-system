@@ -6,8 +6,8 @@ import { DatedSession, toMinutes } from "./sessions";
 
 // Absence excuses, saved in the browser until the database is ready.
 // The admin decides on each excuse: status "pending" -> "approved" | "rejected".
-// TEMPORARY: the admin screen for this does not exist yet, so for now the status is
-// changed by hand in localStorage ("coach-excuses:<coach key>").
+// The admin decides in the Attendance page (tab "Coach & swimmer replies"). The decision is
+// brought back into this browser by lib/coach/sync.ts.
 
 export type ExcuseStatus = "pending" | "approved" | "rejected";
 
@@ -22,8 +22,8 @@ export interface Excuse {
 export const EXCUSE_NOTICE_HOURS = 24;
 export const PENALTY_HOURS = 2;
 
-const CHANGED = "coach-excuses-changed";
-const storageKey = (coachKey: string) => `coach-excuses:${coachKey}`;
+export const CHANGED = "coach-excuses-changed";
+export const storageKey = (coachKey: string) => `coach-excuses:${coachKey}`;
 
 function subscribe(onChange: () => void) {
   window.addEventListener(CHANGED, onChange);

@@ -1,23 +1,13 @@
 "use client";
 
-// Data that will come from the Admin / the database.
-//
-// TEMPORARY: until the database is connected, the admin side writes these two
-// values in the browser (same place the swimmer portal keeps its data):
-//   "academy-settings" -> { "hourlyRate": <number> }                 (academy_settings)
-//   "coach-groups"     -> { "<coach key>": [1, 4, 9] }          (training_groups.coach_id)
-// When the database is ready, replace only the two hooks below. The pages do not change.
-// Note: Data model v2.1 pays coaches per completed session, not per hour.
-// Confirm the final rule with the leader before the database version.
-
-import { useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { GROUPS, Group } from "@/components/swimmer/swimmerData";
+import { getSupabase } from "@/lib/supabase/client";
 
-const SETTINGS_KEY = "academy-settings";
 const COACH_GROUPS_KEY = "coach-groups";
 
-// No rate until the admin sets one (admin branch: settings.defaultHourlyRate).
 const NO_RATE = 0;
+const RATE_REFRESH_MS = 15_000;
 
 // While the admin has not assigned groups to a coach, show every group so the
 // portal is not empty. Set to false to show only the groups assigned to the coach.
@@ -35,19 +25,38 @@ function subscribe(onChange: () => void) {
 const read = (key: string) => () => localStorage.getItem(key);
 const server = () => null;
 
-// Price of one hour in EGP, entered by the admin (academy_settings).
-// After merging the admin branch: return useAcademy().settings.defaultHourlyRate.
 export function useHourlyRate(): number {
-  const raw = useSyncExternalStore(subscribe, read(SETTINGS_KEY), server);
+  const [rate, setRate] = useState(NO_RATE);
 
-  return useMemo(() => {
-    try {
-      const rate = raw ? JSON.parse(raw).hourlyRate : undefined;
-      return typeof rate === "number" && rate > 0 ? rate : NO_RATE;
-    } catch {
-      return NO_RATE;
-    }
-  }, [raw]);
+  useEffect(() => {
+    let active = true;
+
+    const loadRate = async () => {
+      try {
+        const { data, error } = await getSupabase().rpc("get_my_coach_hourly_rate");
+        if (error) throw error;
+        const nextRate = data == null ? NO_RATE : Number(data);
+        if (!Number.isFinite(nextRate) || nextRate < 0) {
+          throw new Error("Supabase returned an invalid coach hourly rate");
+        }
+        if (active) setRate(nextRate);
+      } catch (error) {
+        console.error("Could not load coach hourly rate", error);
+      }
+    };
+
+    void loadRate();
+    const timer = window.setInterval(() => void loadRate(), RATE_REFRESH_MS);
+    window.addEventListener("focus", loadRate);
+
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", loadRate);
+    };
+  }, []);
+
+  return rate;
 }
 
 // Only the groups the admin assigned to this coach.

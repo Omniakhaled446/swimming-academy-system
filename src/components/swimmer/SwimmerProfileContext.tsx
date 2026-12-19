@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useContext, useMemo, useSyncExternalStore, ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, ReactNode } from "react";
 import type { Subscription } from "./swimmerData";
 import { CaptainNote, NOTES_EVENT, getNotesFor } from "./captainNotes";
+import { clearSwimmerResponse, pushMissingSwimmerResponses, pushSwimmerResponse } from "@/lib/swimmer-sync";
 
 export type { CaptainNote };
 // pending | approved | rejected | cancelled (defined here until it is added to the shared types)
@@ -140,6 +141,12 @@ export function SwimmerProfileProvider({ children }: { children: ReactNode }) {
   );
   const notes = useMemo<CaptainNote[]>(() => JSON.parse(rawNotes), [rawNotes]);
 
+  // Save the swimmer's answers for the Admin (also the ones made before this existed)
+  const hasResponses = Object.keys(state.responses).length > 0;
+  useEffect(() => {
+    if (ready && hasResponses) void pushMissingSwimmerResponses(state.responses);
+  }, [ready, hasResponses, state.responses]);
+
   const value: Ctx = {
     ...state,
     ready,
@@ -149,13 +156,18 @@ export function SwimmerProfileProvider({ children }: { children: ReactNode }) {
     registerSwimmer: (profile) => update(() => ({ ...initial, profile })),
     setSubscription: (subscription) =>
       update((s) => ({ ...s, subscription, responses: {}, attendance: {}, makeups: [] })),
-    respond: (id, r) => update((s) => ({ ...s, responses: { ...s.responses, [id]: r } })),
-    clearResponse: (id) =>
+    respond: (id, r) => {
+      update((s) => ({ ...s, responses: { ...s.responses, [id]: r } }));
+      void pushSwimmerResponse(id, r);
+    },
+    clearResponse: (id) => {
       update((s) => {
         const responses = { ...s.responses };
         delete responses[id];
         return { ...s, responses };
-      }),
+      });
+      void clearSwimmerResponse(id);
+    },
     addMakeup: (m) => update((s) => ({ ...s, makeups: [m, ...s.makeups] })),
   };
 

@@ -6,8 +6,8 @@ import { useMemo, useSyncExternalStore } from "react";
 
 export type Answer = "yes" | "no";
 
-const CHANGED = "coach-attendance-changed";
-const storageKey = (coachKey: string) => `coach-attendance:${coachKey}`;
+export const CHANGED = "coach-attendance-changed";
+export const storageKey = (coachKey: string) => `coach-attendance:${coachKey}`;
 
 function subscribe(onChange: () => void) {
   window.addEventListener(CHANGED, onChange);

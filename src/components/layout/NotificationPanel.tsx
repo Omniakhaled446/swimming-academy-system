@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { getSupabase } from "@/lib/supabase/client";
 import { useAcademy, useToday } from "@/features/academy/store";
 import { daysLeft, isExpiringSoon } from "@/features/academy/rules";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
@@ -20,6 +21,33 @@ export default function NotificationPanel() {
   const today = useToday();
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const [pendingExcuses, setPendingExcuses] = useState(0);
+
+  // coach excuses waiting for the Admin's decision
+  useEffect(() => {
+    let active = true;
+    const loadPendingExcuses = async () => {
+      try {
+        const { count, error } = await getSupabase()
+          .from("coach_session_attendance")
+          .select("id", { count: "exact", head: true })
+          .eq("excuse_status", "pending");
+        if (error) throw error;
+        if (active) setPendingExcuses(count ?? 0);
+      } catch (error) {
+        console.error("Could not load pending coach excuses", error);
+      }
+    };
+
+    void loadPendingExcuses();
+    const timer = window.setInterval(() => void loadPendingExcuses(), 15_000);
+    window.addEventListener("focus", loadPendingExcuses);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", loadPendingExcuses);
+    };
+  }, []);
 
   const items = useMemo<NotificationItem[]>(() => {
     const list: NotificationItem[] = [];
@@ -66,8 +94,17 @@ export default function NotificationPanel() {
       }
     }
 
+    if (pendingExcuses > 0) {
+      list.push({
+        id: "coach-excuses",
+        href: "/attendance",
+        icon: "📝",
+        text: t("notif.excuses", { count: pendingExcuses }),
+      });
+    }
+
     return list;
-  }, [data, today, t]);
+  }, [data, today, t, pendingExcuses]);
 
   useEffect(() => {
     if (!open) return;

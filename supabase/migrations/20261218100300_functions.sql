@@ -4,7 +4,7 @@
 -- only 'guardian' or 'swimmer' (default). Admin/coach roles are
 -- granted later by an admin.
 -- ============================================================
-create function public.handle_new_user()
+create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = '' as $$
 declare
   v_role public.user_role;
@@ -29,9 +29,20 @@ $$;
 
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
 
-create trigger on_auth_user_created
-  after insert on auth.users
-  for each row execute function public.handle_new_user();
+do $$
+begin
+  if not exists (
+    select 1 from pg_trigger
+    where tgrelid = 'auth.users'::regclass
+      and tgname = 'on_auth_user_created'
+      and not tgisinternal
+  ) then
+    execute 'create trigger on_auth_user_created
+      after insert on auth.users
+      for each row execute function public.handle_new_user()';
+  end if;
+end;
+$$;
 
 -- ============================================================
 -- Request a subscription (swimmer/guardian picks 4 or 8 sessions)

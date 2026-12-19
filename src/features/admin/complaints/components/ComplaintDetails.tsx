@@ -7,9 +7,9 @@ import Textarea from "@/components/ui/Textarea";
 import DetailList from "@/components/shared/DetailList";
 import StatusBadge from "@/components/ui/statusBadge";
 import { useToast } from "@/components/shared/Toast";
-import { updateComplaint } from "@/features/academy/actions";
 import { formatDateTime } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
+import { getSupabase } from "@/lib/supabase/client";
 import type { Complaint, ComplaintStatus } from "@/types";
 
 const STATUSES: ComplaintStatus[] = ["pending", "in_progress", "resolved", "rejected"];
@@ -17,9 +17,11 @@ const STATUSES: ComplaintStatus[] = ["pending", "in_progress", "resolved", "reje
 export default function ComplaintDetails({
   complaint,
   onClose,
+  onSaved,
 }: {
   complaint: Complaint;
   onClose: () => void;
+  onSaved: (complaint: Complaint) => void;
 }) {
   const { t, language } = useTranslation();
   const toast = useToast();
@@ -27,10 +29,11 @@ export default function ComplaintDetails({
   const [status, setStatus] = useState<ComplaintStatus>(complaint.status);
   const [response, setResponse] = useState(complaint.adminResponse ?? "");
   const [error, setError] = useState<string | undefined>();
+  const [saving, setSaving] = useState(false);
 
   const closing = status === "resolved" || status === "rejected";
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     const text = response.trim();
 
@@ -47,13 +50,38 @@ export default function ComplaintDetails({
       return;
     }
 
-    const result = updateComplaint(complaint.id, { status, adminResponse: text });
-    if (!result.ok) {
-      toast.error(t(result.error));
-      return;
+    const databaseStatus =
+      status === "pending" ? "open" : status === "rejected" ? "closed" : status;
+
+    setSaving(true);
+    try {
+      const { error: saveError } = await getSupabase().rpc(
+        "admin_respond_to_complaint",
+        {
+          p_complaint_id: complaint.id,
+          p_status: databaseStatus,
+          p_admin_response: text || null,
+        }
+      );
+
+      if (saveError) throw saveError;
+
+      const resolvedAt = closing
+        ? complaint.resolvedAt ?? new Date().toISOString()
+        : undefined;
+      onSaved({
+        ...complaint,
+        status,
+        adminResponse: text || undefined,
+        resolvedAt,
+      });
+      toast.success(t("complaints.saved"));
+    } catch (saveError) {
+      console.error("Could not update complaint", saveError);
+      toast.error(t("complaints.saveFailed"));
+    } finally {
+      setSaving(false);
     }
-    toast.success(t("complaints.saved"));
-    onClose();
   };
 
   return (
@@ -105,7 +133,9 @@ export default function ComplaintDetails({
         <Button variant="outline" onClick={onClose}>
           {t("common.cancel")}
         </Button>
-        <Button type="submit">{t("complaints.save")}</Button>
+        <Button type="submit" loading={saving}>
+          {t("complaints.save")}
+        </Button>
       </div>
     </form>
   );
