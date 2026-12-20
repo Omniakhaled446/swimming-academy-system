@@ -119,7 +119,7 @@ export default function LoginForm() {
             {t("login.password")}
           </label>
 
-          <div className="relative">
+          <div className="relative" dir="ltr">
             <input
               id="password"
               type={showPassword ? "text" : "password"}
@@ -134,7 +134,7 @@ export default function LoginForm() {
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute inset-y-0 end-4 text-xs font-semibold text-secondary hover:text-primary dark:text-accent dark:hover:text-sky-300"
+              className="absolute inset-y-0 end-4 flex items-center text-xs font-semibold text-secondary hover:text-primary dark:text-accent dark:hover:text-sky-300"
             >
               {showPassword ? t("login.hide") : t("login.show")}
             </button>
