@@ -16,7 +16,7 @@ const getToday = () => toISO(new Date());
 const getServerToday = () => "";
 
 export default function SubscriptionPage() {
-  const { subscription } = useSwimmerProfile();
+  const { subscription, savePendingRequest } = useSwimmerProfile();
   const auth = useAuth();
   const minDate = useSyncExternalStore(noSubscribe, getToday, getServerToday);
   const x = useSwimmerText();
@@ -75,6 +75,7 @@ export default function SubscriptionPage() {
         p_price: null,
       });
       if (error) throw error;
+      savePendingRequest({ groupIds, firstSession: date });
       setRequestSent(true);
     } catch (error) {
       console.error("Could not submit swimmer subscription request", error);

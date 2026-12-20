@@ -29,6 +29,8 @@ type State = {
   responses: Record<string, Reply>;
   attendance: Record<string, Attendance>;
   makeups: MakeupRequest[];
+  // groups + start date the swimmer picked when requesting; applied once the admin approves
+  pendingRequest: { groupIds: number[]; firstSession: string } | null;
 };
 
 const initial: State = {
@@ -37,6 +39,7 @@ const initial: State = {
   responses: {},
   attendance: {},
   makeups: [],
+  pendingRequest: null,
 };
 
 type Ctx = State & {
@@ -48,6 +51,7 @@ type Ctx = State & {
   respond: (sessionId: string, r: Reply) => void;
   clearResponse: (sessionId: string) => void;
   addMakeup: (m: MakeupRequest) => void;
+  savePendingRequest: (r: { groupIds: number[]; firstSession: string }) => void;
 };
 
 const SwimmerCtx = createContext<Ctx | null>(null);
@@ -91,6 +95,7 @@ function parseState(raw: string | null | undefined): State {
       responses: saved.responses ?? {},
       attendance: saved.attendance ?? {},
       makeups: (saved.makeups ?? []).map((m: MakeupRequest) => ({ ...m, status: OLD_STATUS[m.status as string] ?? m.status })),
+      pendingRequest: saved.pendingRequest ?? null,
     };
   } catch {
     return initial;
@@ -161,16 +166,22 @@ export function SwimmerProfileProvider({ children }: { children: ReactNode }) {
 
         update((current) => {
           const prev = current.subscription;
+          const pending = current.pendingRequest;
+          const startDate = latestSub.start_date as string;
           const nextSub: Subscription = {
             packageSessions: latestSub.total_sessions ?? prev?.packageSessions ?? 4,
-            groupIds: prev?.groupIds ?? [],
-            firstSession: latestSub.start_date ?? prev?.firstSession ?? "",
+            // the groups she picked when requesting win over the old ones
+            groupIds: pending?.groupIds ?? prev?.groupIds ?? [],
+            // never start before the day the admin activated it, nor before the date she picked
+            firstSession:
+              pending && pending.firstSession > startDate ? pending.firstSession : startDate,
           };
           const changed =
+            !!pending ||
             !prev ||
             prev.packageSessions !== nextSub.packageSessions ||
             prev.firstSession !== nextSub.firstSession;
-          return changed ? { ...current, subscription: nextSub } : current;
+          return changed ? { ...current, subscription: nextSub, pendingRequest: null } : current;
         });
       } catch {
         // Keep local snapshot if offline or unauthorized
@@ -215,6 +226,7 @@ export function SwimmerProfileProvider({ children }: { children: ReactNode }) {
       void clearSwimmerResponse(id);
     },
     addMakeup: (m) => update((s) => ({ ...s, makeups: [m, ...s.makeups] })),
+    savePendingRequest: (pendingRequest) => update((s) => ({ ...s, pendingRequest })),
   };
 
   return <SwimmerCtx.Provider value={value}>{children}</SwimmerCtx.Provider>;
