@@ -16,6 +16,9 @@ type SubscriptionRequest = {
   swimmerName: string;
 };
 
+// لازم تكون قيمة موجودة في الـ enum payment_method في Supabase
+const PAYMENT_METHOD = "cash";
+
 interface PortalSubscriptionRequestsOverviewProps {
   onUpdated?: () => void;
 }
@@ -83,22 +86,13 @@ export default function PortalSubscriptionRequestsOverview({
       const supabase = getSupabase();
 
       if (decision === "approve") {
-        const start = new Date();
-        const end = new Date(start);
-        end.setDate(end.getDate() + 34);
-        const startDate = start.toISOString().slice(0, 10);
-        const endDate = end.toISOString().slice(0, 10);
-
-        const { error: updateError } = await supabase
-          .from("subscriptions")
-          .update({
-            status: "active",
-            start_date: startDate,
-            end_date: endDate,
-          })
-          .eq("id", row.id)
-          .eq("status", "pending_payment");
-        if (updateError) throw updateError;
+        const { error: confirmError } = await supabase.rpc("confirm_subscription_payment", {
+          p_subscription_id: row.id,
+          p_amount: row.price,
+          p_method: PAYMENT_METHOD,
+          p_reference: null,
+        });
+        if (confirmError) throw confirmError;
         toast.success(t("registration.approve"));
       } else {
         const { error: updateError } = await supabase
