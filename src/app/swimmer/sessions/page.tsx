@@ -29,7 +29,7 @@ export default function MySessionsPage() {
     );
   }
 
-  const sessions = sessionsForSubscription(subscription);
+  const sessions = sessionsForSubscription(subscription).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   const lastId = sessions[sessions.length - 1]?.id;
   const today = startOfToday();
   const attended = sessions.filter((s) => attendance[s.id] === "attended").length;
