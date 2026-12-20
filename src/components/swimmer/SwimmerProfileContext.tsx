@@ -141,43 +141,21 @@ export function SwimmerProfileProvider({ children }: { children: ReactNode }) {
     const syncSubscription = async () => {
       try {
         const supabase = getSupabase();
-        const email = parseState(readRaw()).profile.email.trim();
-        let swimmerId: string | null = null;
+        const { data: authData, error: authError } = await supabase.auth.getUser();
+        if (authError || !active) return;
 
-        if (email) {
-          const { data: byEmail } = await supabase
-            .from("swimmers")
-            .select("id")
-            .eq("email", email)
-            .maybeSingle();
-          swimmerId = byEmail?.id ?? null;
-        }
+        const swimmerId = authData.user?.id;
+        if (!swimmerId) return;
 
-        if (!swimmerId) {
-          const { data: authData } = await supabase.auth.getUser();
-          const authEmail = authData.user?.email;
-          if (authEmail) {
-            const { data: byAuth } = await supabase
-              .from("swimmers")
-              .select("id")
-              .eq("email", authEmail)
-              .maybeSingle();
-            swimmerId = byAuth?.id ?? null;
-          }
-        }
-
-        if (!swimmerId || !active) return;
-
-        const { data: latestSub } = await supabase
+        const { data: latestSub, error: subError } = await supabase
           .from("subscriptions")
-          .select("id, status, total_sessions, start_date, end_date, created_at")
+          .select("id, status, total_sessions, start_date, end_date")
           .eq("swimmer_id", swimmerId)
-          .in("status", ["active", "pending_payment"])
           .order("created_at", { ascending: false })
           .limit(1)
           .maybeSingle();
 
-        if (!latestSub || !active) return;
+        if (subError || !latestSub || !active) return;
 
         update((current) => {
           const prev = current.subscription;
@@ -213,7 +191,7 @@ export function SwimmerProfileProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [ready, state.profile.email]);
+  }, [ready]);
 
   const value: Ctx = {
     ...state,
