@@ -41,9 +41,9 @@ export default function SwimmerPortal() {
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-5 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-primary dark:text-slate-100">
+        <h1 className="break-words text-xl font-bold text-primary dark:text-slate-100 sm:text-2xl">
           {t("portal.greeting", { name: swimmer.fullName })}
         </h1>
         <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">{t("portal.swimmerSubtitle")}</p>
@@ -51,7 +51,7 @@ export default function SwimmerPortal() {
 
       {subscription && usage && status ? (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
             <StatCard title={t("common.status")} value={<StatusBadge status={status} />} icon="📋" />
             <StatCard title={t("subs.used")} value={`${usage.used}/${usage.total}`} icon="✅" />
             <StatCard title={t("subs.remaining")} value={usage.remaining} icon="🏊" />
@@ -69,7 +69,7 @@ export default function SwimmerPortal() {
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
         <Card title={t("swimmers.coach")}>
           <p className="text-sm font-semibold text-gray-700 dark:text-slate-100">{coach?.fullName ?? "—"}</p>
           {coach && (
@@ -87,10 +87,10 @@ export default function SwimmerPortal() {
               {upcoming.map((s) => (
                 <li
                   key={s.id}
-                  className="flex justify-between gap-2 rounded-xl border border-gray-100 px-3 py-2 text-sm dark:border-slate-800 dark:bg-[#070d19]/60"
+                  className="flex min-w-0 flex-col gap-1 rounded-xl border border-gray-100 px-3 py-2 text-sm dark:border-slate-800 dark:bg-[#070d19]/60 sm:flex-row sm:items-center sm:justify-between sm:gap-2"
                 >
-                  <span className="font-medium text-gray-700 dark:text-slate-200">{s.title}</span>
-                  <span className="text-gray-500 dark:text-slate-400">
+                  <span className="break-words font-medium text-gray-700 dark:text-slate-200">{s.title}</span>
+                  <span className="text-gray-500 dark:text-slate-400 sm:text-end">
                     {formatDate(datePart(s.startsAt), language)} · {formatTime(timePart(s.startsAt), language)}
                   </span>
                 </li>
