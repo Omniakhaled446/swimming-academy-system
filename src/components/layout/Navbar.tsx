@@ -42,7 +42,7 @@ export default function Navbar({
   const { t } = useTranslation();
 
   return (
-    <header className="relative z-20 flex items-center justify-between gap-3 px-4 pt-4 md:px-8">
+    <header className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3 pt-3 sm:px-4 sm:pt-4 md:px-8">
       {/* Mobile menu button */}
       <button
         type="button"
@@ -54,14 +54,14 @@ export default function Navbar({
         ☰
       </button>
 
-      <div className="ms-auto flex shrink-0 items-center gap-2 sm:gap-3">
+      <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5 sm:gap-3">
         {/* Dark / light mode switch: shown in the header of every page */}
         <ThemeToggle />
 
         {/* Complaints: shown in the header of every page */}
         <Link
           href={complaintsHref}
-          className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-primary shadow-sm hover:bg-surface dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+          className="whitespace-nowrap rounded-full bg-white px-2.5 py-1.5 text-xs font-bold text-primary shadow-sm hover:bg-surface dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 sm:px-3"
         >
           {t("nav.complaints")}
         </Link>
