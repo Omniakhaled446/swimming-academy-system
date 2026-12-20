@@ -5,6 +5,7 @@ import type { Subscription } from "./swimmerData";
 import { CaptainNote, NOTES_EVENT, getNotesFor } from "./captainNotes";
 import { clearSwimmerResponse, pushMissingSwimmerResponses, pushSwimmerResponse } from "@/lib/swimmer-sync";
 import { getSupabase } from "@/lib/supabase/client";
+import { useAuth } from "@/features/auth/session";
 
 export type { CaptainNote };
 export type MakeupRequestStatus = "pending" | "approved" | "rejected" | "cancelled";
@@ -117,6 +118,12 @@ function subscribeNotes(onChange: () => void) {
 }
 
 export function SwimmerProfileProvider({ children }: { children: ReactNode }) {
+  const auth = useAuth();
+  // swimmers.id (not the auth user id) is what subscriptions.swimmer_id points to
+  const linkedSwimmerId =
+    auth.status === "authenticated" && auth.session.role === "swimmer"
+      ? auth.session.linkedId
+      : undefined;
   const raw = useSyncExternalStore<string | null | undefined>(subscribe, readRaw, () => undefined);
   const ready = raw !== undefined;
   const state = useMemo(() => parseState(raw), [raw]);
@@ -135,27 +142,22 @@ export function SwimmerProfileProvider({ children }: { children: ReactNode }) {
   }, [ready, hasResponses, state.responses]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !linkedSwimmerId) return;
     let active = true;
 
     const syncSubscription = async () => {
       try {
-        const supabase = getSupabase();
-        const { data: authData, error: authError } = await supabase.auth.getUser();
-        if (authError || !active) return;
-
-        const swimmerId = authData.user?.id;
-        if (!swimmerId) return;
-
-        const { data: latestSub, error: subError } = await supabase
+        const { data: latestSub, error: subError } = await getSupabase()
           .from("subscriptions")
           .select("id, status, total_sessions, start_date, end_date")
-          .eq("swimmer_id", swimmerId)
+          .eq("swimmer_id", linkedSwimmerId)
           .order("created_at", { ascending: false })
           .limit(1)
           .maybeSingle();
 
         if (subError || !latestSub || !active) return;
+        // pending / cancelled requests must not show up as a running subscription
+        if (latestSub.status !== "active" || !latestSub.start_date) return;
 
         update((current) => {
           const prev = current.subscription;
@@ -168,8 +170,7 @@ export function SwimmerProfileProvider({ children }: { children: ReactNode }) {
             !prev ||
             prev.packageSessions !== nextSub.packageSessions ||
             prev.firstSession !== nextSub.firstSession;
-          if (!changed && latestSub.status !== "active") return current;
-          return { ...current, subscription: nextSub };
+          return changed ? { ...current, subscription: nextSub } : current;
         });
       } catch {
         // Keep local snapshot if offline or unauthorized
@@ -191,7 +192,7 @@ export function SwimmerProfileProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [ready]);
+  }, [ready, linkedSwimmerId]);
 
   const value: Ctx = {
     ...state,
