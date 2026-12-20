@@ -87,7 +87,7 @@ export default function SubscriptionPage() {
 
   return (
     <SwimmerLayout>
-      <div className="space-y-6">
+      <div className="min-w-0 space-y-6">
         <PageHeader title={t("sp.sub.title")} description={t("sp.sub.desc")} />
 
         {requestSent && (
@@ -101,17 +101,17 @@ export default function SubscriptionPage() {
           </p>
         )}
 
-        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-          <div className="space-y-6">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0 space-y-6">
             <div>
               <h2 className="mb-2 font-bold text-primary dark:text-slate-100">{t("sp.sub.step1")}</h2>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {PACKAGES.map((p) => (
                   <button
                     key={p}
                     onClick={() => choosePackage(p)}
                     aria-pressed={pkg === p}
-                    className={`rounded-2xl border p-4 text-start transition ${
+                    className={`min-w-0 rounded-2xl border p-4 text-start transition ${
                       pkg === p
                         ? "border-secondary bg-surface dark:border-sky-500 dark:bg-[#070d19] dark:ring-1 dark:ring-sky-500/40"
                         : "border-sky-100 bg-white dark:border-slate-800 dark:bg-[#0f172a] dark:hover:border-slate-700"
@@ -126,40 +126,75 @@ export default function SubscriptionPage() {
               </div>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <h2 className="mb-1 font-bold text-primary dark:text-slate-100">{t("sp.sub.step2")}</h2>
               <p className="mb-2 text-sm text-gray-500 dark:text-slate-400">
                 {need === 2 ? t("sp.sub.pick2", { n: groupIds.length }) : t("sp.sub.pick1")}
               </p>
-              <TableWrap>
-                <thead>
-                  <tr>
-                    <th className={th}>{t("sp.col.location")}</th>
-                    <th className={th}>{t("sp.col.dayTime")}</th>
-                    <th className={th} />
-                  </tr>
-                </thead>
-                <tbody>
-                  {GROUPS.map((g) => {
-                    const selected = groupIds.includes(g.id);
-                    return (
-                      <tr key={g.id}>
-                        <td className={td}>{x.location(g.location)}</td>
-                        <td className={td}>{x.groupDay(g)} {x.time(g.start)} - {x.time(g.end)}</td>
-                        <td className={td}>
-                          <button onClick={() => pickGroup(g.id)} className={selected ? btnPrimary : btnOutline}>
-                            {selected ? t("sp.selected") : t("sp.select")}
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </TableWrap>
+
+              {/* Mobile: cards */}
+              <ul className="space-y-3 md:hidden">
+                {GROUPS.map((g) => {
+                  const selected = groupIds.includes(g.id);
+                  return (
+                    <li
+                      key={g.id}
+                      className={`rounded-2xl border p-4 ${
+                        selected
+                          ? "border-secondary bg-surface dark:border-sky-500 dark:bg-[#070d19]"
+                          : "border-sky-100 bg-white dark:border-slate-800 dark:bg-[#0f172a]"
+                      }`}
+                    >
+                      <p className="break-words font-semibold text-primary dark:text-slate-100">
+                        {x.location(g.location)}
+                      </p>
+                      <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
+                        {x.groupDay(g)} {x.time(g.start)} - {x.time(g.end)}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => pickGroup(g.id)}
+                        className={`${selected ? btnPrimary : btnOutline} mt-3 w-full`}
+                      >
+                        {selected ? t("sp.selected") : t("sp.select")}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {/* md and up: table */}
+              <div className="hidden md:block">
+                <TableWrap>
+                  <thead>
+                    <tr>
+                      <th className={th}>{t("sp.col.location")}</th>
+                      <th className={th}>{t("sp.col.dayTime")}</th>
+                      <th className={th} />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {GROUPS.map((g) => {
+                      const selected = groupIds.includes(g.id);
+                      return (
+                        <tr key={g.id}>
+                          <td className={td}>{x.location(g.location)}</td>
+                          <td className={td}>{x.groupDay(g)} {x.time(g.start)} - {x.time(g.end)}</td>
+                          <td className={td}>
+                            <button onClick={() => pickGroup(g.id)} className={selected ? btnPrimary : btnOutline}>
+                              {selected ? t("sp.selected") : t("sp.select")}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </TableWrap>
+              </div>
             </div>
           </div>
 
-          <Panel title={t("sp.sub.step3")} className="h-fit">
+          <Panel title={t("sp.sub.step3")} className="h-fit min-w-0">
             <label className="text-sm font-semibold text-primary dark:text-slate-200">
               {t("sp.sub.startFrom")}
               <input
@@ -174,8 +209,8 @@ export default function SubscriptionPage() {
               <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500 dark:text-slate-400">{t("sp.package")}</dt><dd className="font-bold">{t("sp.sessionsN", { n: pkg })}</dd></div>
               <div className="flex justify-between gap-3 py-2">
                 <dt className="text-gray-500 dark:text-slate-400">{need === 2 ? t("sp.groups") : t("sp.group")}</dt>
-                <dd className="text-end font-bold">
-                  {chosen.length ? chosen.map((g) => <span key={g.id} className="block">{x.groupLabel(g)}</span>) : "-"}
+                <dd className="min-w-0 text-end font-bold">
+                  {chosen.length ? chosen.map((g) => <span key={g.id} className="block break-words">{x.groupLabel(g)}</span>) : "-"}
                 </dd>
               </div>
               <div className="flex justify-between gap-3 py-2"><dt className="text-gray-500 dark:text-slate-400">{t("sp.sub.firstSession")}</dt><dd className="font-bold">{sessions.length ? x.fmtDate(sessionDate(sessions[0])) : "-"}</dd></div>
